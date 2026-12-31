@@ -44,8 +44,8 @@ const OwnProfile = ({ profile }) => (
       <div className="section-heading">
         <h2>Your profile</h2>
         <div className="actions">
-          <Link className="button" to={`/profiles/${encodeURIComponent(profile.handle)}`}>View</Link>
-          <Link className="button" to="profile">Edit</Link>
+          <Link className="button" to={`/profiles/${encodeURIComponent(profile.handle)}`}>View profile</Link>
+          <Link className="button" to="profile">Edit profile</Link>
         </div>
       </div>
       <p>{profile.status}, {profile.skills.join(', ')}</p>

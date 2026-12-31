@@ -14,8 +14,8 @@ export function Project() {
       intro={`${project.creator}, ${formatDay(project.datePosted)}`}
       actions={owns && (
         <>
-          <Link className="button" to="edit">Edit</Link>
-          <DeleteButton action="delete" question="Delete this project? This can't be undone." />
+          <Link className="button" to="edit">Edit project</Link>
+          <DeleteButton action="delete" label="Delete project" question="Delete this project? This can't be undone." />
         </>
       )}
     >

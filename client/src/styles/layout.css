@@ -32,7 +32,7 @@ main { flex: 1; }
 .site-header nav a.active { text-decoration: underline; text-decoration-thickness: 2px; }
 
 .hero {
-  padding: clamp(3rem, 11vw, 9rem) var(--edge) clamp(2.5rem, 6vw, 5rem);
+  padding: clamp(2.5rem, 6vw, 6rem) var(--edge) clamp(2.5rem, 6vw, 5rem);
   background: var(--coral);
   color: var(--on-coral);
 }

@@ -11,7 +11,7 @@ export function PostForm() {
   return (
     <FormPage
       title={post ? 'Edit post' : 'Write a post'}
-      submitLabel={post ? 'Save changes' : 'Publish'}
+      submitLabel={post ? 'Save changes' : 'Publish post'}
       cancelTo={post ? `/blog/${post._id}` : '/blog'}
     >
       <Field label="Title" name="title" defaultValue={post?.title} />

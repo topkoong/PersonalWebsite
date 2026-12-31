@@ -51,20 +51,8 @@ Open <http://localhost:3000>. The page updates as you edit.
 
 ## How the parts connect
 
-```mermaid
-flowchart LR
-  browser["Browser<br>React app (client/)"]
-  server["Express server<br>(server/)"]
-  db[("MongoDB")]
-  google["Google sign-in"]
-  github["GitHub API"]
-
-  browser -- "pages and /api requests" --> server
-  server -- "posts, projects, profiles,<br>users, sessions" --> db
-  browser -- "/auth/google" --> server
-  server <-- "who is this?" --> google
-  browser -- "public repositories<br>on a profile" --> github
-```
+[docs/diagrams.md](docs/diagrams.md) shows this as pictures: the system architecture, the
+user journey, and what happens when someone signs in or publishes a post.
 
 - **`client/`** is everything you see. It is a React app that runs in the browser.
   See [client/README.md](client/README.md).
@@ -76,16 +64,6 @@ requests itself and sends the built React app for every other address.
 
 During `npm run dev` there are two. Vite serves the front end on port 3000 and
 passes `/api` and `/auth` requests on to the server on port 5050.
-
-### Example: publishing a post
-
-1. The form on `/blog/new` is sent to that page's *action* in `client/src/router.jsx`.
-2. The action calls `POST /api/posts` through `client/src/api.js`.
-3. The server checks that you are signed in, then checks the fields against
-   `postSchema` in `server/src/schemas.js`.
-4. If something is missing, the server answers with a message for each field, and
-   the form shows them. Otherwise it saves the post in MongoDB.
-5. The browser goes to the new post, and React Router loads it from the server.
 
 ## Settings
 

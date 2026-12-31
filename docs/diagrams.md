@@ -1,0 +1,143 @@
+# Diagrams
+
+How the site is built, what people can do on it, and what happens behind two of
+those things. The diagrams are text in [Mermaid](https://mermaid.js.org) format, so
+they can be edited here and GitHub draws them.
+
+- [System architecture](#system-architecture)
+- [User journey](#user-journey)
+- [Sequence: signing in](#sequence-signing-in)
+- [Sequence: publishing a post](#sequence-publishing-a-post)
+
+## System architecture
+
+```mermaid
+flowchart TB
+  subgraph browser["Browser (client/)"]
+    pages["Pages<br>React"]
+    routes["Loaders and actions<br>React Router"]
+    pages <--> routes
+  end
+
+  subgraph server["Express server (server/)"]
+    session["Session<br>who is signed in"]
+    auth["Sign-in<br>/auth and /api/session"]
+    api["Posts, projects, profiles<br>/api"]
+    checks["Checks<br>signed in, owner,<br>valid fields"]
+    files["Built front end<br>client/dist"]
+    session --> auth
+    session --> api
+    api --> checks
+  end
+
+  db[("MongoDB<br>users, sessions, profiles,<br>blogposts, projects")]
+  google["Google sign-in"]
+  github["GitHub API"]
+
+  routes -- "JSON requests<br>with the session cookie" --> session
+  pages -- "loads HTML, CSS<br>and JavaScript" --> files
+  auth <-- "confirms who you are" --> google
+  session <--> db
+  auth <--> db
+  checks <--> db
+  pages -- "public repositories<br>on a profile" --> github
+```
+
+There is one server and one database. The server sends the front end to the browser,
+and the front end then asks the same server for data.
+
+During `npm run dev`, Vite serves the front end on port 3000 instead, and passes
+`/api` and `/auth` requests to the server on port 5050.
+
+## User journey
+
+```mermaid
+flowchart LR
+  home(["Open the site<br>Home: who Theerut is,<br>and the latest work"])
+  home --> about
+  home --> signin["Sign in<br>with Google"] --> dashboard
+
+  subgraph visitor["Anyone can read"]
+    about["About and Resume"]
+    projects["Projects"] --> project["Read a project"]
+    blog["Blog"] --> post["Read a post"]
+    profiles["Profiles"] --> profile["See a developer's profile<br>and GitHub repositories"]
+  end
+  home --> projects
+  home --> blog
+  home --> profiles
+
+  subgraph member["Signed-in people can add"]
+    dashboard["Dashboard"]
+    dashboard --> own["Create or edit<br>your profile"] --> history["Add experience<br>and education"]
+    dashboard --> write["Write a post"] --> manage["Edit or delete<br>what you added"]
+    dashboard --> add["Add a project"] --> manage
+    dashboard --> leave["Sign out, or<br>delete your account"]
+  end
+```
+
+New posts, projects and profiles show up on the pages anyone can read. Reading needs no account. Deleting an
+account removes the profile, while its posts and projects stay on the site.
+
+## Sequence: signing in
+
+```mermaid
+sequenceDiagram
+  actor person as Person
+  participant browser as Browser
+  participant server as Express server
+  participant google as Google
+  participant db as MongoDB
+
+  person->>browser: Continue with Google
+  browser->>server: GET /auth/google
+  server-->>browser: Go to Google
+  browser->>google: Open the sign-in page
+  person->>google: Choose an account
+  google-->>browser: Go back with a one-time code
+  browser->>server: GET /auth/google/callback
+  server->>google: Exchange the code for name and picture
+  google-->>server: Name and picture
+  server->>db: Find the user by Google id, or create one
+  server->>db: Save the session
+  server-->>browser: Session cookie, go to /dashboard
+  browser->>server: GET /api/session and /api/profile
+  server-->>browser: Who is signed in, and their profile
+  browser-->>person: Dashboard
+```
+
+Without Google keys, `DEV_LOGIN=true` replaces the Google steps with a sample user.
+That works only on your own computer.
+
+## Sequence: publishing a post
+
+```mermaid
+sequenceDiagram
+  actor person as Person
+  participant browser as Browser
+  participant server as Express server
+  participant db as MongoDB
+
+  person->>browser: Publish post
+  browser->>server: POST /api/posts with the session cookie
+  server->>db: Look up the session and user
+
+  alt Not signed in
+    server-->>browser: 401 Please sign in first
+    browser-->>person: Message above the form
+  else A field is missing or wrong
+    server-->>browser: 400 with a message for each field
+    browser-->>person: Messages beside the fields, text kept
+  else Everything is fine
+    server->>db: Save the post with its owner
+    server-->>browser: 201 with the new post
+    browser->>server: GET /api/posts/:id
+    server->>db: Find the post
+    server-->>browser: The post
+    browser->>browser: Remove unsafe HTML
+    browser-->>person: The published post
+  end
+```
+
+Projects and profiles are saved the same way. For edits and deletions, the server also
+looks for an entry with both that id and that owner. If there is none, it answers 404.

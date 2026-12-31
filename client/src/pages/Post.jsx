@@ -15,8 +15,8 @@ export function Post() {
       intro={`${post.author}, ${formatDay(post.datePosted)}`}
       actions={owns && (
         <>
-          <Link className="button" to="edit">Edit</Link>
-          <DeleteButton action="delete" question="Delete this post? This can't be undone." />
+          <Link className="button" to="edit">Edit post</Link>
+          <DeleteButton action="delete" label="Delete post" question="Delete this post? This can't be undone." />
         </>
       )}
     >

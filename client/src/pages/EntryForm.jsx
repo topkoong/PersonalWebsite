@@ -14,7 +14,7 @@ const forms = {
 export function EntryForm({ kind }) {
   const { title, fields } = forms[kind];
   return (
-    <FormPage title={title} submitLabel="Add" cancelTo="/dashboard">
+    <FormPage title={title} submitLabel={title} cancelTo="/dashboard">
       {fields.map(([label, name]) => <Field key={name} label={label} name={name} />)}
       <Field label="From" name="from" type="date" />
       <Field label="To" name="to" type="date" hint="Leave empty if this is current" />
