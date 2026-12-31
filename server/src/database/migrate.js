@@ -92,6 +92,7 @@ const conversions = {
 
 const OLD_POSTS = 'blogposts';
 
+/** Whether the database has a collection with this name. */
 async function hasCollection(db, name) {
   return (await db.listCollections({ name }).toArray()).length > 0;
 }

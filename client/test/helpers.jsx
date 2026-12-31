@@ -16,6 +16,8 @@ export const post = {
   coverImageUrl: '/cover.webp',
   coverImageAlt: 'A screen',
   createdAt: '2026-12-30T10:00:00Z',
+  publishedAt: '2026-12-30T10:00:00Z',
+  isDraft: false,
   author: mali,
   authorName: mali.displayName,
 };
@@ -27,6 +29,8 @@ export const project = {
   coverImageUrl: '',
   coverImageAlt: '',
   createdAt: '2026-11-22T00:00:00Z',
+  publishedAt: '2026-11-22T00:00:00Z',
+  isDraft: false,
   author: kenji,
   authorName: kenji.displayName,
 };
@@ -40,6 +44,8 @@ export const event = {
   signUpUrl: 'https://example.com/robots',
   description: 'Bring a robot',
   createdAt: '2026-12-01T00:00:00Z',
+  publishedAt: '2026-12-01T00:00:00Z',
+  isDraft: false,
   author: kenji,
   authorName: kenji.displayName,
 };
@@ -79,6 +85,9 @@ const defaults = {
   'GET /profiles': [profile],
   'GET /profiles/mali': profile,
   'GET /profile': profile,
+  'GET /posts/mine': [],
+  'GET /projects/mine': [],
+  'GET /events/mine': [],
   'GET /posts/removed': [],
   'GET /projects/removed': [],
   'GET /events/removed': [],

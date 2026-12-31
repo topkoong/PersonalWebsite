@@ -6,6 +6,7 @@ truth, and this page explains them.
 - [The collections and how they connect](#collections)
 - [Every relationship, one by one](#every-relationship-one-by-one)
 - [What happens when something is deleted](#what-happens-when-something-is-deleted)
+- [Published, draft or taken down](#published-draft-or-taken-down)
 - [What happens when something is taken down](#what-happens-when-something-is-taken-down)
 - [Reading related records in code](#reading-related-records-in-code)
 - [Why it looks like this](#why-it-looks-like-this)
@@ -61,6 +62,8 @@ erDiagram
     string body "HTML"
     string coverImageUrl
     string coverImageAlt
+    boolean isDraft "only its author sees a draft"
+    date publishedAt "empty until first published"
     object removal "only while taken down"
   }
   projects {
@@ -72,6 +75,8 @@ erDiagram
     string description
     string coverImageUrl
     string coverImageAlt
+    boolean isDraft "only its author sees a draft"
+    date publishedAt "empty until first published"
     object removal "only while taken down"
   }
   events {
@@ -85,6 +90,8 @@ erDiagram
     string location
     string signUpUrl
     string description
+    boolean isDraft "only its author sees a draft"
+    date publishedAt "empty until first published"
     object removal "only while taken down"
   }
   reports {
@@ -163,14 +170,30 @@ while here the server's code makes sure of it: it takes the author from the acco
 
 | Deleted | Also deleted | Stays |
 | --- | --- | --- |
-| An account | Its profile | Posts, projects and events. `author` then points to nobody, and `authorName` still shows the name. Pictures and reports stay too |
-| A post or project | Its pictures, if its author uploaded them. The server doesn't check whether another post shows the same picture | |
+| An account | Its profile, and its drafts with their pictures | What was published. `author` then points to nobody, and `authorName` still shows the name. Their pictures and reports stay too |
+| A post or project, also a draft | Its pictures, if its author uploaded them. The server doesn't check whether another post shows the same picture | |
 | An event | Nothing | |
 | A post, project or event that was reported | Nothing | Its reports are closed, and stay |
 | A job or school | Nothing. It is part of the profile | |
 
 This is why the diagram shows "none or one" user for posts, projects, events and pictures. A person who
 signs in again after deleting the account gets a new one, and the old posts are not connected to it.
+
+## Published, draft or taken down
+
+| `isDraft` | `removal` | Who sees it |
+| --- | --- | --- |
+| false, or missing | empty | Everyone |
+| true | empty | Its author |
+| false, or missing | filled | Its author and organizers |
+| true | filled | Its author |
+
+Records from before December 31, 2026 have no `isDraft` and no `publishedAt`. They count as published, and `createdAt` is used as their date.
+Nothing had to be converted. `publishedAt` is set the first time and never changes, so hiding something and publishing it again doesn't
+move it to the top.
+
+To find what is public, use `PUBLIC_ONLY` from [`contentFields.js`](../server/src/models/contentFields.js) in place of writing the
+conditions again.
 
 ## What happens when something is taken down
 

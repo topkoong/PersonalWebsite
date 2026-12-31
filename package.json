@@ -19,7 +19,7 @@
     "seed:remove": "npm run seed -w server -- --remove",
     "organizer": "npm run --silent organizer -w server --",
     "migrate": "npm run migrate -w server",
-    "lint": "eslint . && prettier --check .",
+    "lint": "eslint . && prettier --check . && node e2e/docs/checkSnippets.js",
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -102,6 +102,7 @@ press.
 | `.board` | `LedBoard` | Only once, at the top of Home |
 | `.form-problem` | `FormPage` | A message about the whole form |
 | `.notice` | `RemovalNotice`, `BlockNotice` | Something was taken down or someone is blocked, and why |
+| `.notice-quiet` | `DraftNotice` | The same without the strong color, for something that isn't a problem |
 | `.story-lead`, `.story-card`, `.story-row` | `LeadStory`, `StoryCard`, `StoryRow` | A post or project: the most important one, one with a large picture, or one of many |
 
 To see them in place, look at the [marked pictures of each page](code-tour.md#what-renders-where).

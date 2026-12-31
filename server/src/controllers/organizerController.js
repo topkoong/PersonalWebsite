@@ -3,10 +3,12 @@ import { User } from '../models/User.js';
 import { listOpenReports } from '../services/reportService.js';
 import { blockSchema } from '../validation/reasonSchema.js';
 
+/** The reports nobody has handled yet. */
 export async function showReports(req, res) {
   res.json(await listOpenReports());
 }
 
+/** Who is blocked and why, the latest first. */
 export async function listBlocked(req, res) {
   const users = await User.find({ block: { $ne: null } }, 'displayName avatarUrl block');
   res.json(users.sort((a, b) => b.block.blockedAt - a.block.blockedAt));
@@ -26,6 +28,7 @@ export async function blockMember(req, res) {
   res.status(409).json({ message: "An organizer can't be blocked" });
 }
 
+/** Lets someone publish again. They are signed in as before, so they need to do nothing. */
 export async function unblockMember(req, res) {
   const member = await User.findByIdAndUpdate(
     req.params.id,

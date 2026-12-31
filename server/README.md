@@ -34,7 +34,7 @@ The [code tour](../docs/code-tour.md#server-files) explains every file, and
 | Any page | The front end, with the title, description and picture of that page already in the HTML. Status 404 when there is no such page |
 | `/sitemap.xml` | Every address worth finding |
 | `/robots.txt` | Where the sitemap is |
-| `/resume`, `/project/:id`, `/admin` | Sends old links from 2018 to the current address |
+| `/resume`, `/project/:id`, `/admin`, `/dashboard` | Sends old links to the current address |
 
 [Search engines and shared links](../docs/developer-guide.md#search-engines-and-shared-links) explains it.
 
@@ -44,20 +44,22 @@ The [code tour](../docs/code-tour.md#server-files) explains every file, and
 | --- | --- | --- |
 | `/api/session` | GET | anyone |
 | | DELETE | anyone, signs out |
-| `/api/account` | DELETE | signed in, deletes their account and profile |
+| `/api/account` | DELETE | signed in, deletes their account, profile and drafts |
 | `/api/posts`, `/api/projects`, `/api/events` | GET | anyone |
-| | POST | signed in |
+| | POST | signed in. `"isDraft": true` saves a draft |
+| `/api/posts/mine`, and the same for projects and events | GET | signed in. Everything of their own, also drafts and what is taken down |
 | `/api/posts/:id`, `/api/projects/:id`, `/api/events/:id` | GET | anyone |
 | | PUT, DELETE | the person who added it |
+| `/api/posts/:id/visibility`, and the same for projects and events | PUT | the person who added it. `{ "isDraft": true }` hides it, `false` publishes it |
 | `/api/posts/:id/removal`, and the same for projects and events | PUT, DELETE | an organizer. PUT takes it down and needs a `reason`, DELETE puts it back |
-| `/api/posts/removed`, and the same for projects and events | GET | signed in. Their own, or everyone's for an organizer |
+| `/api/posts/removed`, and the same for projects and events | GET | an organizer. Everything that is taken down |
 | `/api/posts/:id/reports`, and the same for projects and events | POST | signed in, about someone else's work. Needs a `reason` |
 | | DELETE | an organizer, who found nothing wrong. Closes the reports |
 | `/api/reports` | GET | an organizer. The open ones |
 | `/api/members/blocked` | GET | an organizer |
 | `/api/members/:id/block` | PUT, DELETE | an organizer. PUT blocks and needs a `reason`, DELETE unblocks. `:id` is the user's id |
 | `/api/images` | POST | signed in. The body is the picture file, up to 3 MB |
-| `/api/images/:id` | GET | anyone. While its post is taken down, only its owner and organizers |
+| `/api/images/:id` | GET | anyone. While its post is a draft or taken down, only its owner and organizers |
 | `/api/profiles`, `/api/profiles/:handle` | GET | anyone |
 | `/api/profile` | GET, PUT | signed in, their own |
 | `/api/profile/experience`, `/api/profile/education` | POST | signed in, their own |
@@ -65,7 +67,8 @@ The [code tour](../docs/code-tour.md#server-files) explains every file, and
 
 Someone who is blocked gets 403 when they publish, edit, upload, report or delete their account.
 
-What was taken down is missing from every list, and answers 404 to everyone but its author and organizers.
+Drafts and what was taken down are missing from every public list. A draft answers 404 to everyone but its author. What was taken
+down answers 404 to everyone but its author and organizers. The [business rules](../docs/business-rules.md) say why.
 
 Add `?author=<user id>` to `/api/posts`, `/api/projects` or `/api/events` for what one person published. A post
 looks like this. `author` is `null` when the account was deleted, and `authorName` stays.
@@ -80,6 +83,8 @@ looks like this. `author` is `null` when the account was deleted, and `authorNam
   "coverImageAlt": "",
   "author": { "id": "66e9…", "displayName": "Kenji Sample", "avatarUrl": "", "handle": "kenji" },
   "authorName": "Kenji Sample",
+  "isDraft": false,
+  "publishedAt": "2026-12-28T09:00:00.000Z",
   "createdAt": "2026-12-28T09:00:00.000Z",
   "updatedAt": "2026-12-28T09:00:00.000Z"
 }

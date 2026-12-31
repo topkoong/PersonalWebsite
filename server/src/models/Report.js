@@ -14,4 +14,5 @@ const reportSchema = new Schema(
   schemaOptions
 );
 
+/** The `reports` collection. */
 export const Report = mongoose.model('Report', reportSchema);

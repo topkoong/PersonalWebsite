@@ -1,12 +1,13 @@
 // What the API accepts for an event. Unknown fields are dropped.
 import { z } from 'zod';
-import { longText, optionalUrl, requiredText } from './fields.js';
+import { isDraft, longText, optionalUrl, requiredText } from './fields.js';
 
 const TIME_ZONES = new Set([...Intl.supportedValuesOf('timeZone'), 'UTC']);
 
 /** What a date and time field sends: the time on the clock, without a time zone. */
 const clockTime = message => z.string(message).refine(isClockTime, message);
 
+/** Whether it is written like 2027-01-20T18:30, and that day exists. */
 function isClockTime(value) {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return false;
   try {
@@ -21,6 +22,7 @@ function isClockTime(value) {
 const toMoment = (time, timeZone) =>
   new Date(Temporal.PlainDateTime.from(time).toZonedDateTime(timeZone).epochMilliseconds);
 
+/** An event. It must end after it starts, and is saved as exact moments. */
 export const eventSchema = z
   .object({
     title: requiredText('Title'),
@@ -30,6 +32,7 @@ export const eventSchema = z
     location: requiredText('Location'),
     signUpUrl: optionalUrl,
     description: longText.min(1, 'Description is required'),
+    isDraft: isDraft.optional(),
   })
   // These are text like 2027-01-20T18:30, so comparing them compares the times.
   .refine(({ startsAt, endsAt }) => endsAt > startsAt, {

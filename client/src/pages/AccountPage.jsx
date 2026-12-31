@@ -1,25 +1,22 @@
 import { Link, useLoaderData } from 'react-router';
+import { OwnWork } from '../components/account/OwnWork.jsx';
 import { DeleteButton } from '../components/forms/DeleteButton.jsx';
 import { Page } from '../components/layout/Page.jsx';
 import { SectionHeading } from '../components/layout/SectionHeading.jsx';
-import { BlockedList } from '../components/moderation/BlockedList.jsx';
 import { BlockNotice } from '../components/moderation/BlockNotice.jsx';
-import { RemovedList } from '../components/moderation/RemovedList.jsx';
-import { ReportList } from '../components/moderation/ReportList.jsx';
 import { useSession } from '../hooks/useSession.js';
 import { formatPeriod } from '../utils/format.js';
 
-/**
- * /dashboard: your profile, what was taken down, and deleting your account. Organizers also
- * see reports and who is blocked.
- */
-export function DashboardPage() {
-  const { profile, removed, reports, blocked } = useLoaderData();
+/** /account: your profile, everything you made, and deleting your account. */
+export function AccountPage() {
+  const { profile, work } = useLoaderData();
   const { user } = useSession();
+  // Someone who is blocked can look, hide and delete, so every other button goes away. The server
+  // refuses the same things.
   const isBlocked = Boolean(user?.block);
   return (
     <Page
-      title="Dashboard"
+      title="My account"
       intro={user && `Signed in as ${user.displayName}`}
       actions={
         !isBlocked && (
@@ -38,7 +35,7 @@ export function DashboardPage() {
       }
     >
       <BlockNotice member={user} />
-      <ReportList reports={reports} />
+      <OwnWork work={work} />
       {profile ? (
         <OwnProfile profile={profile} isBlocked={isBlocked} />
       ) : isBlocked ? null : (
@@ -50,19 +47,21 @@ export function DashboardPage() {
           </Link>
         </section>
       )}
-      <RemovedList removed={removed} />
-      <BlockedList members={blocked} />
       <section>
-        <h2>Account</h2>
+        <h2>Leaving</h2>
+        {/* Otherwise they could sign in again and get a new account that isn't blocked. */}
         {isBlocked ? (
           <p>To delete a blocked account, ask an organizer.</p>
         ) : (
           <>
-            <p>Deleting your account removes your profile and signs you out. What you published stays.</p>
+            <p>
+              Deleting your account removes your profile and your drafts, and signs you out. What you
+              published stays.
+            </p>
             <DeleteButton
               action="delete-account"
               label="Delete my account"
-              question="Delete your account and profile? This can't be undone."
+              question="Delete your account, profile and drafts? This can't be undone."
             />
           </>
         )}
@@ -71,6 +70,7 @@ export function DashboardPage() {
   );
 }
 
+/** Your job, skills, experience and education, with buttons to change them. */
 const OwnProfile = ({ profile, isBlocked }) => (
   <>
     <section>
@@ -107,6 +107,7 @@ const OwnProfile = ({ profile, isBlocked }) => (
   </>
 );
 
+/** Your jobs or your schools. Both look the same, so `name` says how to write one of them. */
 const OwnTimeline = ({ title, list, isBlocked, items, name }) => (
   <section>
     <SectionHeading title={title}>

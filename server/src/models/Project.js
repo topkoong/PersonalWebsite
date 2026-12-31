@@ -12,6 +12,8 @@ const projectSchema = new Schema(
   },
   schemaOptions
 );
+// The same as for posts: a list of someone's own work is newest first.
 projectSchema.index({ createdAt: -1 });
 
+/** The `projects` collection. */
 export const Project = mongoose.model('Project', projectSchema);

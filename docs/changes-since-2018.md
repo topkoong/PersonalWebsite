@@ -40,6 +40,7 @@ below was checked against that code.
 | --- | --- | --- |
 | Read | Anyone | Anyone |
 | Publish | Anyone with a Google account | The same |
+| Keep something as a draft, or hide it again | Not possible. Everything was public at once | Its author |
 | Edit or delete a post or project | **Anyone signed in, also other people's.** Editing one even made you its owner | Only its author |
 | Report something | Not possible | Any member, about other people's work |
 | Take down what others published | No separate role | An organizer, who gives a reason and can put it back |
@@ -68,9 +69,9 @@ below was checked against that code.
 | Checking input | `validator`, used for some forms | Zod, used for all of them |
 | Projects | Two, installed separately | One, with two workspaces and one `npm install` |
 | Settings | A file of keys that each developer had to write | Environment variables, explained in `.env.example` |
-| Tests | None | 165 of the code, and 41 runs in a real browser. [96% of the lines](testing.md#coverage) |
+| Tests | None | 186 of the code, and 42 runs in a real browser. [96% of the lines](testing.md#coverage) |
 | Checks on GitHub | None | Lint, tests and build on every change |
-| Documentation | The standard text of Create React App | Guides for developers, with diagrams and screenshots |
+| Documentation | The standard text of Create React App | Guides for developers, organizers and whoever puts it online, with diagrams, screenshots and explained code |
 | Sample data | None | People, posts, projects, events and pictures, with one command |
 
 Between 2022 and 2024 only library versions changed, mostly by themselves. Some of those updates didn't fit
@@ -88,7 +89,7 @@ the 2018 code, so the 2018 versions were put back to run the old site once more
 | 2018 | Now |
 | --- | --- |
 | `/project`, `/project/:id` | `/projects`, `/projects/:id` |
-| `/admin` | `/dashboard` |
+| `/admin` | `/account` |
 | `/resume` | `/about` |
 | `/blog`, `/profiles`, `/about` | The same |
 

@@ -3,9 +3,14 @@ import { z } from 'zod';
 
 const URL_MESSAGE = 'Enter a full address, starting with https://';
 
+/** One line that can't be empty. `label` is the name of the field in the message. */
 export const requiredText = label =>
   z.string(`${label} is required`).trim().min(1, `${label} is required`).max(200);
+
+/** One line that may be empty. */
 export const optionalText = z.string().trim().max(200).default('');
+
+/** Several paragraphs, such as a description or a bio. */
 export const longText = z.string('Description is required').trim().max(5000);
 
 /** Only http and https, so a saved link can never run code when clicked. */
@@ -25,6 +30,10 @@ export const commaSeparatedList = message =>
     )
     .refine(items => items.length > 0, message);
 
+/** Forms send "true" as text. Without it, a draft stays a draft and a public post stays public. */
+export const isDraft = z.union([z.boolean(), z.stringbool()], 'Choose published or draft');
+
+/** An empty date field arrives as "". */
 const emptyToNull = value => (value === '' || value === undefined ? null : value);
 
 /** An object with a start date, and an end date that is null for "until now". */

@@ -1,6 +1,7 @@
 // What search engines and link previews should know about each address.
 import { isValidObjectId } from 'mongoose';
 import { homeTitle, organizer, pages, site, tabTitle } from '../../../client/src/content.js';
+import { PUBLIC_ONLY } from '../models/contentFields.js';
 import { Event } from '../models/Event.js';
 import { Post } from '../models/Post.js';
 import { Project } from '../models/Project.js';
@@ -15,9 +16,9 @@ import {
 } from './structuredData.js';
 
 const NOT_FOUND = { status: 404, title: tabTitle('Page not found'), isPrivate: true };
-// Real pages that are of no use in search results: forms, and your own dashboard.
+// Real pages that are of no use in search results: forms, and your own account.
 const PRIVATE_PAGES =
-  /^\/(sign-in|dashboard(\/profile|\/(experience|education)\/new)?|(blog|projects|events)\/(new|[^/]+\/(edit|take-down|report|reported))|profiles\/[^/]+\/block)$/;
+  /^\/(sign-in|organizer|account(\/profile|\/(experience|education)\/new)?|(blog|projects|events)\/(new|[^/]+\/(edit|take-down|report|reported))|profiles\/[^/]+\/block)$/;
 
 /** The main pages, by address. The words are in content.js. */
 export const MAIN_PAGES = {
@@ -38,7 +39,7 @@ const withAuthor = query =>
 // How to describe one post, project, event or person: `find` gets it, `describe` puts it in words.
 const DETAIL_PAGES = {
   blog: {
-    find: id => withAuthor(Post.findOne({ _id: id, removal: null })),
+    find: id => withAuthor(Post.findOne({ _id: id, ...PUBLIC_ONLY })),
     describe: (post, url) => {
       const paragraphs = toParagraphs(post.body);
       return {
@@ -53,7 +54,7 @@ const DETAIL_PAGES = {
     },
   },
   projects: {
-    find: id => withAuthor(Project.findOne({ _id: id, removal: null })),
+    find: id => withAuthor(Project.findOne({ _id: id, ...PUBLIC_ONLY })),
     describe: (project, url) => ({
       type: 'article',
       title: project.title,
@@ -65,7 +66,7 @@ const DETAIL_PAGES = {
     }),
   },
   events: {
-    find: id => withAuthor(Event.findOne({ _id: id, removal: null })),
+    find: id => withAuthor(Event.findOne({ _id: id, ...PUBLIC_ONLY })),
     describe: (event, url) => {
       const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: event.timeZone });
       return {
@@ -113,6 +114,7 @@ export async function describePage(path, siteUrl) {
   };
 }
 
+/** Tells the pages apart: Home, private pages, main pages, and one page for each post or person. */
 async function findPage(path, url, siteUrl) {
   if (path === '/') {
     return {

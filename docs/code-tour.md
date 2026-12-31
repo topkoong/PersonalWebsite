@@ -2,7 +2,8 @@
 
 What every file does, which files use it, and what ends up on the screen. Read
 [How it fits together](#how-it-fits-together) and the
-[feature traced from start to end](#one-feature-from-start-to-end) first. Use the rest to look things up.
+[feature traced from start to end](#one-feature-from-start-to-end) first. Use the rest to look things up. To see the code itself with
+explanations, read [the code, explained with snippets](code-explained.md).
 
 - [How it fits together](#how-it-fits-together)
 - [One feature, from start to end](#one-feature-from-start-to-end)
@@ -128,7 +129,8 @@ Page → StoryGrid → StoryCard → Byline
 ```
 Page (article)
 ├─ Byline            the name leads to the author's profile
-├─ ItemActions       Edit and DeleteButton for the author, Take down for an organizer, Report for others
+├─ ItemActions       Edit, VisibilityButton and DeleteButton for the author, Take down for an organizer, Report for others
+├─ DraftNotice       only while it is a draft
 ├─ RemovalNotice     only when it was taken down
 └─ the picture and the text
 ```
@@ -147,7 +149,8 @@ Page
 
 ```
 Page (article)
-├─ ItemActions       Edit and DeleteButton for the author, Take down for an organizer
+├─ ItemActions       the same as for a post
+├─ DraftNotice       only while it is a draft
 ├─ RemovalNotice     only when it was taken down
 └─ the description, the place and the host
 ```
@@ -171,7 +174,7 @@ Page
 ![The post form with a name on every component](images/components/editor.jpg)
 
 ```
-FormPage                 the page, the message at the top, Save and Cancel
+FormPage                 the page, the message at the top, Publish, Save as draft and Cancel
 ├─ Field                 a label, an input, and a hint or error
 ├─ CoverImageField       posts and projects
 └─ RichTextEditor        posts
@@ -181,19 +184,30 @@ FormPage                 the page, the message at the top, Save and Cancel
       └─ InlineInput     for a link's address, or what a picture shows
 ```
 
-### Dashboard: `DashboardPage`
+### My account: `AccountPage`
 
-![The dashboard with a name on every component](images/components/dashboard.jpg)
+![My account with a name on every component](images/components/account.jpg)
 
 ```
 Page
 ├─ BlockNotice                   only for someone who is blocked
-├─ ReportList                    only for organizers, when there are reports
+├─ OwnWork
+│  ├─ SectionHeading
+│  └─ VisibilityButton           beside each post, project and event
 ├─ SectionHeading                your profile
 ├─ SectionHeading, DeleteButton  experience, then education
-├─ RemovedList                   only when something was taken down
-├─ BlockedList                   only for organizers, when someone is blocked
 └─ DeleteButton                  your account
+```
+
+### For organizers: `OrganizerPage`
+
+![The Organizer page with a name on every component](images/components/organizer.jpg)
+
+```
+Page
+├─ ReportList                    what members reported, with Dismiss
+├─ RemovedList                   what is taken down
+└─ BlockedList                   who is blocked
 ```
 
 ### The other pages
@@ -225,7 +239,7 @@ All in `client/src`.
 | --- | --- | --- |
 | `api/client.js` | The only file that calls the server. `api.get`, `post`, `put`, `delete`, `uploadImage`, and `ApiError` for refusals | `data/`, picture fields |
 | `data/loaders.js` | Fetches what a page needs before it shows. `signedInOnly`, `publisherOnly`, `authorOnly` and `organizerOnly` guard pages | `routes.jsx` |
-| `data/actions.js` | Sends a form, deletes something, signs out | `routes.jsx` |
+| `data/actions.js` | Sends a form, publishes or hides, deletes something, signs out | `routes.jsx` |
 | `data/paths.js` | Puts values into an address: `/posts/:id` becomes `/posts/7` | loaders, actions |
 | `hooks/useSession.js` | Who is signed in (`useSession`), and whether something is theirs (`useIsAuthor`) | layout, pages |
 
@@ -258,11 +272,13 @@ never calls the server itself.
 | `forms/FormPage`, `forms/Field` | A page with a form, and one input with its label and message |
 | `forms/CoverImageField` | Chooses, uploads, describes and removes a picture |
 | `forms/DeleteButton` | Asks "are you sure", then deletes |
+| `account/OwnWork` | Everything someone made, and whether others can see it |
+| `account/VisibilityButton` | **Publish**, or **Make it a draft** |
+| `account/DraftNotice` | Says that only you can see this draft |
 | `moderation/ItemActions` | The buttons on a post, project or event, for its author, an organizer or another member |
 | `moderation/RemovalNotice` | Why something was taken down, with **Put back** for organizers |
-| `moderation/ReportList`, `moderation/BlockedList` | What members reported and who is blocked, on an organizer's dashboard |
+| `moderation/ReportList`, `moderation/RemovedList`, `moderation/BlockedList` | The three parts of the Organizer page |
 | `moderation/BlockNotice` | Why someone is blocked, with **Unblock** for organizers |
-| `moderation/RemovedList` | What was taken down, on the dashboard |
 | `ToolButton` | A small button with an icon, in the editor and on the board |
 
 ### `components/editor/`: writing posts
@@ -327,9 +343,10 @@ All in `server/src`.
 | `middleware/errorHandler.js` | Turns every error into one kind of answer |
 | `validation/fields.js` | Building blocks, such as "required text" and "a web address" |
 | `validation/contentSchemas.js`, `eventSchema.js`, `profileSchemas.js` | What a post, project, event, profile, job or school may contain |
+| `validation/visibilitySchema.js` | Whether something is a draft |
 | `validation/reasonSchema.js` | The reason for taking something down, blocking someone or reporting something |
-| `services/accountService.js` | Finds or creates an account, and deletes one |
-| `services/imageService.js` | Saves a picture, deletes pictures a post no longer uses, and hides those of a post that is taken down |
+| `services/accountService.js` | Finds or creates an account, and deletes one with its profile and drafts |
+| `services/imageService.js` | Saves a picture, deletes pictures a post no longer uses, and hides those of a draft or of something taken down |
 | `services/reportService.js` | Saves, lists and closes reports |
 | `services/profileService.js` | Lists profiles, and finds one by handle or by user id |
 
@@ -348,7 +365,7 @@ All in `server/src`.
 | File | What it does |
 | --- | --- |
 | `models/User.js`, `Post.js`, `Project.js`, `Event.js`, `Profile.js`, `Image.js`, `Report.js` | One file for each collection. See [the database](database.md) |
-| `models/contentFields.js` | The fields that posts, projects and events share, the cover picture, and `removal` for what is taken down |
+| `models/contentFields.js` | The fields that posts, projects and events share, the cover picture, `isDraft` and `removal`, and `PUBLIC_ONLY`, which finds what everyone may see |
 | `models/schemaOptions.js` | Dates on every record, and `id` instead of `_id` in answers |
 | `database/sampleContent/` | The words of the sample people, posts, projects and events. **Add samples here** |
 | `database/seed.js`, `sampleData.js`, `samples/` | Turns those words into records and saves them, with the pictures in `samples/`. Events are dated from today, so some are always to come |
@@ -360,7 +377,7 @@ All in `server/src`.
 | File | What it does |
 | --- | --- |
 | `client/test/`, `server/test/`, `e2e/` | See [testing](testing.md) |
-| `e2e/docs/` | Takes the pictures in these documents, and `client/public/share.jpg` for shared links |
+| `e2e/docs/` | Takes the pictures in these documents, and `client/public/share.jpg` for shared links. `checkSnippets.js` compares the code in the guides with the real code |
 | `vitest.config.js`, `playwright.config.js` | Settings of the tests |
 | `eslint.config.js`, `.prettierrc.json` | Finding mistakes, and formatting |
 | `start-local.sh` | Installs, builds and runs the site in one go |
@@ -378,5 +395,5 @@ All in `server/src`.
 | Fixed values | Capitals | `THIRTY_DAYS_IN_MS` |
 | Collections | Plural | `posts` |
 | Fields | camelCase, the same in the database, the API and the forms | `coverImageUrl` |
-| Dates and addresses | End in `At` or `Date`, and `Url` | `createdAt`, `startDate`, `avatarUrl` |
+| Dates and addresses | End in `At` or `Date`, and `Url` | `createdAt`, `publishedAt`, `startDate`, `avatarUrl` |
 | CSS classes | Lowercase with dashes, named after the component | `.story-card` |

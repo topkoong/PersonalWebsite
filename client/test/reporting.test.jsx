@@ -36,7 +36,7 @@ test('an organizer reads the reports for each item together, and dismisses them'
     { id: 'r3', kind: 'Post', item: post, reporterName: 'Leo Sample', reason: 'An advertisement' },
   ];
   const changes = fakeServer({ user: organizer, 'GET /reports': reports });
-  const { user } = openPage('/dashboard');
+  const { user } = openPage('/organizer');
   expect(await screen.findByText('Kenji Sample: Spam')).toBeVisible();
   expect(screen.getByText('Leo Sample: An advertisement')).toBeVisible();
   expect(screen.getByRole('link', { name: 'Bus board' })).toHaveAttribute('href', '/projects/j1');
@@ -58,14 +58,14 @@ test('an organizer blocks a member and says why', async () => {
   expect(changes).toEqual([{ key: 'PUT /members/u1/block', body: { reason: 'Kept advertising' } }]);
 });
 
-test('an organizer finds a blocked member on the dashboard and unblocks them', async () => {
+test('an organizer finds a blocked member on the Organizer page and unblocks them', async () => {
   const blocked = { ...mali, block };
   const changes = fakeServer({
     user: organizer,
     'GET /members/blocked': [blocked],
     'GET /profiles/u1': { ...profile, user: blocked },
   });
-  const { user } = openPage('/dashboard');
+  const { user } = openPage('/organizer');
   await user.click(await screen.findByRole('link', { name: 'Mali Sample' }));
   expect(await screen.findByText('Reason: Kept advertising')).toBeVisible();
   expect(screen.queryByRole('link', { name: 'Block member' })).toBeNull();
@@ -84,7 +84,7 @@ test('a blocked member reads why, and can not open a form', async () => {
   fakeServer({ user: { ...mali, block } });
   const { address } = openPage('/blog/new');
   expect(await screen.findByText('Reason: Kept advertising')).toBeVisible();
-  expect(address()).toBe('/dashboard');
+  expect(address()).toBe('/account');
   for (const name of ['Edit profile', 'Add an event', 'Add experience']) {
     expect(screen.queryByRole('link', { name })).toBeNull();
   }

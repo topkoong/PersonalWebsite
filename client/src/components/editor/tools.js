@@ -14,6 +14,7 @@ import {
   Underline,
 } from 'lucide-react';
 
+/** Formatting for some words. In the toolbar, and in the menu above selected text. */
 export const INLINE_TOOLS = [
   { id: 'bold', name: 'bold', label: 'Bold', Icon: Bold, run: chain => chain.toggleBold() },
   { id: 'italic', name: 'italic', label: 'Italic', Icon: Italic, run: chain => chain.toggleItalic() },
@@ -34,6 +35,7 @@ export const INLINE_TOOLS = [
   { id: 'code', name: 'code', label: 'Inline code', Icon: Code, run: chain => chain.toggleCode() },
 ];
 
+/** Both sizes of heading are the same tool with a different level. */
 const heading = (level, Icon, label) => ({
   id: `heading${level}`,
   name: 'heading',
@@ -43,6 +45,7 @@ const heading = (level, Icon, label) => ({
   run: chain => chain.toggleHeading({ level }),
 });
 
+/** Formatting for whole paragraphs. */
 export const BLOCK_TOOLS = [
   heading(2, Heading2, 'Heading'),
   heading(3, Heading3, 'Small heading'),

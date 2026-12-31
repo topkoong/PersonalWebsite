@@ -1,6 +1,7 @@
 // The community's name, and the words on its main pages. Edit them here.
 // The server reads this file too, for what search engines and link previews show.
 
+/** The name of the community, and the words at the top of Home. */
 export const site = {
   name: 'Theeruttop',
   headline: 'A place for developers to write, build and meet',
@@ -13,6 +14,7 @@ export const site = {
   boardWords: ['BUILD', 'WRITE', 'MEET', 'SHARE'],
 };
 
+/** The person shown as the main organizer. This gives no rights: see database/organizer.js on the server. */
 export const organizer = {
   name: 'Theerut Foongkiatcharoen',
   nickname: 'Top',
@@ -69,6 +71,7 @@ export const pages = {
 export const tabTitle = title => `${title} | ${site.name}`;
 export const homeTitle = `${site.name} | ${site.headline}`;
 
+/** The About page: what people can do, the guidelines, and questions with answers. */
 export const about = {
   activities: [
     {
@@ -112,6 +115,11 @@ export const about = {
         'Only you can edit or delete it, and it always has your name on it. An organizer can take something down that breaks the guidelines, and tells you why.',
     },
     {
+      question: 'Can I write something without publishing it?',
+      answer:
+        'Yes. Save it as a draft, and only you can see it. Publish it when it is ready, or make it a draft again later. You find all your work under My account.',
+    },
+    {
       question: 'What if something breaks the guidelines?',
       answer:
         'Sign in, open it and choose Report. The organizers see your report, and the author does not see who sent it. An organizer can take it down, and can block someone who keeps breaking the guidelines.',
@@ -119,7 +127,7 @@ export const about = {
     {
       question: 'What happens if I leave?',
       answer:
-        'You can delete your account from the dashboard, which also removes your profile. Your posts, projects and events stay with your name on them, so delete those first if you want them gone.',
+        'You can delete your account under My account, which also removes your profile. Your posts, projects and events stay with your name on them, so delete those first if you want them gone.',
     },
   ],
 };

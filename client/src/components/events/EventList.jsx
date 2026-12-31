@@ -15,6 +15,7 @@ export function EventList({ events, emptyText }) {
   );
 }
 
+/** One event. The date is on the clock of the place, not of the person reading. */
 function EventRow({ event }) {
   const { month, day } = eventDateParts(event);
   return (

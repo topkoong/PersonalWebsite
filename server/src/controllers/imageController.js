@@ -4,6 +4,7 @@ import { saveImage } from '../services/imageService.js';
 
 const ONE_YEAR_IN_SECONDS = 365 * 24 * 60 * 60;
 
+/** Saves a picture before the post is saved, and answers with its address for the form to keep. */
 export async function uploadImage(req, res) {
   // express.raw() only fills the body for the file types the route allows.
   if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
@@ -13,6 +14,7 @@ export async function uploadImage(req, res) {
   res.status(201).json({ url });
 }
 
+/** Sends the picture. A hidden one is only for its owner and for organizers. */
 export async function showImage(req, res) {
   const image = await Image.findById(req.params.id);
   if (!image) return notFound(req, res);

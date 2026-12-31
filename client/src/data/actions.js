@@ -21,6 +21,14 @@ export const submitForm =
     }
   };
 
+/** Sends a small form without leaving the page. Use it with a fetcher. */
+export const sendTo =
+  (method, path) =>
+  async ({ request, params }) => {
+    await api[method](fillPath(path, params), readForm(await request.formData()));
+    return null;
+  };
+
 /** Deletes what is at `path`, then goes to another page. */
 export const deleteAt =
   (path, goTo) =>
@@ -29,6 +37,7 @@ export const deleteAt =
     return redirect(fillPath(goTo, params));
   };
 
+/** Ends the session on the server, which is what signs someone out. */
 export const signOut = deleteAt('/session', '/');
 
 /** Turns the form into an object. A field named "socialLinks.twitter" becomes { socialLinks: { twitter } }. */

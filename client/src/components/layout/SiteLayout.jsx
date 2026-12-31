@@ -41,8 +41,13 @@ export function SiteLayout() {
             Write a post
           </Link>
           {user && (
-            <NavLink className="tool" to="/dashboard">
-              Dashboard
+            <NavLink className="tool" to="/account">
+              My account
+            </NavLink>
+          )}
+          {user?.isOrganizer && (
+            <NavLink className="tool" to="/organizer">
+              Organizer
             </NavLink>
           )}
           {user && (

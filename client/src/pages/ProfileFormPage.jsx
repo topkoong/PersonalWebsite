@@ -14,7 +14,7 @@ const STATUSES = [
   'Other',
 ];
 
-/** /dashboard/profile: creates your profile, or edits it. */
+/** /account/profile: creates your profile, or edits it. */
 export function ProfileFormPage() {
   const profile = useLoaderData();
   // Keep a status saved before this list existed.
@@ -23,7 +23,7 @@ export function ProfileFormPage() {
     <FormPage
       title={profile ? 'Edit profile' : 'Create your profile'}
       submitLabel="Save profile"
-      cancelTo="/dashboard"
+      cancelTo="/account"
     >
       <Field
         label="Handle"

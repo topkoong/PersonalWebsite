@@ -37,7 +37,9 @@ export function createApp(config, { sessionStore } = {}) {
       crossOriginEmbedderPolicy: false,
       contentSecurityPolicy: {
         directives: {
+          // Profile pictures from Google, and pictures in old posts, are on other sites.
           'img-src': ["'self'", 'data:', 'https:'],
+          // A profile can list someone's newest repositories.
           'connect-src': ["'self'", 'https://api.github.com'],
           'font-src': ["'self'", 'data:'],
           'upgrade-insecure-requests': config.isProduction ? [] : null,
@@ -49,18 +51,20 @@ export function createApp(config, { sessionStore } = {}) {
   // Static files come first so they never touch the session store.
   app.use(express.static(CLIENT_BUILD, { index: false }));
 
+  // Large enough for posts from 2018, which hold their pictures inside the text.
   app.use(express.json({ limit: '5mb' }));
   app.use(
     session({
       secret: config.sessionSecret,
       store: sessionStore,
+      // Visitors who only read get no cookie and no session.
       resave: false,
       saveUninitialized: false,
       cookie: {
         maxAge: THIRTY_DAYS_IN_MS,
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: config.isProduction,
+        httpOnly: true, // code on the page can't read it
+        sameSite: 'lax', // other sites can't use it to publish in someone's name
+        secure: config.isProduction, // only sent over HTTPS
       },
     })
   );

@@ -94,7 +94,8 @@ test.each(['/nothing', '/blog/nothing', '/blog/5a5a5a5a5a5a5a5a5a5a0399', '/prof
 
 test.each([
   '/sign-in',
-  '/dashboard/education/new',
+  '/account/education/new',
+  '/organizer',
   '/blog/new',
   '/blog/5a5a5a5a5a5a5a5a5a5a0301/take-down',
   '/events/5a5a5a5a5a5a5a5a5a5a0601/report',
@@ -116,7 +117,9 @@ test.each([
   ['/project/5a5a5a5a5a5a5a5a5a5a0401', '/projects/5a5a5a5a5a5a5a5a5a5a0401'],
   ['/project', '/projects'],
   ['/resume', '/about'],
-  ['/admin', '/dashboard'],
+  ['/admin', '/account'],
+  ['/dashboard', '/account'],
+  ['/dashboard/profile', '/account'],
 ])('the old address %s leads to %s', async (old, current) => {
   await request(site).get(old).expect(301).expect('location', current);
 });

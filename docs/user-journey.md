@@ -6,7 +6,7 @@ automatically from the real site with sample people. `npm run docs:screenshots` 
 | Who | Steps |
 | --- | --- |
 | Anyone | [1. Arrive](#1-arrive) · [2. Read](#2-read-a-post) · [3. Meet the author](#3-meet-the-author) · [4. Find an event](#4-find-an-event) |
-| Members | [5. Sign in](#5-sign-in) · [6. Dashboard](#6-the-dashboard) · [7. Write](#7-write-a-post) · [8. Publish](#8-publish) · [9. Add a project](#9-add-a-project) · [10. Add an event](#10-add-an-event) · [11. Fill in a profile](#11-fill-in-a-profile) |
+| Members | [5. Sign in](#5-sign-in) · [6. My account](#6-my-account) · [7. Write](#7-write-a-post) · [8. Publish, or keep a draft](#8-publish-or-keep-a-draft) · [9. Add a project](#9-add-a-project) · [10. Add an event](#10-add-an-event) · [11. Fill in a profile](#11-fill-in-a-profile) |
 | Everyone together | [12. Take something down](#12-take-something-down) · [13. Report something](#13-report-something) · [14. Block a member](#14-block-a-member) |
 
 ## Reading, without an account
@@ -71,16 +71,17 @@ Google**. On a developer's computer there is also a button for each sample perso
 
 - **Behind it:** `SignInPage`. The server tells it which buttons to show. `signedInOnly` in
   `loaders.js` is what sends visitors here.
-- After signing in, everyone goes to the dashboard.
+- After signing in, everyone goes to **My account**.
 
-### 6. The dashboard
+### 6. My account
 
-![The dashboard with profile, experience and education](images/journey/06-dashboard.jpg)
+![My account, with everything this person made, their profile, experience and education](images/journey/06-my-account.jpg)
 
-The place for everything that is yours. A new person sees **Create your profile** instead of the lists.
-If an organizer took down something of yours, it is listed with the reason. Deleting the account is at the bottom.
+The place for everything that is yours. **Your work** lists each post, project and event, and says whether it is published, a draft, or taken
+down, with the reason. The button beside it publishes or hides it. A new person sees **Create your profile** instead of the profile.
+Deleting the account is at the bottom.
 
-- **Behind it:** `DashboardPage`.
+- **Behind it:** `AccountPage`, with `OwnWork` for the list. The old address `/dashboard` still leads here.
 
 ### 7. Write a post
 
@@ -97,14 +98,22 @@ If something is missing, the form stays open, says what is wrong beside each fie
 
 - **Behind it:** the server checks the fields, and `Field` shows its messages.
 
-### 8. Publish
+### 8. Publish, or keep a draft
 
 ![The published post with Edit and Delete buttons](images/journey/09-published.jpg)
 
-The post opens right away and is the newest one on the home page. Its author sees **Edit post** and
-**Delete post**. Nobody else does, and the server refuses anyone else who tries.
+The post opens right away and is the newest one on the home page. Its author sees **Edit post**,
+**Make it a draft** and **Delete post**. Nobody else does, and the server refuses anyone else who tries.
 
-- **Behind it:** `ItemActions` shows the buttons. `ownedBy` in `contentController.js` is the real protection.
+**Save as draft**, next to **Publish post** in the form, saves it without showing it to anyone.
+
+![A draft, with a note that only its author can see it, and the button Publish](images/journey/19-draft.jpg)
+
+Only its author can open a draft, not even an organizer. **Publish** makes it public. A published post can become a draft again at any time,
+and keeps its date when it returns. Projects and events work the same way.
+
+- **Behind it:** `ItemActions` shows the buttons, and `VisibilityButton` publishes or hides. `ownedBy` and `canSee` in
+  `contentController.js` are the real protection.
 
 ### 9. Add a project
 
@@ -128,11 +137,13 @@ zone of the person's own computer.
 ![The profile form](images/journey/12-edit-profile.jpg)
 
 The handle becomes the end of the profile's address. Experience and education have small forms of their
-own, opened from the dashboard.
+own, opened from **My account**.
 
 - **Behind it:** `ProfileFormPage` and `TimelineFormPage`.
 
 ## Keeping it friendly
+
+This is the short version. The [organizer's guide](organizer-guide.md) says how to do it well.
 
 ### 12. Take something down
 
@@ -144,10 +155,10 @@ author will see.
 ![A post that was taken down, with the reason and a button to put it back](images/journey/15-taken-down.jpg)
 
 The post is then gone for everyone else, also from lists, and visitors get "Page not found". Its author still sees it,
-with the reason, on the page and on the dashboard. **Put back** makes it public again, as it was.
+with the reason, on the page and under **My account**. **Put back** makes it public again, as it was.
 
-- **Behind it:** `TakeDownPage`, `RemovalNotice` and `RemovedList`. `requireOrganizer` on the server is the real
-  protection. The developer guide says [how to choose an organizer](developer-guide.md#organizers).
+- **Behind it:** `TakeDownPage` and `RemovalNotice`. `requireOrganizer` on the server is the real
+  protection. The guide says [how to choose an organizer](organizer-guide.md#choose-another-organizer).
 
 ### 13. Report something
 
@@ -155,23 +166,24 @@ with the reason, on the page and on the dashboard. **Put back** makes it public 
 
 Members see **Report** on other people's posts, projects and events. The organizers see who sent it, and the author doesn't.
 
-![An organizer's dashboard with a report at the top](images/journey/17-reports.jpg)
+![The Organizer page with a report at the top](images/journey/17-reports.jpg)
 
-An organizer finds reports at the top of the dashboard, opens the item, and takes it down or chooses **Dismiss**.
+Organizers have a page of their own, **Organizer** in the menu. It lists the reports, what is taken down, and who is blocked. They open
+the item, and take it down or choose **Dismiss**.
 
-- **Behind it:** `ReportPage` and `ReportList`, and `reportService.js` on the server.
+- **Behind it:** `ReportPage` and `OrganizerPage`, and `reportService.js` on the server.
 
 ### 14. Block a member
 
 ![A member's profile with the reason they are blocked, and a button to unblock them](images/journey/18-blocked.jpg)
 
 On a member's profile, an organizer sees **Block member**, which asks for a reason. The member can then still read, and
-delete their own work, but not publish, edit or report. They see the reason on their dashboard. Other people don't
+hide or delete their own work, but not publish, edit or report. They see the reason under **My account**. Other people don't
 see that someone is blocked. **Unblock** ends it.
 
 - **Behind it:** `BlockPage` and `BlockNotice`. `requireNotBlocked` on the server is the real protection.
 
 ## Leaving
 
-**Sign out** is in the header. **Delete my account**, on the dashboard, asks first, then removes the
-account and the profile. Posts, projects and events stay, with the author's name but without a link.
+**Sign out** is in the header. **Delete my account**, at the bottom of **My account**, asks first, then removes the
+account, the profile and the drafts. What was published stays, with the author's name but without a link.

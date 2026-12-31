@@ -7,4 +7,5 @@ export function splitEvents(events, now = Date.now()) {
   };
 }
 
+/** An event is over when it has ended, not when it has started. */
 export const isOver = ({ endsAt }, now = Date.now()) => new Date(endsAt) < now;

@@ -20,11 +20,11 @@ const FORMS = {
   },
 };
 
-/** /dashboard/experience/new and /dashboard/education/new. `list` says which one. */
+/** /account/experience/new and /account/education/new. `list` says which one. */
 export function TimelineFormPage({ list }) {
   const { title, fields } = FORMS[list];
   return (
-    <FormPage title={title} submitLabel={title} cancelTo="/dashboard">
+    <FormPage title={title} submitLabel={title} cancelTo="/account">
       {fields.map(([label, name]) => (
         <Field key={name} label={label} name={name} />
       ))}

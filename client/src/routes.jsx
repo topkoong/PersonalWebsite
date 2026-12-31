@@ -2,14 +2,15 @@
 // fetch first (loader), and what to do when its form is submitted (action).
 
 import { SiteLayout } from './components/layout/SiteLayout.jsx';
-import { deleteAt, signOut, submitForm } from './data/actions.js';
+import { deleteAt, sendTo, signOut, submitForm } from './data/actions.js';
 import {
   authorOnly,
-  loadDashboard,
+  loadAccount,
   loadEvent,
   loadEvents,
   loadHome,
   loadMember,
+  loadOrganizer,
   loadOwnProfile,
   loadPost,
   loadPosts,
@@ -22,15 +23,16 @@ import {
   publisherOnly,
   signedInOnly,
 } from './data/loaders.js';
+import { AccountPage } from './pages/AccountPage.jsx';
 import { AboutPage } from './pages/AboutPage.jsx';
 import { BlogPage } from './pages/BlogPage.jsx';
-import { DashboardPage } from './pages/DashboardPage.jsx';
 import { BlockPage } from './pages/BlockPage.jsx';
 import { ErrorPage, NotFoundPage } from './pages/ErrorPage.jsx';
 import { EventFormPage } from './pages/EventFormPage.jsx';
 import { EventPage } from './pages/EventPage.jsx';
 import { EventsPage } from './pages/EventsPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
+import { OrganizerPage } from './pages/OrganizerPage.jsx';
 import { PeoplePage } from './pages/PeoplePage.jsx';
 import { PostPage } from './pages/PostPage.jsx';
 import { ProfileFormPage } from './pages/ProfileFormPage.jsx';
@@ -46,10 +48,12 @@ import { TimelineFormPage } from './pages/TimelineFormPage.jsx';
 // The post editor is large, so it is only downloaded when someone writes.
 const lazyPostForm = async () => ({ Component: (await import('./pages/PostFormPage.jsx')).PostFormPage });
 
+// Where to go after saving: to the page of what was saved.
 const toPost = post => `/blog/${post.id}`;
 const toEvent = event => `/events/${event.id}`;
 const toProject = project => `/projects/${project.id}`;
 
+// What everyone can open, without an account.
 const publicRoutes = [
   { index: true, Component: HomePage, loader: loadHome },
   { path: 'about', Component: AboutPage },
@@ -65,6 +69,8 @@ const publicRoutes = [
   { path: 'sign-out', action: signOut },
 ];
 
+// Writing, changing, hiding and deleting your own work. The ones without a Component are only
+// buttons: they do something and then lead to another page, or stay on the same one.
 const publishingRoutes = [
   {
     path: 'blog/new',
@@ -78,6 +84,7 @@ const publishingRoutes = [
     loader: authorOnly(loadPost),
     action: submitForm('put', '/posts/:id', toPost),
   },
+  { path: 'blog/:id/visibility', action: sendTo('put', '/posts/:id/visibility') },
   { path: 'blog/:id/delete', action: deleteAt('/posts/:id', '/blog') },
   {
     path: 'projects/new',
@@ -91,6 +98,7 @@ const publishingRoutes = [
     loader: authorOnly(loadProject),
     action: submitForm('put', '/projects/:id', toProject),
   },
+  { path: 'projects/:id/visibility', action: sendTo('put', '/projects/:id/visibility') },
   { path: 'projects/:id/delete', action: deleteAt('/projects/:id', '/projects') },
   {
     path: 'events/new',
@@ -104,6 +112,7 @@ const publishingRoutes = [
     loader: authorOnly(loadEvent),
     action: submitForm('put', '/events/:id', toEvent),
   },
+  { path: 'events/:id/visibility', action: sendTo('put', '/events/:id/visibility') },
   { path: 'events/:id/delete', action: deleteAt('/events/:id', '/events') },
 ];
 
@@ -120,7 +129,7 @@ const moderationRoutes = [
     action: submitForm('post', `${api}/:id/reports`, `/${address}/:id/reported`),
   },
   { path: `${address}/:id/reported`, Component: ReportedPage },
-  { path: `${address}/:id/dismiss-reports`, action: deleteAt(`${api}/:id/reports`, '/dashboard') },
+  { path: `${address}/:id/dismiss-reports`, action: deleteAt(`${api}/:id/reports`, '/organizer') },
   {
     path: `${address}/:id/take-down`,
     Component: TakeDownPage,
@@ -141,13 +150,14 @@ const memberRoutes = [
   { path: 'profiles/:id/unblock', action: deleteAt('/members/:id/block', '/profiles/:id') },
 ];
 
-const dashboardRoutes = [
-  { index: true, Component: DashboardPage, loader: signedInOnly(loadDashboard) },
+// Below /account: your profile, your jobs and schools, and deleting your account.
+const accountRoutes = [
+  { index: true, Component: AccountPage, loader: signedInOnly(loadAccount) },
   {
     path: 'profile',
     Component: ProfileFormPage,
     loader: publisherOnly(loadOwnProfile),
-    action: submitForm('put', '/profile', '/dashboard'),
+    action: submitForm('put', '/profile', '/account'),
   },
   { path: 'delete-account', action: deleteAt('/account', '/') },
   ...['experience', 'education'].flatMap(list => [
@@ -155,12 +165,13 @@ const dashboardRoutes = [
       path: `${list}/new`,
       element: <TimelineFormPage list={list} />,
       loader: publisherOnly(),
-      action: submitForm('post', `/profile/${list}`, '/dashboard'),
+      action: submitForm('post', `/profile/${list}`, '/account'),
     },
-    { path: `${list}/:id/delete`, action: deleteAt(`/profile/${list}/:id`, '/dashboard') },
+    { path: `${list}/:id/delete`, action: deleteAt(`/profile/${list}/:id`, '/account') },
   ]),
 ];
 
+/** All of them together, inside the layout with the header, menu and footer. */
 export const routes = [
   {
     id: 'session', // useSession() finds the session by this name
@@ -177,7 +188,8 @@ export const routes = [
           ...publishingRoutes,
           ...moderationRoutes,
           ...memberRoutes,
-          { path: 'dashboard', children: dashboardRoutes },
+          { path: 'organizer', Component: OrganizerPage, loader: organizerOnly(loadOrganizer) },
+          { path: 'account', children: accountRoutes },
           { path: '*', Component: NotFoundPage },
         ],
       },

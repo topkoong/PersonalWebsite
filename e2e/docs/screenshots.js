@@ -31,8 +31,8 @@ test('user journey', async ({ page }) => {
   await page.waitForURL('**/sign-in');
   await step('05-sign-in');
   await page.getByRole('link', { name: 'Continue as Mali Sample' }).click();
-  await page.waitForURL('**/dashboard');
-  await step('06-dashboard');
+  await page.waitForURL('**/account');
+  await step('06-my-account', { fullPage: true });
 
   await page.getByRole('banner').getByRole('link', { name: 'Write a post' }).click();
   await page.getByRole('button', { name: 'Publish post' }).click();
@@ -58,16 +58,20 @@ test('user journey', async ({ page }) => {
   await page.getByRole('link', { name: 'Edit post' }).waitFor();
   await step('09-published');
 
+  await page.getByRole('button', { name: 'Make it a draft' }).click();
+  await page.getByRole('complementary', { name: 'Draft' }).waitFor();
+  await step('19-draft');
+
   await page.goto('/projects/new');
   await step('10-add-a-project');
   await page.goto('/events/new');
   await step('11-add-an-event');
-  await page.goto('/dashboard/profile');
+  await page.goto('/account/profile');
   await step('12-edit-profile');
 
   // Puts the samples back as they were for the pictures that follow.
   page.on('dialog', dialog => dialog.accept());
-  await page.goto('/blog');
+  await page.goto('/account');
   await page.getByRole('link', { name: 'I built a clock that is always late' }).click();
   await page.getByRole('button', { name: 'Delete post' }).click();
   await page.waitForURL('**/blog');
@@ -90,9 +94,9 @@ test('an organizer takes a post down', async ({ page }) => {
 });
 
 test('a member reports a post, and an organizer blocks someone', async ({ page }) => {
-  const takeStep = async name => {
+  const takeStep = async (name, options) => {
     await waitForPage(page);
-    await takePicture(page, `journey/${name}`);
+    await takePicture(page, `journey/${name}`, options);
   };
   await signInAs(page, 'Leo Sample');
   await page.goto('/blog/5a5a5a5a5a5a5a5a5a5a0302');
@@ -104,6 +108,7 @@ test('a member reports a post, and an organizer blocks someone', async ({ page }
 
   await page.context().clearCookies();
   await signInAs(page, 'Ploy Sample');
+  await page.goto('/organizer');
   await takeStep('17-reports');
   await page.getByRole('button', { name: /^Dismiss reports/ }).click();
   await page.goto('/profiles/kenji');
@@ -112,6 +117,17 @@ test('a member reports a post, and an organizer blocks someone', async ({ page }
   await page.getByRole('button', { name: 'Block' }).click();
   await page.getByRole('button', { name: 'Unblock' }).waitFor();
   await takeStep('18-blocked');
+
+  await page.goto('/blog/5a5a5a5a5a5a5a5a5a5a0302/take-down');
+  await page.getByLabel('Reason').fill('This is about cars, not about something you built.');
+  await page.getByRole('button', { name: 'Take down' }).click();
+  await page.getByRole('button', { name: 'Put back' }).waitFor();
+  await page.goto('/organizer');
+  await takeStep('20-organizer', { fullPage: true });
+  await page.goto('/blog/5a5a5a5a5a5a5a5a5a5a0302');
+  await page.getByRole('button', { name: 'Put back' }).click();
+  await page.getByRole('link', { name: 'Take down post' }).waitFor();
+  await page.goto('/profiles/kenji');
   await page.getByRole('button', { name: 'Unblock' }).click();
   await page.getByRole('link', { name: 'Block member' }).waitFor();
 });
@@ -220,15 +236,28 @@ const maps = {
     },
     'Mali Sample',
   ],
-  dashboard: [
-    '/dashboard',
+  account: [
+    '/account',
     {
       SiteLayout: '.site-header',
       Page: '.page-heading',
+      OwnWork: 'section:has(> .records form[action$=visibility])',
       SectionHeading: '.section-heading',
-      DeleteButton: '.record-row form',
+      VisibilityButton: '.record-row form[action$=visibility]',
+      DeleteButton: '.record-row form[action$=delete]',
     },
     'Mali Sample',
+  ],
+  organizer: [
+    '/organizer',
+    {
+      SiteLayout: '.site-header',
+      Page: '.page-heading',
+      ReportList: 'main section:nth-of-type(1)',
+      RemovedList: 'main section:nth-of-type(2)',
+      BlockedList: 'main section:nth-of-type(3)',
+    },
+    'Ploy Sample',
   ],
 };
 

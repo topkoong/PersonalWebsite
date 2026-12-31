@@ -1,5 +1,6 @@
 // The only file that talks to this site's server.
 
+/** What the server accepts, so that people hear about a wrong file before uploading it. */
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 
@@ -12,6 +13,7 @@ export class ApiError extends Error {
   }
 }
 
+/** Sends one request. The browser adds the session cookie by itself, because the address is on this site. */
 async function send(method, path, { body, contentType } = {}) {
   const response = await fetch(`/api${path}`, {
     method,
@@ -27,6 +29,7 @@ async function send(method, path, { body, contentType } = {}) {
 const sendJson = (method, path, values) =>
   send(method, path, { body: JSON.stringify(values), contentType: 'application/json' });
 
+/** One function for each kind of request, such as api.get('/posts'). Paths leave out the /api. */
 export const api = {
   get: path => send('GET', path),
   post: (path, values) => sendJson('POST', path, values),

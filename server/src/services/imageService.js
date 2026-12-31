@@ -18,9 +18,10 @@ export async function deleteUnusedImages(before, after = {}) {
   if (unused.length > 0) await Image.deleteMany({ _id: { $in: unused }, owner: before.author });
 }
 
-/** Hides the pictures of something that is taken down, or shows them again. */
-export async function setImagesHidden(item, isHidden, owner = item.author) {
-  await Image.updateMany({ _id: { $in: findImageIds(item) }, owner }, { isHidden });
+/** Hides the pictures of a draft or of something that is taken down, and shows all others. */
+export async function updateImageVisibility(item) {
+  const isHidden = item.isDraft || Boolean(item.removal);
+  await Image.updateMany({ _id: { $in: findImageIds(item) }, owner: item.author }, { isHidden });
 }
 
 /** Pictures can be the cover, or inside the text of a post. */

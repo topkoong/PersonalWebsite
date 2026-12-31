@@ -3,13 +3,13 @@ import { SectionHeading } from '../layout/SectionHeading.jsx';
 
 const ADDRESSES = { Post: '/blog', Project: '/projects', Event: '/events' };
 
-/** The part of an organizer's dashboard with what members reported, one entry for each item. */
+/** The part of the Organizer page with what members reported, one entry for each item. */
 export function ReportList({ reports }) {
   const reportsByItem = Object.values(Object.groupBy(reports, report => report.item.id));
-  if (reportsByItem.length === 0) return null;
   return (
     <section>
-      <SectionHeading title="Reports" text="to look at" />
+      <SectionHeading title="Reports" />
+      {reportsByItem.length === 0 && <p className="empty">Nothing to look at.</p>}
       <ul className="records">
         {reportsByItem.map(itemReports => {
           const { item, kind } = itemReports[0];

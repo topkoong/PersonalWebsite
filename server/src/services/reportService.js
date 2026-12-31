@@ -18,6 +18,7 @@ export function closeReports(itemId) {
 export async function listOpenReports() {
   const reports = await Report.find({ closedAt: null })
     .sort({ createdAt: -1 })
-    .populate('item', 'title author authorName');
-  return reports.filter(report => report.item); // the item can be gone
+    .populate('item', 'title author authorName isDraft');
+  // The item can be gone. While it is a draft, there is nothing to look at.
+  return reports.filter(({ item }) => item && !item.isDraft);
 }

@@ -1,8 +1,11 @@
 import { Form, Link, useActionData, useNavigation } from 'react-router';
 import { Page } from '../layout/Page.jsx';
 
-/** A page with one form. Problems the server finds come back in useActionData(). */
-export function FormPage({ title, submitLabel, cancelTo, children }) {
+/**
+ * A page with one form. Problems the server finds come back in useActionData().
+ * `canSaveDraft` adds a button that sends isDraft along with the fields.
+ */
+export function FormPage({ title, submitLabel, cancelTo, canSaveDraft = false, children }) {
   const problem = useActionData();
   const isSaving = useNavigation().state === 'submitting';
   return (
@@ -18,6 +21,11 @@ export function FormPage({ title, submitLabel, cancelTo, children }) {
           <button className="button button-primary" disabled={isSaving}>
             {isSaving ? 'Saving…' : submitLabel}
           </button>
+          {canSaveDraft && (
+            <button className="button" name="isDraft" value="true" disabled={isSaving}>
+              Save as draft
+            </button>
+          )}
           <Link className="button" to={cancelTo}>
             Cancel
           </Link>

@@ -1,7 +1,9 @@
 import { notFound } from '../middleware/errorHandler.js';
-import { deleteUnusedImages, setImagesHidden } from '../services/imageService.js';
+import { PUBLIC_ONLY } from '../models/contentFields.js';
+import { deleteUnusedImages, updateImageVisibility } from '../services/imageService.js';
 import { closeReports, saveReport } from '../services/reportService.js';
 import { removalSchema, reportSchema } from '../validation/reasonSchema.js';
+import { visibilitySchema } from '../validation/visibilitySchema.js';
 
 /** Swaps the author's id for their name, picture and profile handle. */
 const withAuthor = query =>
@@ -19,33 +21,50 @@ export function createContentController(Model, schema) {
   // Finding by id and author together is what stops people changing each other's work.
   const ownedBy = req => ({ _id: req.params.id, author: req.user._id });
 
+  /** Takes something down or puts it back. Drafts are left alone, because nobody else sees them. */
   async function changeRemoval(req, res, change) {
     // Without timestamps, because the author didn't change anything.
-    const item = await Model.findByIdAndUpdate(req.params.id, change, {
+    const item = await Model.findOneAndUpdate({ _id: req.params.id, isDraft: { $ne: true } }, change, {
       returnDocument: 'after',
       timestamps: false,
     });
     if (!item) return notFound(req, res);
-    await setImagesHidden(item, Boolean(item.removal));
+    await updateImageVisibility(item);
+    if (item.removal) await closeReports(item._id);
     res.json(item);
   }
 
-  // Something that was taken down is still there for its author and for organizers.
-  const canSee = (user, item) =>
-    !item.removal || user?.isOrganizer || Boolean(user && item.author?._id.equals(user._id));
+  /** Authors see all of their own work. Organizers also see what was taken down, but no drafts. */
+  function canSee(user, item) {
+    if (user && item.author?._id.equals(user._id)) return true;
+    if (item.isDraft) return false;
+    return !item.removal || Boolean(user?.isOrganizer);
+  }
+
+  function setVisibility(item, isDraft) {
+    item.isDraft = isDraft;
+    // Making it a draft and publishing it again keeps the first date.
+    if (!isDraft) item.publishedAt ??= new Date();
+  }
 
   return {
     /** Newest first. "?author=<user id>" gives only what one person published. */
     async list(req, res) {
-      const filter = { removal: null };
+      const filter = { ...PUBLIC_ONLY };
       if (req.query.author) filter.author = String(req.query.author);
-      res.json(await withAuthor(Model.find(filter).sort({ createdAt: -1 })));
+      const items = await withAuthor(Model.find(filter));
+      // Sorted here, because older records have no publishedAt in the database.
+      res.json(items.sort((a, b) => b.publishedAt - a.publishedAt));
     },
 
-    /** What was taken down: everything for an organizer, and only their own for anyone else. */
+    /** Everything the signed-in person made: published, drafts, and what was taken down. */
+    async listOwn(req, res) {
+      res.json(await Model.find({ author: req.user._id }).sort({ createdAt: -1 }));
+    },
+
+    /** What was taken down, for organizers. */
     async listRemoved(req, res) {
-      const filter = { removal: { $ne: null } };
-      if (!req.user.isOrganizer) filter.author = req.user._id;
+      const filter = { ...PUBLIC_ONLY, removal: { $ne: null } };
       res.json(await withAuthor(Model.find(filter).sort({ 'removal.removedAt': -1 })));
     },
 
@@ -56,18 +75,39 @@ export function createContentController(Model, schema) {
     },
 
     async create(req, res) {
-      const fields = schema.parse(req.body);
-      const item = await Model.create({ ...fields, author: req.user._id, authorName: req.user.displayName });
+      const { isDraft = false, ...fields } = schema.parse(req.body);
+      const item = new Model({ ...fields, author: req.user._id, authorName: req.user.displayName });
+      setVisibility(item, isDraft);
+      await item.save();
+      await updateImageVisibility(item);
       res.status(201).json(item);
     },
 
     async update(req, res) {
-      const fields = schema.parse(req.body);
-      const before = await Model.findOneAndUpdate(ownedBy(req), fields, { returnDocument: 'before' });
-      if (!before) return notFound(req, res);
-      await deleteUnusedImages(before, fields);
-      if (before.removal) await setImagesHidden(fields, true, before.author);
-      res.json(await Model.findById(before._id));
+      const { isDraft, ...fields } = schema.parse(req.body);
+      const item = await Model.findOne(ownedBy(req));
+      if (!item) return notFound(req, res);
+      const before = item.toObject();
+      item.set(fields);
+      if (isDraft !== undefined) setVisibility(item, isDraft);
+      await item.save();
+      await deleteUnusedImages(before, item);
+      await updateImageVisibility(item);
+      res.json(item);
+    },
+
+    /** Publishes a draft, or makes something a draft that only its author sees. */
+    async changeVisibility(req, res) {
+      const { isDraft } = visibilitySchema.parse(req.body);
+      if (!isDraft && req.user.block) {
+        return res.status(403).json({ message: 'An organizer blocked this account' });
+      }
+      const item = await Model.findOne(ownedBy(req));
+      if (!item) return notFound(req, res);
+      setVisibility(item, isDraft);
+      await item.save();
+      await updateImageVisibility(item);
+      res.json(item);
     },
 
     async remove(req, res) {
@@ -81,7 +121,6 @@ export function createContentController(Model, schema) {
     async takeDown(req, res) {
       const { reason } = removalSchema.parse(req.body);
       const removal = { reason, removedBy: req.user._id, removedAt: new Date() };
-      await closeReports(req.params.id);
       await changeRemoval(req, res, { $set: { removal } });
     },
 

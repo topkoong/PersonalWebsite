@@ -27,18 +27,21 @@ const samples = [
   [Profile, sampleProfiles],
 ];
 
+/** The picture file itself goes into the database, as with an uploaded one. */
 const readSampleImage = async ({ file, ...image }) => ({
   ...image,
   contentType: 'image/webp',
   data: await readFile(new URL(`./samples/${file}`, import.meta.url)),
 });
 
+/** Removes exactly the samples, by their fixed ids. */
 export async function removeSamples() {
   for (const [Model, records] of [...samples, [Image, sampleImages]]) {
     await Model.deleteMany({ _id: { $in: records.map(record => record._id) } });
   }
 }
 
+/** Adds the samples. Those that are there already are replaced, so changes to them are lost. */
 export async function addSamples() {
   await removeSamples();
   for (const [Model, records] of samples) {

@@ -12,6 +12,7 @@ main {
   flex: 1;
 }
 
+/* For people who use the keyboard: jumps over the menu. Hidden until it is reached. */
 .skip-link {
   position: absolute;
   left: -999px;
@@ -25,6 +26,7 @@ main {
   color: var(--color-background);
 }
 
+/* Header */
 .site-header {
   position: relative;
   z-index: 2;
@@ -203,6 +205,7 @@ main {
   }
 }
 
+/* The frame of every page except Home */
 .page {
   padding: 0 var(--page-gutter) 6rem;
   display: grid;
@@ -282,6 +285,7 @@ main {
   gap: var(--space-12) var(--space-16);
 }
 
+/* The heading of a part of a page, with room for a link or buttons */
 .section-heading {
   display: flex;
   flex-wrap: wrap;
@@ -311,6 +315,7 @@ main {
   font-style: normal;
 }
 
+/* Footer */
 .site-footer {
   margin: 0 var(--page-gutter);
   padding: var(--space-8) 0 var(--space-12);

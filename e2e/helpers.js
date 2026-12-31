@@ -6,7 +6,7 @@ export const PICTURE = fileURLToPath(new URL('../server/src/database/samples/boa
 export async function signInAs(page, name) {
   await page.goto('/sign-in');
   await page.getByRole('link', { name: `Continue as ${name}` }).click();
-  await page.waitForURL('**/dashboard');
+  await page.waitForURL('**/account');
 }
 
 /** Waits until React has drawn the page. The post form comes with its editor a little later. */

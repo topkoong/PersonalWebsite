@@ -15,6 +15,7 @@ export function EventFormPage() {
       title={event ? 'Edit event' : 'Add an event'}
       submitLabel={event ? 'Save changes' : 'Publish event'}
       cancelTo={event ? `/events/${event.id}` : '/events'}
+      canSaveDraft={!event}
     >
       <Field label="Title" name="title" defaultValue={event?.title} />
       <Field

@@ -18,8 +18,10 @@ export function ProfilePage() {
   const { profile, posts, projects, events } = useLoaderData();
   const { user } = useSession();
   const member = profile.user;
+  // Organizers can't block each other, so that one of them can't lock the others out.
   const canBlock = user?.isOrganizer && member && !member.isOrganizer && !member.block;
   const name = profile.user?.displayName ?? profile.handle;
+  // Only real web addresses. Old records can hold anything, and a link could run code.
   const links = [
     ['Website', profile.websiteUrl],
     ...Object.entries(SOCIAL_SITES).map(([key, label]) => [label, profile.socialLinks?.[key]]),

@@ -80,13 +80,14 @@ test('a reason is needed, and the post must exist', async () => {
   await organizer.put('/api/posts/5a5a5a5a5a5a5a5a5a5a0399/removal').send({ reason }).expect(404);
 });
 
-test('organizers list everything that was taken down, and members only their own', async () => {
+test('only organizers list what was taken down, and authors find it among their own work', async () => {
   await takeDown(organizer).expect(200);
-  const titles = async agent =>
-    (await agent.get('/api/posts/removed').expect(200)).body.map(item => item.title);
-  expect(await titles(organizer)).toEqual([post.title]);
-  expect(await titles(author)).toEqual([post.title]);
-  expect(await titles(member)).toEqual([]);
+  const { body: removed } = await organizer.get('/api/posts/removed').expect(200);
+  expect(removed.map(item => item.title)).toEqual([post.title]);
+  await author.get('/api/posts/removed').expect(403);
+  const { body: own } = await author.get('/api/posts/mine').expect(200);
+  expect(own[0].removal.reason).toBe(reason);
+  expect((await member.get('/api/posts/mine')).body).toEqual([]);
   await request(app).get('/api/posts/removed').expect(401);
 });
 

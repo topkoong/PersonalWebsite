@@ -3,10 +3,12 @@ import { Profile } from '../models/Profile.js';
 import { findPublicProfile, listProfiles } from '../services/profileService.js';
 import { profileSchema } from '../validation/profileSchemas.js';
 
+/** Everyone who filled in a profile, for the Members page. */
 export async function listPublicProfiles(req, res) {
   res.json(await listProfiles());
 }
 
+/** One person, found by handle or by user id. Organizers also learn whether the person is blocked. */
 export async function showPublicProfile(req, res) {
   const profile = await findPublicProfile(req.params.handle, req.user?.isOrganizer);
   if (!profile) return notFound(req, res);

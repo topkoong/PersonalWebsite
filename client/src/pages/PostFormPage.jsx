@@ -13,6 +13,7 @@ export function PostFormPage() {
       title={post ? 'Edit post' : 'Write a post'}
       submitLabel={post ? 'Save changes' : 'Publish post'}
       cancelTo={post ? `/blog/${post.id}` : '/blog'}
+      canSaveDraft={!post}
     >
       <Field label="Title" name="title" defaultValue={post?.title} />
       <Field label="Tag" name="tag" defaultValue={post?.tag} hint="One word or two, such as Music" />

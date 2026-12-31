@@ -34,9 +34,11 @@ to rename it everywhere on the site.
 | **Event** | A meetup, talk or workshop, with a start, an end, a time zone and a place |
 | **Author** | The user who published a post, project or event. An event's page calls them the host |
 | **Organizer** | A user who may take down what others published. Set with a command, never on the site |
+| **Published** | Everyone can see it |
+| **Draft** | Only its author can see it, not even organizers |
 | **Taken down** | Hidden by an organizer, not deleted. Only its author and organizers still see it |
 | **Report** | A member telling the organizers what is wrong with something. Open until an organizer handles it |
-| **Blocked** | Someone an organizer stopped from publishing. They can still read, and delete their own work |
+| **Blocked** | Someone an organizer stopped from publishing. They can still read, and hide or delete their own work |
 | **Story** | A post or project in a list. The front end shows both with the same components |
 
 ## The pages
@@ -50,8 +52,9 @@ to rename it everywhere on the site.
 | `/profiles`, `/profiles/:handle` | All members, one member and everything they published | |
 | `/about` | What the community is for, how people treat each other, and the main organizer | |
 | `/sign-in` | Sign in with Google, or as a sample person on your own computer | |
-| `/dashboard` | Your profile, what was taken down, and deleting your account. For organizers also reports and blocked members | ✓ |
-| `/dashboard/profile`, `/dashboard/experience/new`, `/dashboard/education/new` | Forms for your profile | ✓ |
+| `/account` | Everything you made and whether it is public, your profile, and deleting your account | ✓ |
+| `/organizer` | Reports, what is taken down, and who is blocked | organizers |
+| `/account/profile`, `/account/experience/new`, `/account/education/new` | Forms for your profile | ✓ |
 | `/blog/new`, `/blog/:id/edit` | The post form | ✓ |
 | `/projects/new`, `/projects/:id/edit` | The project form | ✓ |
 | `/events/new`, `/events/:id/edit` | The event form | ✓ |
@@ -100,8 +103,8 @@ smallest step from here.
 
 ## How it works
 
-The [diagrams](diagrams.md) show this section as pictures, and the [code tour](code-tour.md) follows
-one feature through every file.
+The [diagrams](diagrams.md) show this section as pictures, [the code, explained](code-explained.md) shows the real lines, and the
+[code tour](code-tour.md) follows one feature through every file.
 
 ### Opening a page
 
@@ -140,18 +143,30 @@ also saved on the post itself, because the post stays when an account is deleted
 Every author's name leads to `/profiles/:handle`. Someone who has published but has no
 profile yet still gets a page. It uses their user id in place of a handle.
 
+### Published, draft or taken down
+
+Two fields decide who sees a post, project or event. `isDraft` belongs to the author, and `removal` to the organizers. It is public only when it is
+neither a draft nor taken down.
+
+1. `PUBLIC_ONLY` in `models/contentFields.js` finds only what is public. **Every public list, page and search must use it.**
+2. `canSee` in `contentController.js` decides who may open one item by its address.
+3. `PUT /api/posts/:id/visibility` publishes or hides, and `setVisibility` keeps the first date in `publishedAt`.
+4. `updateImageVisibility` hides or shows the pictures to match.
+
+Records from before there were drafts have neither field, and count as published.
+
 ### Organizers
 
 An organizer sees **Take down** on other people's posts, projects and events, and gives a reason. The item disappears
 for everyone else. Its author still sees it, with the reason, but can't put it back. An organizer can, at any time.
-The dashboard lists everything that was taken down. Nothing is deleted.
+Nothing is deleted. The [organizer's guide](organizer-guide.md) shows it from their side, and the [business rules](business-rules.md) say why.
 
-**Reports.** Members see **Report** on other people's work. Organizers find the reports on their dashboard, one entry for
+**Reports.** Members see **Report** on other people's work. Organizers find the reports on the page **Organizer**, one entry for
 each item. They can take the item down or choose **Dismiss**. Both close the reports. Only organizers see who reported
 something.
 
 **Blocking.** On a member's profile, an organizer sees **Block member**. Someone who is blocked can't publish, edit, upload
-or report, and reads why on their dashboard. It works at once, also where they are already signed in. They can't delete
+or report, and reads why under **My account**. It works at once, also where they are already signed in. They can't delete
 their account, because signing in again would give them a new one that isn't blocked. If they ask for it, unblock them
 first. Their work stays until it is taken down. Another organizer can't be blocked.
 
@@ -166,11 +181,9 @@ npm run organizer -- <id> --stop       # and back to a normal member
 There is no page for this on purpose: nobody can make themselves an organizer through the site.
 
 1. `requireOrganizer` lets only organizers through.
-2. `takeDown` in `contentController.js` adds a `removal` to the record, and `setImagesHidden` hides its pictures.
-3. Everything the public can read looks for records where `removal` is empty: the lists, the page's HTML and the
-   sitemap. **A new list must do the same.**
-4. `requireNotBlocked` stops blocked people. **Every new route that saves something needs it.**
-5. `reportService.js` saves, lists and closes reports, and `organizerController.js` blocks and unblocks.
+2. `takeDown` in `contentController.js` adds a `removal` to the record, and `updateImageVisibility` hides its pictures.
+3. `requireNotBlocked` stops blocked people. **Every new route that saves something needs it.**
+4. `reportService.js` saves, lists and closes reports, and `organizerController.js` blocks and unblocks.
 
 ### Times of events
 
@@ -206,7 +219,7 @@ read the first HTML. So the server fills in that HTML before sending it.
 4. When the app moves to another page, React changes the title, and `SiteLayout` removes the tags that
    were only true for the first page.
 
-Forms and the dashboard are marked `noindex`, so they stay out of search results. `/sitemap.xml` lists the
+Forms, **My account** and **Organizer** are marked `noindex`, so they stay out of search results. `/sitemap.xml` lists the
 rest. All full addresses start with `SITE_URL`. The words for the main pages are in `client/src/content.js`.
 
 `npm run dev` on port 3000 skips this step. To see the result, run `npm run build` and `npm start`, open
@@ -214,22 +227,24 @@ a page on port 5050 and choose "View source".
 
 ## Rules that must stay true
 
-These protect the people using the site. The tests cover the first eight.
+These protect the people using the site. The tests cover the first nine. The
+[business rules](business-rules.md) have all the others.
 
 1. **Only the author changes a post, project or event.** The server looks for one with that id *and*
    that author. Hiding a button in the browser is not protection.
 2. **What is taken down stays hidden**, with its pictures, until an organizer puts it back. Editing it doesn't
    bring it back.
-3. **Someone who is blocked can't publish**, whatever the browser shows.
-4. **The author is always the account.** The server fills it in and ignores a name sent
+3. **A draft is only for its author**, with its pictures. It is in no list, search result or sitemap.
+4. **Someone who is blocked can't publish**, whatever the browser shows.
+5. **The author is always the account.** The server fills it in and ignores a name sent
    by the browser.
-5. **Input is checked on the server** with a schema. Links must start with `http://` or
+6. **Input is checked on the server** with a schema. Links must start with `http://` or
    `https://`.
-6. **The sample sign-in never works in production.**
-7. **Post HTML is cleaned before it is shown.** Keep `DOMPurify.sanitize` in `PostPage.jsx`.
-8. **Text from people is escaped in `seo/renderPage.js`**, because it becomes part of the page's HTML.
-9. **SVG files are not accepted as pictures**, because they can contain code.
-10. **`.env` is never committed.** It holds secrets.
+7. **The sample sign-in never works in production.**
+8. **Post HTML is cleaned before it is shown.** Keep `DOMPurify.sanitize` in `PostPage.jsx`.
+9. **Text from people is escaped in `seo/renderPage.js`**, because it becomes part of the page's HTML.
+10. **SVG files are not accepted as pictures**, because they can contain code.
+11. **`.env` is never committed.** It holds secrets.
 
 ## How to make common changes
 
@@ -280,7 +295,7 @@ lines. [Testing](testing.md) explains what is tested where, and how to add a tes
 
 Know these before opening the site to strangers:
 
-- **No messages.** Organizers see new reports, and authors see what was taken down, only when they open the dashboard.
+- **No messages.** Organizers see new reports, and authors see what was taken down, only when they look.
 - **A block is for one account.** Someone can come back with another Google account.
 - **Profiles can't be reported or taken down.** Blocking someone leaves their profile as it is.
 - **No sign-up for events.** An event can link to a sign-up page somewhere else.
@@ -292,6 +307,8 @@ Know these before opening the site to strangers:
 - **Unused uploads stay.** A picture that is chosen but never published isn't cleaned up.
 
 ## When something goes wrong
+
+This is for your own computer. For the site online, see the [runbook](runbook.md#when-something-goes-wrong).
 
 | What you see | Why, and what to do |
 | --- | --- |

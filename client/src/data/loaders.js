@@ -3,11 +3,13 @@ import { redirect } from 'react-router';
 import { api, ApiError } from '../api/client.js';
 import { fillPath } from './paths.js';
 
+/** Makes a loader that fetches one address of the API. `:id` is filled in from the page's own address. */
 const loadFrom =
   path =>
   ({ params }) =>
     api.get(fillPath(path, params));
 
+// One loader for each thing the API offers. `:id` and `:handle` come from the address of the page.
 export const loadSession = loadFrom('/session');
 export const loadPosts = loadFrom('/posts');
 export const loadPost = loadFrom('/posts/:id');
@@ -19,22 +21,31 @@ export const loadProfiles = loadFrom('/profiles');
 export const loadMember = loadFrom('/profiles/:id');
 export const loadOwnProfile = loadFrom('/profile');
 
-/**
- * Your profile, and what was taken down: your own things, or everyone's for an organizer.
- * Organizers also get the open reports and who is blocked.
- */
-export async function loadDashboard(args, user) {
-  const [profile, posts, projects, events, reports, blocked] = await Promise.all([
-    api.get('/profile'),
-    api.get('/posts/removed'),
-    api.get('/projects/removed'),
-    api.get('/events/removed'),
-    user.isOrganizer ? api.get('/reports') : [],
-    user.isOrganizer ? api.get('/members/blocked') : [],
-  ]);
-  return { profile, removed: { posts, projects, events }, reports, blocked };
+/** Loads the same address for posts, projects and events. */
+async function loadEachKind(address) {
+  const [posts, projects, events] = await Promise.all(
+    ['posts', 'projects', 'events'].map(kind => api.get(`/${kind}/${address}`))
+  );
+  return { posts, projects, events };
 }
 
+/** Your profile, and everything you made, drafts included. */
+export async function loadAccount() {
+  const [profile, work] = await Promise.all([api.get('/profile'), loadEachKind('mine')]);
+  return { profile, work };
+}
+
+/** What organizers look after: reports, what was taken down, and who is blocked. */
+export async function loadOrganizer() {
+  const [reports, removed, blocked] = await Promise.all([
+    api.get('/reports'),
+    loadEachKind('removed'),
+    api.get('/members/blocked'),
+  ]);
+  return { reports, removed, blocked };
+}
+
+/** Everything on Home. Fetched at the same time, so the slowest one decides how long it takes. */
 export async function loadHome() {
   const [posts, projects, events, profiles] = await Promise.all([
     api.get('/posts'),
@@ -67,10 +78,10 @@ export const signedInOnly =
     return loader(args, user);
   };
 
-/** Like signedInOnly, and sends blocked people to their dashboard, which says why. */
+/** Like signedInOnly, and sends blocked people to their account page, which says why. */
 export const publisherOnly = loader =>
   signedInOnly((args, user) => {
-    if (user.block) throw redirect('/dashboard');
+    if (user.block) throw redirect('/account');
     return loader?.(args, user) ?? null;
   });
 

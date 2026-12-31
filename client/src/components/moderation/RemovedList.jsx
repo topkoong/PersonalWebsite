@@ -4,15 +4,15 @@ import { SectionHeading } from '../layout/SectionHeading.jsx';
 
 const ADDRESSES = { posts: '/blog', projects: '/projects', events: '/events' };
 
-/** The part of the dashboard with what was taken down. Shows nothing when that is nothing. */
+/** The part of the Organizer page with what was taken down. */
 export function RemovedList({ removed }) {
   const items = Object.entries(ADDRESSES).flatMap(([kind, address]) =>
     removed[kind].map(item => ({ ...item, to: `${address}/${item.id}` }))
   );
-  if (items.length === 0) return null;
   return (
     <section>
       <SectionHeading title="Taken down" />
+      {items.length === 0 && <p className="empty">Nothing is taken down.</p>}
       <ul className="records">
         {items.map(item => (
           <li key={item.id}>

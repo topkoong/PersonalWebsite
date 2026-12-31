@@ -16,7 +16,19 @@ export const contentFields = {
   author: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   authorName: { type: String, required: true }, // kept for when the account is gone
   removal: removalSchema, // missing on everything that is public
+  isDraft: { type: Boolean, default: false }, // a draft is for its author only
+  // When it first became public, and empty for a draft. Records from before there were drafts
+  // don't have it. They were public from the start.
+  publishedAt: {
+    type: Date,
+    default() {
+      return this.isDraft ? null : this.createdAt;
+    },
+  },
 };
+
+/** Finds only what everyone may see. Every public list and page must use this. */
+export const PUBLIC_ONLY = { removal: null, isDraft: { $ne: true } };
 
 /** The picture at the top of a post or project. */
 export const coverImageFields = {

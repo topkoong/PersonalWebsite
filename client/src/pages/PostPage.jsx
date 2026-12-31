@@ -1,6 +1,7 @@
 import DOMPurify from 'dompurify';
 import { Link, useLoaderData } from 'react-router';
 import { Byline } from '../components/stories/Byline.jsx';
+import { DraftNotice } from '../components/account/DraftNotice.jsx';
 import { Page } from '../components/layout/Page.jsx';
 import { ItemActions } from '../components/moderation/ItemActions.jsx';
 import { RemovalNotice } from '../components/moderation/RemovalNotice.jsx';
@@ -13,9 +14,10 @@ export function PostPage() {
     <Page
       article
       title={post.title}
-      intro={<Byline author={authorOf(post)} date={post.createdAt} label={post.tag} />}
+      intro={<Byline author={authorOf(post)} date={post.publishedAt} label={post.tag} />}
       actions={<ItemActions item={post} kind="post" />}
     >
+      <DraftNotice item={post} kind="post" />
       <RemovalNotice item={post} kind="post" />
       {post.coverImageUrl && (
         <img className="article-image" src={post.coverImageUrl} alt={post.coverImageAlt} />

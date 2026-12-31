@@ -1,10 +1,11 @@
 import { Link } from 'react-router';
 import { useIsAuthor, useSession } from '../../hooks/useSession.js';
+import { VisibilityButton } from '../account/VisibilityButton.jsx';
 import { DeleteButton } from '../forms/DeleteButton.jsx';
 
 /**
- * The buttons on a post, project or event. Its author can edit and delete it, an organizer
- * can take it down, and other members can report it. Visitors see none. `kind` is "post",
+ * The buttons on a post, project or event. Its author can edit, hide and delete it, an
+ * organizer can take it down, and other members can report it. Visitors see none. `kind` is "post",
  * for example.
  */
 export function ItemActions({ item, kind }) {
@@ -18,6 +19,7 @@ export function ItemActions({ item, kind }) {
             Edit {kind}
           </Link>
         )}
+        <VisibilityButton item={item} />
         <DeleteButton
           action="delete"
           label={`Delete ${kind}`}

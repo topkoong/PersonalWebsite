@@ -15,7 +15,7 @@ export function sessionRoutes(passport, config) {
     router.get('/auth/google', passport.authenticate('google', { scope: ['profile'] }));
     router.get(
       '/auth/google/callback',
-      passport.authenticate('google', { failureRedirect: '/sign-in', successRedirect: '/dashboard' })
+      passport.authenticate('google', { failureRedirect: '/sign-in', successRedirect: '/account' })
     );
   }
   if (config.allowDevLogin) {

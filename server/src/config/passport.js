@@ -16,6 +16,7 @@ export function createPassport({ google, siteUrl }) {
   if (google) {
     passport.use(
       new GoogleStrategy(
+        // `state` makes sure that the answer from Google belongs to this browser.
         { ...google, callbackURL: `${siteUrl}/auth/google/callback`, state: true },
         (accessToken, refreshToken, googleProfile, done) => {
           findOrCreateGoogleUser(googleProfile).then(user => done(null, user), done);

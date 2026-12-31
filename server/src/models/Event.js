@@ -16,4 +16,5 @@ const eventSchema = new Schema(
   schemaOptions
 );
 
+/** The `events` collection. */
 export const Event = mongoose.model('Event', eventSchema);

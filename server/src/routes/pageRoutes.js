@@ -5,12 +5,13 @@ import { describePage } from '../seo/describePage.js';
 import { renderPage } from '../seo/renderPage.js';
 import { createSitemap } from '../seo/sitemap.js';
 
-// Addresses from the 2018 site, for links that still point to them.
+// Addresses that changed, for links that still point to them.
 const OLD_ADDRESSES = [
   ['/project', () => '/projects'],
   ['/project/:id', ({ id }) => `/projects/${encodeURIComponent(id)}`],
   ['/resume', () => '/about'],
-  ['/admin', () => '/dashboard'],
+  ['/admin', () => '/account'],
+  ['/dashboard{/*rest}', () => '/account'],
 ];
 
 /** The pages themselves, and the two files that tell search engines about them. */

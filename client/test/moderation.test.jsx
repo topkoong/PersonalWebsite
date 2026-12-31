@@ -27,9 +27,9 @@ test('an organizer puts it back', async () => {
 });
 
 test('the author reads why, and can not put it back', async () => {
-  fakeServer({ user: mali, 'GET /posts/p1': removedPost, 'GET /posts/removed': [removedPost] });
-  const { user } = openPage('/dashboard');
-  expect(await screen.findByRole('heading', { name: 'Taken down' })).toBeVisible();
+  fakeServer({ user: mali, 'GET /posts/p1': removedPost, 'GET /posts/mine': [removedPost] });
+  const { user } = openPage('/account');
+  expect(await screen.findByText(/^Post, taken down on .* Reason: An advertisement$/)).toBeVisible();
   await user.click(screen.getByRole('link', { name: 'First post' }));
   expect(await screen.findByText('Reason: An advertisement')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Put back' })).toBeNull();
@@ -53,4 +53,19 @@ test('members can not open the page for taking something down', async () => {
   fakeServer({ user: kenji });
   openPage('/blog/p1/take-down');
   expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeVisible();
+});
+
+test('an organizer finds what was taken down on the Organizer page', async () => {
+  fakeServer({ user: organizer, 'GET /posts/removed': [removedPost] });
+  const { user } = openPage('/');
+  await user.click(await screen.findByRole('link', { name: 'Organizer' }));
+  expect(await screen.findByRole('link', { name: 'First post' })).toHaveAttribute('href', '/blog/p1');
+  expect(screen.getByText('Nobody is blocked.')).toBeVisible();
+});
+
+test('members have no Organizer page', async () => {
+  fakeServer({ user: kenji });
+  openPage('/organizer');
+  expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeVisible();
+  expect(screen.queryByRole('link', { name: 'Organizer' })).toBeNull();
 });

@@ -1,7 +1,7 @@
 # Testing
 
 ```bash
-npm run lint            # mistakes and formatting
+npm run lint            # mistakes, formatting, and the code shown in the guides
 npm test                # server and front end, about 5 seconds
 npm run test:coverage   # the same, and measures how much code they run
 npm run test:e2e        # the built site in a real browser
@@ -16,10 +16,10 @@ Before the first `test:e2e`, download the browser once with `npx playwright inst
 
 | Tests | Tool | How they work | Number |
 | --- | --- | --- | ---: |
-| `server/test/` | Vitest, Supertest | Send real requests to the app, with a real database | 90 |
-| `client/test/` | Vitest, Testing Library | Open the real routes in a simulated browser, with a stand-in for the server (`fakeServer`) | 75 |
+| `server/test/` | Vitest, Supertest | Send real requests to the app, with a real database | 104 |
+| `client/test/` | Vitest, Testing Library | Open the real routes in a simulated browser, with a stand-in for the server (`fakeServer`) | 82 |
 | `e2e/pages.spec.js` | Playwright | Open every public page on a computer and a phone. Check for errors, broken pictures, things that stick out, accessibility, and the title of the tab | 26 |
-| `e2e/journey.spec.js` | Playwright | Do what people do: read, sign in, write, add an event, edit, delete, take down, report, block | 9 |
+| `e2e/journey.spec.js` | Playwright | Do what people do: read, sign in, write, add an event, edit, delete, keep a draft, take down, report, block | 10 |
 | `e2e/motion.spec.js` | Playwright | Check that Home moves, can be paused, and stands still for people who ask for less motion | 6 |
 
 Choose the lowest row that can catch the problem. A rule about who may do what belongs in

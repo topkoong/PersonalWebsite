@@ -15,6 +15,7 @@ export function ErrorPage() {
   );
 }
 
+/** For every address that is not in routes.jsx. */
 export const NotFoundPage = () => (
   <Page title="Page not found" intro="This address doesn't lead anywhere. Its author may have deleted it.">
     <Link className="button" to="/">

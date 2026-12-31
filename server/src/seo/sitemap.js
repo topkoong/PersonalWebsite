@@ -1,3 +1,4 @@
+import { PUBLIC_ONLY } from '../models/contentFields.js';
 import { Event } from '../models/Event.js';
 import { Post } from '../models/Post.js';
 import { Profile } from '../models/Profile.js';
@@ -9,7 +10,9 @@ import { escapeHtml } from './text.js';
 export async function createSitemap(siteUrl) {
   const [posts, projects, events, profiles] = await Promise.all(
     [Post, Project, Event, Profile].map(Model =>
-      Model.find({ removal: null }, 'handle updatedAt').sort({ createdAt: -1 }).lean()
+      Model.find(Model === Profile ? {} : PUBLIC_ONLY, 'handle updatedAt')
+        .sort({ createdAt: -1 })
+        .lean()
     )
   );
   const pages = [

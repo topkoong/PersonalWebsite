@@ -5,7 +5,7 @@ import { event, fakeServer, kenji, mali, openPage, post, project } from './helpe
 const heading = name => screen.findByRole('heading', { name, level: 1 });
 const picture = (type = 'image/png') => new File(['x'], 'x.png', { type });
 
-test.each(['/blog/new', '/projects/new', '/events/new', '/dashboard', '/dashboard/profile'])(
+test.each(['/blog/new', '/projects/new', '/events/new', '/account', '/account/profile'])(
   '%s sends visitors to the sign-in page',
   async address => {
     fakeServer({ sampleUsers: [{ id: 'u1', displayName: 'Mali Sample', signInUrl: '/auth/dev/u1' }] });

@@ -12,12 +12,14 @@ const id = (kind, number) => `5a5a5a5a5a5a5a5a5a5a${kind}${String(number).padSta
 const userId = key => id('01', people.findIndex(person => person.key === key) + 1);
 const nameOf = key => people.find(person => person.key === key).name;
 
+/** The accounts. They have no Google id, so nobody can sign in to them online. */
 export const sampleUsers = people.map(({ key, name }) => ({
   _id: userId(key),
   displayName: name,
   avatarUrl: picture(key),
 }));
 
+/** One profile for each person, with one job and one school. */
 export const sampleProfiles = people.map(
   ({ key, status, company, location, bio, skills, job, study }, index) => ({
     _id: id('02', index + 1),
@@ -35,6 +37,7 @@ export const sampleProfiles = people.map(
   })
 );
 
+/** The posts. The words become the same HTML that the editor makes. */
 export const samplePosts = posts.map(
   ({ by, picture: name, alt, tag, date, title, text, source, code }, index) => ({
     _id: id('03', index + 1),
@@ -49,6 +52,7 @@ export const samplePosts = posts.map(
   })
 );
 
+/** The projects. Each is one line in sampleContent/projects.js, in this order. */
 export const sampleProjects = projects.map(
   ([by, name, alt, title, technologies, createdAt, description], index) => ({
     _id: id('04', index + 1),
@@ -65,6 +69,7 @@ export const sampleProjects = projects.map(
 
 const dayFromNow = days => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
+/** The events, counted from today, so that some are always still to come. */
 export const sampleEvents = events.map(({ by, daysFromNow, time, ...event }, index) => ({
   ...event,
   _id: id('06', index + 1),
@@ -81,6 +86,7 @@ export const sampleImages = pictureOwners().map(([name, key]) => ({
   file: `${name}.webp`,
 }));
 
+/** Every picture with the person it belongs to. */
 function pictureOwners() {
   return [
     ...people.map(({ key }) => [key, key]),
@@ -137,6 +143,7 @@ function picture(name) {
   return `/api/images/${id('05', names.indexOf(name) + 1)}`;
 }
 
+/** One part of a post, such as a paragraph or some code, as HTML. */
 function toHtml(part) {
   if (part.heading) return `<h2>${part.heading}</h2>`;
   if (part.list) return `<ul>${part.list.map(item => `<li><p>${item}</p></li>`).join('')}</ul>`;
@@ -144,6 +151,7 @@ function toHtml(part) {
   return `<p>${part}</p>`;
 }
 
+/** Every sample says that it is one, or links to the article it is about. */
 function toLastLine(source, code) {
   if (source) return `<p><a href="${source[1]}">Read the full article on ${source[0]}</a></p>`;
   const about = code ? ` The code it describes is real, in <code>${code}</code>.` : '';

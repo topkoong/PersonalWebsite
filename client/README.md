@@ -13,7 +13,8 @@ src/
   routes.jsx      every address, and the page, loader and action behind it
   content.js      the community's name, and the words on the main pages. The server reads it too
   pages/          one file for each kind of page
-  components/     pieces of pages: layout, home, stories, events, people, forms, editor
+  components/     pieces of pages: layout, home, stories, events, people, forms,
+                  editor, account, moderation
   data/           loaders and actions, which get and send data
   api/            the only place that calls the server
   hooks/          who is signed in
@@ -22,7 +23,7 @@ src/
 test/             tests of the pages. See docs/testing.md
 ```
 
-The [code tour](../docs/code-tour.md) explains every file and shows which component draws what. The
+[The code, explained](../docs/code-explained.md#addresses) shows the important parts. The [code tour](../docs/code-tour.md) explains every file and shows which component draws what. The
 [design system](../docs/design-system.md) explains how things look.
 
 ## How data moves
@@ -40,7 +41,7 @@ If the server rejects a form, the action returns its messages. `Field` in
 `components/forms/Field.jsx` shows each one under the right input, so the rules live
 only on the server.
 
-The buttons for editing and deleting are hidden from anyone but the
+The buttons for editing, hiding and deleting are hidden from anyone but the
 author. That is for convenience. The server is what enforces it.
 
 ## Common changes

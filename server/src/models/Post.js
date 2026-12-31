@@ -12,6 +12,8 @@ const postSchema = new Schema(
   },
   schemaOptions
 );
+// Your own work is listed newest first. An index saves the database from sorting all posts.
 postSchema.index({ createdAt: -1 });
 
+/** The `posts` collection. */
 export const Post = mongoose.model('Post', postSchema);

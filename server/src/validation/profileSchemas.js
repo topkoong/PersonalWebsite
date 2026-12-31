@@ -9,6 +9,7 @@ import {
   withPeriod,
 } from './fields.js';
 
+/** A profile. The handle is part of an address, so it has few allowed characters. */
 export const profileSchema = z.object({
   handle: z
     .string('Handle is required')
@@ -35,12 +36,14 @@ export const profileSchema = z.object({
     .prefault({}),
 });
 
+/** One job. */
 export const experienceSchema = withPeriod({
   title: requiredText('Job title'),
   company: requiredText('Company'),
   location: optionalText,
 });
 
+/** One school or degree. */
 export const educationSchema = withPeriod({
   school: requiredText('School'),
   degree: requiredText('Degree'),

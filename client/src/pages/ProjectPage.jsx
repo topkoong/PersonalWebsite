@@ -1,5 +1,6 @@
 import { Link, useLoaderData } from 'react-router';
 import { Byline } from '../components/stories/Byline.jsx';
+import { DraftNotice } from '../components/account/DraftNotice.jsx';
 import { Page } from '../components/layout/Page.jsx';
 import { ItemActions } from '../components/moderation/ItemActions.jsx';
 import { RemovalNotice } from '../components/moderation/RemovalNotice.jsx';
@@ -12,9 +13,10 @@ export function ProjectPage() {
     <Page
       article
       title={project.title}
-      intro={<Byline author={authorOf(project)} date={project.createdAt} />}
+      intro={<Byline author={authorOf(project)} date={project.publishedAt} />}
       actions={<ItemActions item={project} kind="project" />}
     >
+      <DraftNotice item={project} kind="project" />
       <RemovalNotice item={project} kind="project" />
       {project.coverImageUrl && (
         <img className="article-image" src={project.coverImageUrl} alt={project.coverImageAlt} />

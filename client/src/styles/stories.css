@@ -28,6 +28,7 @@
   font: 400 1.0625rem/1.35 var(--font-serif);
 }
 
+/* Who published it, and when */
 .byline {
   display: flex;
   flex-wrap: wrap;
@@ -46,6 +47,7 @@
   text-decoration: underline;
 }
 
+/* The newest post on Home, with the headline over the picture */
 .story-lead > img {
   width: 100%;
   aspect-ratio: 16 / 10;
@@ -92,6 +94,7 @@
   }
 }
 
+/* A small picture beside the headline */
 .story-row {
   display: grid;
   grid-template-columns: 4.75rem minmax(0, 1fr);
@@ -113,6 +116,7 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* A picture above the headline */
 .story-card > img {
   width: 100%;
   margin-bottom: var(--space-4);

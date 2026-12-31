@@ -14,10 +14,13 @@ export function contentRoutes(Model, schema) {
   const content = createContentController(Model, schema);
 
   router.get('/', content.list);
-  router.get('/removed', requireSignIn, content.listRemoved);
+  router.get('/mine', requireSignIn, content.listOwn);
+  router.get('/removed', requireSignIn, requireOrganizer, content.listRemoved);
   router.get('/:id', content.show);
   router.post('/', requireSignIn, requireNotBlocked, content.create);
   router.put('/:id', requireSignIn, requireNotBlocked, content.update);
+  // Someone who is blocked may still hide their work, so the controller checks that.
+  router.put('/:id/visibility', requireSignIn, content.changeVisibility);
   router.delete('/:id', requireSignIn, content.remove);
   router.put('/:id/removal', requireSignIn, requireOrganizer, content.takeDown);
   router.delete('/:id/removal', requireSignIn, requireOrganizer, content.putBack);

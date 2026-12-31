@@ -1,12 +1,14 @@
 import mongoose, { Schema } from 'mongoose';
 import { publicJson, schemaOptions } from './schemaOptions.js';
 
+// When a job or school started and ended.
 const period = {
   startDate: { type: Date, required: true },
   endDate: { type: Date, default: null }, // null means "until now"
   description: { type: String, default: '' },
 };
 
+// One job.
 const experienceSchema = new Schema(
   {
     title: { type: String, required: true },
@@ -17,6 +19,7 @@ const experienceSchema = new Schema(
   { toJSON: publicJson }
 );
 
+// One school or degree.
 const educationSchema = new Schema(
   {
     school: { type: String, required: true },
@@ -46,4 +49,5 @@ const profileSchema = new Schema(
   schemaOptions
 );
 
+/** The `profiles` collection. */
 export const Profile = mongoose.model('Profile', profileSchema);

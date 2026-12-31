@@ -61,7 +61,7 @@ During `npm run dev`, Vite serves the front end on port 3000 instead, and passes
 flowchart LR
   home(["Open the site<br>Home: the latest posts,<br>projects and events"])
   home --> about
-  home -- "to publish" --> signin["Sign in<br>with Google"] --> dashboard
+  home -- "to publish" --> signin["Sign in<br>with Google"] --> account
 
   subgraph visitor["Anyone can read, without an account"]
     about["About the community"]
@@ -79,19 +79,19 @@ flowchart LR
   home --> people
 
   subgraph member["Members can publish"]
-    dashboard["Dashboard"]
-    dashboard --> own["Create or edit<br>your profile"] --> history["Add experience<br>and education"]
-    dashboard --> write["Write a post"] --> manage["Edit or delete<br>what you published"]
-    dashboard -- "organizers" --> moderate["Take down what breaks<br>the guidelines, or put it back.<br>Block a member"]
+    account["My account"]
+    account --> own["Create or edit<br>your profile"] --> history["Add experience<br>and education"]
+    account --> write["Write a post"] --> manage["Publish it or keep a draft.<br>Edit, hide or delete it later"]
+    account -- "organizers" --> moderate["Organizer page<br>Take down what breaks<br>the guidelines, or put it back.<br>Block a member"]
     report["Report what breaks<br>the guidelines"] --> moderate
-    dashboard --> add["Add a project"] --> manage
-    dashboard --> addEvent["Add an event"] --> manage
-    dashboard --> leave["Sign out, or<br>delete your account"]
+    account --> add["Add a project"] --> manage
+    account --> addEvent["Add an event"] --> manage
+    account --> leave["Sign out, or<br>delete your account"]
   end
 ```
 
 New posts, projects, events and profiles show up on the pages anyone can read. Reading needs no account. Deleting an
-account removes the profile, while its posts, projects and events stay on the site.
+account removes the profile and the drafts, while what was published stays on the site.
 
 ## Sequence: signing in
 
@@ -114,10 +114,10 @@ sequenceDiagram
   google-->>server: Name and picture
   server->>db: Find the user by Google id, or create one
   server->>db: Save the session
-  server-->>browser: Session cookie, go to /dashboard
-  browser->>server: GET /api/session and /api/profile
+  server-->>browser: Session cookie, go to /account
+  browser->>server: GET /api/session, /api/profile and /api/posts/mine
   server-->>browser: Who is signed in, and their profile
-  browser-->>person: Dashboard
+  browser-->>person: My account
 ```
 
 `DEV_LOGIN=true` adds a choice of sample people, which skips the Google steps.
@@ -158,6 +158,8 @@ sequenceDiagram
     browser-->>person: The published post
   end
 ```
+
+**Save as draft** sends the same request with `isDraft: true`. The post is then only for its author until they publish it.
 
 Projects, events and profiles are saved the same way. For edits and deletions, the server also
 looks for one with both that id and that author. If there is none, it answers 404.

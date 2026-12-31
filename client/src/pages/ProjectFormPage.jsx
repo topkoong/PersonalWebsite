@@ -11,6 +11,7 @@ export function ProjectFormPage() {
       title={project ? 'Edit project' : 'Add a project'}
       submitLabel={project ? 'Save changes' : 'Publish project'}
       cancelTo={project ? `/projects/${project.id}` : '/projects'}
+      canSaveDraft={!project}
     >
       <Field label="Title" name="title" defaultValue={project?.title} />
       <Field

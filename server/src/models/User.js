@@ -35,6 +35,8 @@ const userSchema = new Schema(
   }
 );
 
+// Not stored on the user. populate('profile') finds the profile whose `user` is this account.
 userSchema.virtual('profile', { ref: 'Profile', localField: '_id', foreignField: 'user', justOne: true });
 
+/** The `users` collection. */
 export const User = mongoose.model('User', userSchema);

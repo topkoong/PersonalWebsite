@@ -2,12 +2,12 @@ import { Link } from 'react-router';
 import { formatDay } from '../../utils/format.js';
 import { SectionHeading } from '../layout/SectionHeading.jsx';
 
-/** The part of an organizer's dashboard with who is blocked. Shows nothing when nobody is. */
+/** The part of the Organizer page with who is blocked. */
 export function BlockedList({ members }) {
-  if (members.length === 0) return null;
   return (
     <section>
       <SectionHeading title="Blocked members" />
+      {members.length === 0 && <p className="empty">Nobody is blocked.</p>}
       <ul className="records">
         {members.map(({ id, displayName, block }) => (
           <li key={id}>

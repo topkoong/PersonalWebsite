@@ -134,6 +134,30 @@ test('an event is added, changed and deleted', async ({ page }) => {
   await expect(page.getByText('Coffee and code')).toHaveCount(0);
 });
 
+test('a draft is for its author only, until it is published', async ({ page, browser }) => {
+  await signInAs(page, 'Mali Sample');
+  await page.getByRole('link', { name: 'Add a project' }).click();
+  await page.getByLabel('Title').fill('Secret clock');
+  await page.getByLabel('Built with').fill('LEDs');
+  await page.getByLabel('Description').fill('Not finished');
+  await page.getByRole('button', { name: 'Save as draft' }).click();
+  await expect(page.getByRole('complementary', { name: 'Draft' })).toBeVisible();
+  const address = page.url();
+  const visitor = await (await browser.newContext()).newPage();
+  expect((await visitor.goto(address)).status()).toBe(404);
+
+  await page.getByRole('link', { name: 'My account' }).click();
+  const axe = await new AxeBuilder({ page }).analyze();
+  expect(axe.violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`)).toEqual([]);
+  await page.getByRole('button', { name: 'Publish: Secret clock' }).click();
+  await expect(page.getByRole('button', { name: 'Make it a draft: Secret clock' })).toBeVisible();
+  expect((await visitor.goto(address)).status()).toBe(200);
+  await visitor.context().close();
+  await page.goto(address);
+  await page.getByRole('button', { name: 'Delete project' }).click();
+  await expect(page).toHaveURL('/projects');
+});
+
 test('an organizer takes down a post, its author reads why, and it is put back', async ({
   page,
   browser,
@@ -157,7 +181,10 @@ test('an organizer takes down a post, its author reads why, and it is put back',
   expect((await visitor.request.get(picture)).status()).toBe(404);
 
   await signInAs(visitor, 'Kenji Sample'); // the author
-  await visitor.getByRole('link', { name: /Volkswagen/ }).click();
+  await visitor
+    .getByRole('main')
+    .getByRole('link', { name: /Volkswagen/ })
+    .click();
   await expect(visitor.getByText('Reason: Off topic')).toBeVisible();
   await expect(visitor.getByRole('button', { name: 'Put back' })).toHaveCount(0);
 
@@ -179,6 +206,7 @@ test('a member reports a post, and an organizer blocks its author', async ({ pag
   await member.context().close();
 
   await signInAs(page, 'Ploy Sample');
+  await page.getByRole('link', { name: 'Organizer', exact: true }).click();
   await expect(page.getByText('Leo Sample: Off topic')).toBeVisible();
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`)).toEqual([]);
@@ -195,7 +223,7 @@ test('a member reports a post, and an organizer blocks its author', async ({ pag
   await signInAs(author, 'Kenji Sample');
   await expect(author.getByText('Reason: Keeps going off topic')).toBeVisible();
   await author.getByRole('link', { name: 'Write a post' }).click();
-  await expect(author).toHaveURL(/dashboard/);
+  await expect(author).toHaveURL(/account/);
 
   await page.getByRole('button', { name: 'Unblock' }).click();
   await expect(page.getByRole('link', { name: 'Block member' })).toBeVisible();

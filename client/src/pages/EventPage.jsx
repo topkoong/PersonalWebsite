@@ -1,4 +1,5 @@
 import { Link, useLoaderData } from 'react-router';
+import { DraftNotice } from '../components/account/DraftNotice.jsx';
 import { Page } from '../components/layout/Page.jsx';
 import { ItemActions } from '../components/moderation/ItemActions.jsx';
 import { RemovalNotice } from '../components/moderation/RemovalNotice.jsx';
@@ -27,6 +28,7 @@ export function EventPage() {
         </>
       }
     >
+      <DraftNotice item={event} kind="event" />
       <RemovalNotice item={event} kind="event" />
       {over && <p className="empty">This event is over.</p>}
       <p className="prose preserve-lines">{event.description}</p>

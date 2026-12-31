@@ -13,6 +13,7 @@ import { splitEvents } from '../utils/events.js';
 /** /: what the community is, its newest posts and projects, events and people. */
 export function HomePage() {
   const { posts, projects, events, profiles } = useLoaderData();
+  // The first post and the first project are shown large, and the others in lists.
   const { upcoming } = splitEvents(events);
   const [lead, ...morePosts] = posts.map(postToStory);
   const [firstProject, ...moreProjects] = projects.map(projectToStory);
@@ -22,6 +23,7 @@ export function HomePage() {
       <title>{homeTitle}</title>
       <Hero />
       <div className="home">
+        {/* Decoration. The header already says the name, so screen readers skip this one. */}
         <p className="side-wordmark" aria-hidden="true">
           {site.name}
         </p>

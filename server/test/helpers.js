@@ -31,6 +31,6 @@ export function useTestDatabase() {
 /** A browser that is signed in as a sample person and keeps its cookies. */
 export async function signInAs({ _id } = mali) {
   const agent = request.agent(app);
-  await agent.get(`/auth/dev/${_id}`).expect(302).expect('location', '/dashboard');
+  await agent.get(`/auth/dev/${_id}`).expect(302).expect('location', '/account');
   return agent;
 }

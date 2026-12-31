@@ -1,4 +1,6 @@
 /* People, buttons, forms, and the text of posts. */
+
+/* Kinds of text */
 .detail {
   color: var(--color-text-muted);
   font-size: 0.9375rem;
@@ -20,6 +22,7 @@
   gap: var(--space-2) var(--space-6);
 }
 
+/* People: a round picture, or the first letter of the name */
 .avatar {
   flex: none;
   display: grid;
@@ -88,6 +91,7 @@
   font-size: 4rem;
 }
 
+/* The guidelines on About */
 .facts {
   max-width: 46rem;
 }
@@ -98,6 +102,7 @@
   margin-top: var(--space-6);
 }
 
+/* Lines with a button at the end, on My account and the Organizer page */
 .records li {
   padding: 1.125rem 0;
   border-top: 1px solid var(--color-border);
@@ -109,6 +114,7 @@
   gap: var(--space-6);
 }
 
+/* Buttons. The green one is for what most people came to do, the red one for what can't be undone. */
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -184,6 +190,7 @@
   color: var(--color-background);
 }
 
+/* Forms. A field turns red when the server finds a problem with it. */
 .form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -230,6 +237,7 @@
   color: var(--color-danger);
   font-weight: 600;
 }
+/* A box that tells you something about this item, such as why it was taken down */
 .notice {
   display: grid;
   gap: var(--space-4);
@@ -237,6 +245,9 @@
   margin-bottom: var(--space-8);
   padding: var(--space-4);
   border: 1px solid var(--color-danger);
+}
+.notice-quiet {
+  border-color: var(--color-border);
 }
 .notice p {
   margin: 0;
@@ -246,6 +257,7 @@
   border-radius: var(--radius-small);
 }
 
+/* The text of a post. People choose the tags in the editor, so every kind needs a style. */
 .prose {
   font: 400 1.25rem/1.5 var(--font-serif);
 }
@@ -343,6 +355,7 @@
   margin: 0;
 }
 
+/* The questions and activities on About */
 .questions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));

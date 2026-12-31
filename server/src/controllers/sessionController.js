@@ -27,7 +27,7 @@ export function createSessionController({ google, allowDevLogin }) {
     async signInAsSample(req, res, next) {
       const chosen = sampleUsers.find(({ _id }) => _id === req.params.id) ?? sampleUsers[0];
       const user = await findOrCreateSampleUser(chosen);
-      req.login(user, error => (error ? next(error) : res.redirect('/dashboard')));
+      req.login(user, error => (error ? next(error) : res.redirect('/account')));
     },
 
     async removeAccount(req, res, next) {
