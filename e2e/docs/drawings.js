@@ -1,32 +1,49 @@
 // These functions run inside the page, so each one has to be complete on its own.
 
-/** Draws an outline with a name around the first element each selector finds. */
+/** Draws an outline around each component, with its name and its file in client/src/. */
 export function labelComponents(components) {
   const outlineColors = ['#ffd23f', '#ff7ab6', '#5cc8ff', '#ff9f43', '#b48cff', '#9be15d'];
   const labels = [];
-  Object.entries(components).forEach(([name, selector], index) => {
+  const add = (element, style) => {
+    element.style.cssText = `position:absolute;pointer-events:none;${style}`;
+    document.body.append(element);
+  };
+  const cover = (a, b) =>
+    a.offsetLeft < b.offsetLeft + b.offsetWidth &&
+    b.offsetLeft < a.offsetLeft + a.offsetWidth &&
+    a.offsetTop < b.offsetTop + b.offsetHeight &&
+    b.offsetTop < a.offsetTop + a.offsetHeight;
+
+  components.forEach(({ name, file, selector }, index) => {
     const element = document.querySelector(selector);
     if (!element) throw new Error(`Nothing on the page matches ${selector}`);
-    const box = element.getBoundingClientRect();
     const color = outlineColors[index % outlineColors.length];
-    const outline = document.createElement('div');
-    outline.style.cssText = `position:absolute;z-index:99;left:${box.x + scrollX - 3}px;top:${box.y + scrollY - 3}px;
-      width:${box.width + 6}px;height:${box.height + 6}px;outline:3px solid ${color};pointer-events:none`;
-    const label = document.createElement('b');
-    label.textContent = name.trim();
-    label.style.cssText = `position:absolute;right:0;top:0;padding:1px 7px;background:${color};color:#111;
-      font:700 13px/1.5 system-ui;white-space:nowrap`;
-    outline.append(label);
-    document.body.append(outline);
+    const { x, y, width, height } = element.getBoundingClientRect();
+    const box = { left: x + scrollX - 3, top: y + scrollY - 3, width: width + 6, height: height + 6 };
+    add(
+      document.createElement('div'),
+      `z-index:98;left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;
+      outline:3px solid ${color}`
+    );
 
-    // Small things get their name below them, and names never cover each other.
-    if (box.height < 60 && box.width < 200) label.style.top = `${box.height + 6}px`;
-    const covers = other => {
-      const a = label.getBoundingClientRect();
-      const b = other.getBoundingClientRect();
-      return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-    };
-    while (labels.some(covers)) label.style.top = `${label.offsetTop + 22}px`;
+    const label = document.createElement('p');
+    label.innerHTML = `<b style="font-size:13px">${name}</b><br>${file}`;
+    add(
+      label,
+      `z-index:99;margin:0;padding:2px 7px 3px;background:${color};color:#111;
+      font:500 11px/1.35 system-ui;white-space:nowrap`
+    );
+    // In the top right corner. Beside something low, below something small, and in the header
+    // between the name and the menu, so that the label doesn't hide what it is about.
+    const isLow = box.height < 80;
+    let left = box.left + box.width - label.offsetWidth;
+    let { top } = box;
+    if (element.matches('header')) left = box.left + box.width * 0.4;
+    else if (isLow && box.width > 200 && box.width < 700) left = box.left + box.width + 3;
+    else if (isLow && box.width <= 200) top += box.height;
+    label.style.left = `${Math.max(4, left)}px`;
+    label.style.top = `${top}px`;
+    while (labels.some(other => cover(label, other))) label.style.top = `${(top += 8)}px`;
     labels.push(label);
   });
 }

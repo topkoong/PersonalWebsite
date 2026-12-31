@@ -1,8 +1,8 @@
-// Takes every picture in docs/images. Run it with `npm run docs:screenshots` after
-// changing how the site looks.
+// Takes the pictures in docs/images/journey and docs/images/design. Run it with
+// `npm run docs:screenshots` after changing how the site looks.
 import { test } from '@playwright/test';
 import { PICTURE, signInAs, waitForPage, waitForPictures } from '../helpers.js';
-import { drawColors, drawComponents, drawType, labelComponents } from './drawings.js';
+import { drawColors, drawComponents, drawType } from './drawings.js';
 
 const FOLDER = 'docs/images';
 
@@ -151,126 +151,6 @@ test('home on a phone', async ({ page }) => {
   await waitForPage(page);
   await takePicture(page, 'journey/13-home-on-a-phone');
 });
-
-// The same pages with an outline and a name around every component.
-const maps = {
-  home: [
-    '/',
-    {
-      SiteLayout: '.site-header',
-      Hero: '.hero-text',
-      LedBoard: '.board',
-      LeadStory: '.story-lead',
-      EventList: '.events',
-      Organizer: '.organizer',
-      'StoryList (columns)': '.stories-columns',
-      StoryRow: '.stories-columns .story-row',
-      SectionHeading: '.section-heading',
-      StoryCard: '.story-card',
-      StoryList: '.feature .stories',
-      'StoryList ': '.home-side .stories',
-      PeopleList: '.people',
-      Avatar: '.people .avatar',
-      Byline: '.story-lead .byline',
-    },
-  ],
-  blog: [
-    '/blog',
-    {
-      SiteLayout: '.site-header',
-      Page: '.page-heading',
-      StoryGrid: '.story-grid',
-      StoryCard: '.story-card',
-      Byline: '.story-card .byline',
-    },
-  ],
-  post: [
-    '/blog/5a5a5a5a5a5a5a5a5a5a0301',
-    {
-      SiteLayout: '.site-header',
-      Page: '.page-heading',
-      Byline: '.byline',
-      ItemActions: '.page-heading .actions',
-    },
-    'Mali Sample',
-  ],
-  event: [
-    '/events/5a5a5a5a5a5a5a5a5a5a0603',
-    {
-      SiteLayout: '.site-header',
-      Page: '.page-heading',
-      ItemActions: '.page-heading .actions',
-    },
-    'Mali Sample',
-  ],
-  events: [
-    '/events',
-    {
-      SiteLayout: '.site-header',
-      Page: '.page-heading',
-      SectionHeading: '.section-heading',
-      EventList: '.events',
-    },
-  ],
-  profile: [
-    '/profiles/mali',
-    {
-      SiteLayout: '.site-header',
-      Page: '.page-heading',
-      Avatar: '.person .avatar',
-      SectionHeading: '.section-heading',
-      StoryGrid: '.story-grid',
-      StoryCard: '.story-card',
-      Timeline: '.columns section',
-    },
-  ],
-  editor: [
-    '/blog/new',
-    {
-      FormPage: '.form',
-      Field: '.field:has(> input[name=title])',
-      CoverImageField: '.field:has(input[name=coverImageUrl])',
-      RichTextEditor: '.editor',
-      EditorToolbar: '.editor-toolbar',
-      ToolButton: '.tool-button',
-    },
-    'Mali Sample',
-  ],
-  account: [
-    '/account',
-    {
-      SiteLayout: '.site-header',
-      Page: '.page-heading',
-      OwnWork: 'section:has(> .records form[action$=visibility])',
-      SectionHeading: '.section-heading',
-      VisibilityButton: '.record-row form[action$=visibility]',
-      DeleteButton: '.record-row form[action$=delete]',
-    },
-    'Mali Sample',
-  ],
-  organizer: [
-    '/organizer',
-    {
-      SiteLayout: '.site-header',
-      Page: '.page-heading',
-      ReportList: 'main section:nth-of-type(1)',
-      RemovedList: 'main section:nth-of-type(2)',
-      BlockedList: 'main section:nth-of-type(3)',
-    },
-    'Ploy Sample',
-  ],
-};
-
-for (const [name, [address, components, person]] of Object.entries(maps)) {
-  test(`components on ${name}`, async ({ page }) => {
-    if (person) await signInAs(page, person);
-    await page.goto(address);
-    await waitForPage(page);
-    await waitForPictures(page);
-    await page.evaluate(labelComponents, components);
-    await takePicture(page, `components/${name}`, { fullPage: true });
-  });
-}
 
 const drawings = { colors: drawColors, type: drawType, components: drawComponents };
 for (const [name, draw] of Object.entries(drawings)) {

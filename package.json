@@ -25,7 +25,9 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "npm run build && playwright test --project=desktop --project=phone",
-    "docs:screenshots": "npm run build && playwright test --project=docs"
+    "docs:screenshots": "npm run build && playwright test --project=docs docs/screenshots",
+    "docs:components": "npm run build && playwright test --project=docs docs/components",
+    "docs:guides": "npm run build && playwright test --project=docs docs/guides"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

@@ -88,8 +88,8 @@ flowchart TD
   page --> parts["StoryGrid, FormPage,<br>Timeline and others"]
 ```
 
-The names in these pictures are the names of the components. Each component is in a file of the same
-name, except where the table says otherwise.
+The labels in these pictures have the name of each component, and its file in `client/src/`. The
+[component map](component-map.md) has the same for every other page, a list of all components by name, and a video.
 
 ### Home: `HomePage`
 
@@ -377,7 +377,11 @@ All in `server/src`.
 | File | What it does |
 | --- | --- |
 | `client/test/`, `server/test/`, `e2e/` | See [testing](testing.md) |
-| `e2e/docs/` | Takes the pictures in these documents, and `client/public/share.jpg` for shared links. `checkSnippets.js` compares the code in the guides with the real code |
+| `e2e/docs/screenshots.js` | Takes the pictures of the [user journey](user-journey.md) and the [design system](design-system.md), and `client/public/share.jpg` for shared links |
+| `e2e/docs/components.js` | Makes the [component map](component-map.md) and its video. `componentMaps.js` says where each component is on each page, and `findComponents.js` finds its file |
+| `e2e/docs/guides.js` | Makes the [step-by-step guides](how-to.md) and their videos. The steps are in `guideSteps.js`, and `highlight.js` draws the yellow frames |
+| `e2e/docs/video.js` | Records a page, and saves it as MP4 with ffmpeg |
+| `e2e/docs/checkSnippets.js` | Compares the code shown in the guides with the real code |
 | `vitest.config.js`, `playwright.config.js` | Settings of the tests |
 | `eslint.config.js`, `.prettierrc.json` | Finding mistakes, and formatting |
 | `start-local.sh` | Installs, builds and runs the site in one go |

@@ -26,15 +26,18 @@ export default defineConfig({
   projects: [
     { name: 'desktop', testMatch: '*.spec.js', use: { ...devices['Desktop Chrome'] } },
     { name: 'phone', testMatch: ['pages.spec.js', 'motion.spec.js'], use: { ...devices['Pixel 7'] } },
-    // Not a test. `npm run docs:screenshots` uses it to take the pictures in docs/images.
+    // Not tests. The `docs:` commands in package.json use it to make the pictures and videos in docs/.
     {
       name: 'docs',
-      testMatch: 'docs/screenshots.js',
+      testMatch: 'docs/{screenshots,components,guides}.js',
+      timeout: 5 * 60 * 1000, // videos are slow on purpose
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 860 },
         deviceScaleFactor: 1.5,
         contextOptions: { reducedMotion: 'reduce' },
+        actionTimeout: 15_000,
+        navigationTimeout: 15_000,
       },
     },
   ],

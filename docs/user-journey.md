@@ -3,6 +3,8 @@
 What people see and do, step by step, and which code is behind each step. The pictures are taken
 automatically from the real site with sample people. `npm run docs:screenshots` takes them again.
 
+To learn how to do something, with every button to press highlighted, see the [step-by-step guides](how-to.md) and their videos.
+
 | Who | Steps |
 | --- | --- |
 | Anyone | [1. Arrive](#1-arrive) · [2. Read](#2-read-a-post) · [3. Meet the author](#3-meet-the-author) · [4. Find an event](#4-find-an-event) |

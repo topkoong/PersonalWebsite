@@ -124,4 +124,4 @@ To see them in place, look at the [marked pictures of each page](code-tour.md#wh
 3. Put the style in the file for its kind (`layout`, `home`, `stories`, `components` or `editor`), and
    movement in `motion`, inside its check for less motion.
 4. Check it at 390 pixels wide, and with only the keyboard.
-5. Run `npm run test:e2e`, then `npm run docs:screenshots` to update these pictures.
+5. Run `npm run test:e2e`, then the commands for [pictures and videos](testing.md#pictures-and-videos).

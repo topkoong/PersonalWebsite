@@ -75,6 +75,19 @@ Find things the way a person would, by their label or text, not by class name.
 
 When a browser test fails, run `npx playwright test --ui` to watch it step by step.
 
+## Pictures and videos
+
+The pictures, videos and two of the guides are made by Playwright too, on the same test site. They aren't tests, but a
+guide that no longer works stops its command. Run them after changing how the site looks or what a button says:
+
+| Command | Makes | Takes about |
+| --- | --- | --- |
+| `npm run docs:screenshots` | The [user journey](user-journey.md) and [design system](design-system.md) pictures | 1 minute |
+| `npm run docs:components` | The [component map](component-map.md) and its video | 2 minutes |
+| `npm run docs:guides` | The [step-by-step guides](how-to.md) and their videos | 6 minutes |
+
+The last two need [ffmpeg](https://ffmpeg.org), for example from `brew install ffmpeg`.
+
 ## On GitHub
 
 [`ci.yml`](../.github/workflows/ci.yml) runs all of the above on every pull request and on `master`.

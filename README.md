@@ -13,6 +13,9 @@ organizer.
 
 | You want to | Read |
 | --- | --- |
+| **Use the site**, step by step | [How to](docs/how-to.md): 14 guides with the button to press highlighted, each also as a video |
+| **See what changed** | [What changed since 2018](docs/changes-since-2018.md): [new features](docs/changes-since-2018.md#new-features) and [bugs fixed](docs/changes-since-2018.md#bugs-fixed) |
+| **Find the code of something you see** | [Component map](docs/component-map.md): every page with the name and file of each component on it, also [as a video](docs/videos/component-tour.mp4) |
 | **See what the site does** | [User journey](docs/user-journey.md): every step, with screenshots |
 | **Set it up for the first time**, or put it online | [Runbook](docs/runbook.md): from an empty computer to a running site, then any host, with examples for a server of your own, AWS, Azure and Vercel |
 | **Look after the community** | [Organizer's guide](docs/organizer-guide.md): reports, taking down, blocking, the data and backups |
@@ -29,7 +32,11 @@ organizer.
 
 To look things up: [database](docs/database.md) · [diagrams](docs/diagrams.md) · [design system](docs/design-system.md) ·
 [testing](docs/testing.md) · [API](server/README.md#api) · [front end](client/README.md) ·
-[what changed since 2018](docs/changes-since-2018.md)
+[component map](docs/component-map.md)
+
+[![Writing a post, with every button to press highlighted](docs/videos/write-a-post.gif)](docs/how-to.md#write-a-post)
+
+*Part of the [step-by-step guides](docs/how-to.md): writing a post.*
 
 ## Who can do what
 
@@ -93,7 +100,9 @@ Open <http://localhost:3000>. The page updates as you edit.
 | `npm run test:e2e` | Tests the site in a real browser |
 | `npm run lint` | Checks for mistakes, formatting, and whether the code shown in the guides is still the same |
 | `npm run format` | Fixes the formatting |
-| `npm run docs:screenshots` | Takes the pictures in `docs/images` again, and the one for shared links |
+| `npm run docs:screenshots` | Takes the pictures of the user journey and the design system again, and the one for shared links |
+| `npm run docs:components` | Makes the [component map](docs/component-map.md) again, with its pictures and video. Needs [ffmpeg](https://ffmpeg.org) |
+| `npm run docs:guides` | Makes the [step-by-step guides](docs/how-to.md) again, with their pictures and videos. Needs ffmpeg |
 | `npm run organizer` | Lists the accounts. Add an id, as in `npm run organizer -- <id>`, to make that person an organizer |
 | `npm run migrate` | Converts a database with the 2018 names. [Back it up first](docs/database.md#converting-an-old-database) |
 
