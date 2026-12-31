@@ -1,7 +1,8 @@
 import { Link, useLoaderData } from 'react-router';
+import { Byline } from '../components/Byline.jsx';
 import { DeleteButton } from '../components/DeleteButton.jsx';
 import { Page } from '../components/Page.jsx';
-import { formatDay } from '../format.js';
+import { authorOf } from '../entries.js';
 import { useOwns } from '../useSession.js';
 
 export function Project() {
@@ -9,9 +10,9 @@ export function Project() {
   const owns = useOwns(project);
   return (
     <Page
-      narrow
+      article
       title={project.title}
-      intro={`${project.creator}, ${formatDay(project.datePosted)}`}
+      intro={<Byline author={authorOf(project)} date={project.datePosted} />}
       actions={owns && (
         <>
           <Link className="button" to="edit">Edit project</Link>
@@ -19,10 +20,11 @@ export function Project() {
         </>
       )}
     >
-      <p className="preserve-lines">{project.description}</p>
+      {project.image && <img className="article-image" src={project.image} alt={project.imageAlt ?? ''} />}
+      <p className="prose preserve-lines">{project.description}</p>
       <section>
         <h2>Built with</h2>
-        <p>{project.technology}</p>
+        <p className="reading">{project.technology}</p>
       </section>
       <Link to="/projects">Back to projects</Link>
     </Page>

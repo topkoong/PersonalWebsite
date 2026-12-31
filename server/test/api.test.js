@@ -4,21 +4,23 @@ import mongoose from 'mongoose';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '../src/config.js';
+import { Image } from '../src/models/image.js';
 import { Post } from '../src/models/post.js';
 import { Profile } from '../src/models/profile.js';
 import { User } from '../src/models/user.js';
+import { sampleUsers } from '../src/sampleData.js';
 
 // A database of its own, because every test starts by emptying it.
 const TEST_DB = process.env.TEST_MONGO_URI || 'mongodb://127.0.0.1:27017/personal-website-test';
 const app = createApp(loadConfig({ DEV_LOGIN: 'true' }));
 
-const post = { title: 'Hello', author: 'Top', tag: 'life', body: '<p>Hi</p>' };
+const post = { title: 'Hello', tag: 'life', body: '<p>Hi</p>' };
 const profile = { handle: 'top', status: 'Developer', skills: 'React, Node ,' };
 const job = { title: 'Engineer', company: 'Acme', from: '2020-01-01', to: '' };
 
-async function signedIn() {
+async function signedIn(as = '') {
   const agent = request.agent(app);
-  await agent.get('/auth/dev').expect(302).expect('location', '/dashboard');
+  await agent.get(`/auth/dev/${as}`).expect(302).expect('location', '/dashboard');
   return agent;
 }
 
@@ -35,7 +37,7 @@ after(async () => {
 test('signing in and out changes the session', async () => {
   const agent = await signedIn();
   let session = await agent.get('/api/session').expect(200);
-  assert.equal(session.body.user.displayName, 'Sample User');
+  assert.equal(session.body.user.displayName, sampleUsers[0].displayName);
   await agent.post('/api/logout').expect(204);
   session = await agent.get('/api/session');
   assert.equal(session.body.user, null);
@@ -67,6 +69,42 @@ test('a post can be added, read, edited and deleted', async () => {
   await request(app).get(`/api/posts/${created._id}`).expect(404);
 });
 
+test('an entry shows who added it, and can be listed by person', async () => {
+  const agent = await signedIn();
+  const other = await signedIn(sampleUsers[1]._id);
+  await agent.put('/api/profile').send(profile);
+  await agent.post('/api/posts').send(post).expect(201);
+  await other.post('/api/posts').send({ ...post, title: 'Theirs', author: 'Somebody else' }).expect(201);
+
+  const { body: all } = await request(app).get('/api/posts').expect(200);
+  assert.deepEqual(all.map(item => item.title), ['Theirs', 'Hello']);
+  assert.equal(all[0].author, sampleUsers[1].displayName);
+  assert.equal(all[1]._user.displayName, sampleUsers[0].displayName);
+  assert.equal(all[1]._user.profile.handle, 'top');
+  const { body: mine } = await request(app).get(`/api/posts?user=${sampleUsers[0]._id}`).expect(200);
+  assert.deepEqual(mine.map(item => item.title), ['Hello']);
+});
+
+test('a picture can be added, shown, replaced and deleted with its post', async () => {
+  const file = Buffer.from('not really a picture');
+  const upload = (agent, type = 'image/png') => agent.post('/api/images').set('Content-Type', type).send(file);
+  await upload(request(app)).expect(401);
+  const agent = await signedIn();
+  await upload(agent, 'image/svg+xml').expect(415);
+  await agent.post('/api/posts').send({ ...post, image: 'https://example.com/x.png' }).expect(400);
+
+  const first = (await upload(agent).expect(201)).body.url;
+  const second = (await upload(agent).expect(201)).body.url;
+  const { body: created } = await agent.post('/api/posts').send({ ...post, image: first }).expect(201);
+  const shown = await request(app).get(first).expect(200).expect('content-type', 'image/png');
+  assert.deepEqual(shown.body, file);
+  await agent.put(`/api/posts/${created._id}`).send({ ...post, body: `<img src="${second}">` }).expect(200);
+  await request(app).get(first).expect(404);
+  await request(app).get(second).expect(200);
+  await agent.delete(`/api/posts/${created._id}`).expect(204);
+  assert.equal(await Image.countDocuments(), 0);
+});
+
 test("nobody can change someone else's post", async () => {
   const other = await User.create({ displayName: 'Other' });
   const theirs = await Post.create({ ...post, _user: other._id });
@@ -79,7 +117,7 @@ test("nobody can change someone else's post", async () => {
 test('missing fields are reported by name, and odd ids are not found', async () => {
   const agent = await signedIn();
   const { body } = await agent.post('/api/projects').send({ title: 'Only a title' }).expect(400);
-  assert.deepEqual(Object.keys(body.fields).sort(), ['creator', 'description', 'technology']);
+  assert.deepEqual(Object.keys(body.fields).sort(), ['description', 'technology']);
   await request(app).get('/api/posts/not-an-id').expect(404);
   await request(app).get('/api/nothing-here').expect(404);
 });
@@ -92,8 +130,18 @@ test('a profile is created, then edited, and shows its owner publicly', async ()
   await agent.put('/api/profile').send({ ...profile, status: 'Manager' }).expect(200);
   const shown = await request(app).get('/api/profiles/top').expect(200);
   assert.equal(shown.body.status, 'Manager');
-  assert.equal(shown.body._user.displayName, 'Sample User');
+  assert.equal(shown.body._user.displayName, sampleUsers[0].displayName);
   assert.equal(await Profile.countDocuments(), 1);
+});
+
+test('a person without a profile still has a public page', async () => {
+  const agent = await signedIn();
+  const { body: created } = await agent.post('/api/posts').send(post).expect(201);
+  const { body } = await request(app).get(`/api/profiles/${created._user}`).expect(200);
+  assert.equal(body._user.displayName, sampleUsers[0].displayName);
+  assert.equal(body.googleId, undefined);
+  assert.deepEqual(body.skills, []);
+  await request(app).get('/api/profiles/5a5a5a5a5a5a5a5a5a5a5aff').expect(404);
 });
 
 test('a profile rejects unsafe links and taken handles', async () => {

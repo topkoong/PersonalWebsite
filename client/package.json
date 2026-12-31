@@ -8,8 +8,10 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@fontsource-variable/bodoni-moda": "^6.0.1",
     "@fontsource-variable/hanken-grotesk": "^6.0.2",
+    "@fontsource-variable/newsreader": "^6.0.3",
+    "@fontsource/anton": "^6.0.2",
+    "@fontsource/space-mono": "^6.0.2",
     "@tiptap/extension-image": "^3.35.3",
     "@tiptap/pm": "^3.35.3",
     "@tiptap/react": "^3.35.3",

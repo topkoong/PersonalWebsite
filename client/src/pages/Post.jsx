@@ -1,8 +1,9 @@
 import DOMPurify from 'dompurify';
 import { Link, useLoaderData } from 'react-router';
+import { Byline } from '../components/Byline.jsx';
 import { DeleteButton } from '../components/DeleteButton.jsx';
 import { Page } from '../components/Page.jsx';
-import { formatDay } from '../format.js';
+import { authorOf } from '../entries.js';
 import { useOwns } from '../useSession.js';
 
 export function Post() {
@@ -10,9 +11,9 @@ export function Post() {
   const owns = useOwns(post);
   return (
     <Page
-      narrow
+      article
       title={post.title}
-      intro={`${post.author}, ${formatDay(post.datePosted)}`}
+      intro={<Byline author={authorOf(post)} date={post.datePosted} label={post.tag} />}
       actions={owns && (
         <>
           <Link className="button" to="edit">Edit post</Link>
@@ -20,9 +21,9 @@ export function Post() {
         </>
       )}
     >
+      {post.image && <img className="article-image" src={post.image} alt={post.imageAlt ?? ''} />}
       {/* Posts are HTML that people wrote, so remove anything that could run code. */}
       <div className="prose" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.body) }} />
-      <p className="detail post-tag">Tagged {post.tag}</p>
       <Link to="/blog">Back to the blog</Link>
     </Page>
   );

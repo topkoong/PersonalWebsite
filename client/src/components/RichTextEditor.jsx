@@ -2,10 +2,11 @@ import { useRef, useState } from 'react';
 import Image from '@tiptap/extension-image';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
+import { uploadPicture } from '../api.js';
 
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const extensions = [
   StarterKit.configure({ heading: { levels: [2, 3] }, link: { openOnClick: false } }),
+  // Posts from 2018 hold their pictures inside the text.
   Image.configure({ allowBase64: true }),
 ];
 
@@ -47,15 +48,17 @@ export function RichTextEditor({ name, defaultValue = '', labelledBy }) {
     (url.trim() ? chain.setLink({ href: url.trim() }) : chain.unsetLink()).run();
   }
 
-  function addImage(event) {
+  async function addImage(event) {
     const [file] = event.target.files;
     event.target.value = '';
     if (!file) return;
-    if (file.size > MAX_IMAGE_BYTES) return setImageProblem('Choose an image smaller than 2 MB.');
     setImageProblem('');
-    const reader = new FileReader();
-    reader.onload = () => editor.chain().focus().setImage({ src: reader.result, alt: '' }).run();
-    reader.readAsDataURL(file);
+    try {
+      const src = await uploadPicture(file);
+      editor.chain().focus().setImage({ src, alt: '' }).run();
+    } catch (error) {
+      setImageProblem(error.message);
+    }
   }
 
   return (
@@ -74,7 +77,7 @@ export function RichTextEditor({ name, defaultValue = '', labelledBy }) {
         ))}
         <button type="button" aria-pressed={active.link} onClick={editLink}>Link</button>
         <button type="button" onClick={() => fileInput.current.click()}>Image</button>
-        <input ref={fileInput} type="file" accept="image/*" hidden onChange={addImage} />
+        <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={addImage} />
       </div>
       <EditorContent editor={editor} />
       {imageProblem && <p className="field-error" role="alert">{imageProblem}</p>}

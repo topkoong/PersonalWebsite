@@ -18,8 +18,10 @@ src/
     auth.js             session, sign in, sign out
     ownedCollection.js  posts and projects, which work the same way
     profiles.js         profiles, with their experience and education
+    images.js           pictures: adding, showing, and cleaning up unused ones
   middleware/       the sign-in check and error answers
-  sampleData.js     placeholder entries
+  sampleData.js     made-up people, posts and projects
+  samples/          their pictures
   seed.js           adds or removes them
 test/api.test.js    tests of the whole API
 ```
@@ -34,11 +36,17 @@ test/api.test.js    tests of the whole API
 | | POST | signed in |
 | `/api/posts/:id`, `/api/projects/:id` | GET | anyone |
 | | PUT, DELETE | the person who added it |
+| `/api/images` | POST | signed in. The body is the picture file, up to 3 MB |
+| `/api/images/:id` | GET | anyone |
 | `/api/profiles`, `/api/profiles/:handle` | GET | anyone |
 | `/api/profile` | GET, PUT | signed in, their own |
 | `/api/profile` | DELETE | signed in, deletes their account and profile |
 | `/api/profile/experience`, `/api/profile/education` | POST | signed in, their own |
 | `/api/profile/experience/:id`, `/api/profile/education/:id` | DELETE | signed in, their own |
+
+`/api/posts?user=<id>` and `/api/projects?user=<id>` give what one person published.
+Posts and projects arrive with their owner's name, picture and profile handle in `_user`.
+`/api/profiles/:handle` also accepts a user's id, for people without a profile.
 
 Errors look like this. `fields` is there only when particular fields need fixing.
 
@@ -51,9 +59,10 @@ Errors look like this. `fields` is there only when particular fields need fixing
 | Collection | Holds | Belongs to |
 | --- | --- | --- |
 | `users` | Google id, name and picture | |
-| `blogposts` | title, author, tag, HTML body, date | a user, through `_user` |
-| `projects` | title, technology, description, creator, date | a user, through `_user` |
+| `blogposts` | title, author, tag, HTML body, picture address, date | a user, through `_user` |
+| `projects` | title, technology, description, creator, picture address, date | a user, through `_user` |
 | `profiles` | handle, status, skills, links, experience, education | a user, through `_user` |
+| `images` | the picture files | a user, through `_user` |
 | `sessions` | who is signed in on which browser | |
 
 The names are the same as in 2018, so a database from the old site can be used by

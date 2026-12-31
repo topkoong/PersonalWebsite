@@ -8,6 +8,7 @@ import { errorHandler, notFound } from './middleware/errors.js';
 import { Post } from './models/post.js';
 import { Project } from './models/project.js';
 import { authRoutes } from './routes/auth.js';
+import { imageRoutes } from './routes/images.js';
 import { ownedCollection } from './routes/ownedCollection.js';
 import { profileRoutes } from './routes/profiles.js';
 import { postSchema, projectSchema } from './schemas.js';
@@ -61,8 +62,9 @@ export function createApp(config, { sessionStore } = {}) {
   app.use(passport.session());
 
   app.use(authRoutes(passport, config));
-  app.use('/api/posts', ownedCollection(Post, postSchema));
-  app.use('/api/projects', ownedCollection(Project, projectSchema));
+  app.use('/api/posts', ownedCollection(Post, postSchema, 'author'));
+  app.use('/api/projects', ownedCollection(Project, projectSchema, 'creator'));
+  app.use('/api/images', imageRoutes());
   app.use('/api', profileRoutes());
   app.use('/api', notFound);
 

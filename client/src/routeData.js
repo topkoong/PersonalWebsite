@@ -17,8 +17,17 @@ export const loadSignedIn = path => async ({ params }) => {
 };
 
 export async function loadHome() {
-  const [posts, projects] = await Promise.all([api.get('/posts'), api.get('/projects')]);
-  return { posts: posts.slice(0, 3), projects: projects.slice(0, 3) };
+  const [posts, projects, profiles] = await Promise.all([api.get('/posts'), api.get('/projects'), api.get('/profiles')]);
+  return { posts, projects, profiles };
+}
+
+// A profile page shows the person, and everything they added.
+export async function loadProfile({ params }) {
+  const profile = await api.get(fill('/profiles/:handle', params));
+  const user = profile._user?._id;
+  if (!user) return { profile, posts: [], projects: [] };
+  const [posts, projects] = await Promise.all([api.get(`/posts?user=${user}`), api.get(`/projects?user=${user}`)]);
+  return { profile, posts, projects };
 }
 
 // Sends a form to the API, then goes to another page. If the server finds a

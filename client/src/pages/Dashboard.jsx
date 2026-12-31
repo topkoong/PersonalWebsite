@@ -21,7 +21,7 @@ export function Dashboard() {
       {profile ? <OwnProfile profile={profile} /> : (
         <section>
           <h2>Your profile</h2>
-          <p>You don't have a profile yet. Create one to appear on the Profiles page.</p>
+          <p>You don't have a profile yet. Create one to appear on the People page.</p>
           <Link className="button button-primary" to="profile">Create your profile</Link>
         </section>
       )}

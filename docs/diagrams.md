@@ -22,7 +22,7 @@ flowchart TB
   subgraph server["Express server (server/)"]
     session["Session<br>who is signed in"]
     auth["Sign-in<br>/auth and /api/session"]
-    api["Posts, projects, profiles<br>/api"]
+    api["Posts, projects, profiles,<br>pictures<br>/api"]
     checks["Checks<br>signed in, owner,<br>valid fields"]
     files["Built front end<br>client/dist"]
     session --> auth
@@ -30,7 +30,7 @@ flowchart TB
     api --> checks
   end
 
-  db[("MongoDB<br>users, sessions, profiles,<br>blogposts, projects")]
+  db[("MongoDB<br>users, sessions, profiles,<br>blogposts, projects, images")]
   google["Google sign-in"]
   github["GitHub API"]
 
@@ -53,24 +53,26 @@ During `npm run dev`, Vite serves the front end on port 3000 instead, and passes
 
 ```mermaid
 flowchart LR
-  home(["Open the site<br>Home: who Theerut is,<br>and the latest work"])
+  home(["Open the site<br>Home: the latest posts<br>and projects"])
   home --> about
-  home --> signin["Sign in<br>with Google"] --> dashboard
+  home -- "to publish" --> signin["Sign in<br>with Google"] --> dashboard
 
-  subgraph visitor["Anyone can read"]
+  subgraph visitor["Anyone can read, without an account"]
     about["About and Resume"]
     projects["Projects"] --> project["Read a project"]
     blog["Blog"] --> post["Read a post"]
-    profiles["Profiles"] --> profile["See a developer's profile<br>and GitHub repositories"]
+    people["People"] --> profile["Author's profile<br>and everything they published"]
+    project -- "author's name" --> profile
+    post -- "author's name" --> profile
   end
   home --> projects
   home --> blog
-  home --> profiles
+  home --> people
 
-  subgraph member["Signed-in people can add"]
+  subgraph member["Signed-in people can publish"]
     dashboard["Dashboard"]
     dashboard --> own["Create or edit<br>your profile"] --> history["Add experience<br>and education"]
-    dashboard --> write["Write a post"] --> manage["Edit or delete<br>what you added"]
+    dashboard --> write["Write a post"] --> manage["Edit or delete<br>what you published"]
     dashboard --> add["Add a project"] --> manage
     dashboard --> leave["Sign out, or<br>delete your account"]
   end
@@ -106,7 +108,7 @@ sequenceDiagram
   browser-->>person: Dashboard
 ```
 
-Without Google keys, `DEV_LOGIN=true` replaces the Google steps with a sample user.
+Without Google keys, `DEV_LOGIN=true` replaces the Google steps with a choice of sample people.
 That works only on your own computer.
 
 ## Sequence: publishing a post
@@ -118,6 +120,12 @@ sequenceDiagram
   participant server as Express server
   participant db as MongoDB
 
+  opt With a picture
+    person->>browser: Choose a picture
+    browser->>server: POST /api/images
+    server->>db: Save the picture with its owner
+    server-->>browser: The picture's address
+  end
   person->>browser: Publish post
   browser->>server: POST /api/posts with the session cookie
   server->>db: Look up the session and user
@@ -133,7 +141,7 @@ sequenceDiagram
     server-->>browser: 201 with the new post
     browser->>server: GET /api/posts/:id
     server->>db: Find the post
-    server-->>browser: The post
+    server-->>browser: The post, with the author's name and profile
     browser->>browser: Remove unsafe HTML
     browser-->>person: The published post
   end

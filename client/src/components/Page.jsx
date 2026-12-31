@@ -1,15 +1,14 @@
 import { person } from '../content.js';
 
-// The frame most pages share: tab title, heading, and actions beside it.
-export function Page({ title, intro, actions, narrow = false, children }) {
+// The frame most pages share: tab title, a color band with the heading, and actions.
+// `article` leaves out the band, for reading one post or project.
+export function Page({ title, intro, actions, article = false, narrow = false, children }) {
   return (
-    <div className={narrow ? 'page page-narrow' : 'page'}>
-      <title>{`${title} · ${person.firstName} ${person.lastName}`}</title>
+    <div className={`page ${article ? 'page-article' : 'page-band'} ${narrow ? 'page-narrow' : ''}`}>
+      <title>{`${title} | ${person.firstName} ${person.lastName}`}</title>
       <div className="page-heading">
-        <div>
-          <h1>{title}</h1>
-          {intro && <p className="intro">{intro}</p>}
-        </div>
+        <h1>{title}</h1>
+        {intro && <div className="intro">{intro}</div>}
         {actions && <div className="actions">{actions}</div>}
       </div>
       {children}

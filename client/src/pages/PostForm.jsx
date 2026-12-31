@@ -1,12 +1,11 @@
 import { useActionData, useLoaderData } from 'react-router';
 import { Field, FormPage } from '../components/FormPage.jsx';
+import { PictureField } from '../components/PictureField.jsx';
 import { RichTextEditor } from '../components/RichTextEditor.jsx';
-import { useSession } from '../useSession.js';
 
 // Used for new posts, where the loader returns null, and for editing.
 export function PostForm() {
   const post = useLoaderData();
-  const { user } = useSession();
   const bodyError = useActionData()?.fields?.body;
   return (
     <FormPage
@@ -15,8 +14,8 @@ export function PostForm() {
       cancelTo={post ? `/blog/${post._id}` : '/blog'}
     >
       <Field label="Title" name="title" defaultValue={post?.title} />
-      <Field label="Author" name="author" defaultValue={post?.author ?? user?.displayName} />
-      <Field label="Tag" name="tag" defaultValue={post?.tag} />
+      <Field label="Tag" name="tag" defaultValue={post?.tag} hint="One word or two, such as Music" />
+      <PictureField image={post?.image} imageAlt={post?.imageAlt} />
       <div className="field">
         <span className="label" id="body-label">Post</span>
         <RichTextEditor name="body" defaultValue={post?.body} labelledBy="body-label" />

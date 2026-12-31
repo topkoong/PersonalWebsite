@@ -1,13 +1,16 @@
 import { Link, useLoaderData } from 'react-router';
-import { ProjectList } from '../components/EntryList.jsx';
 import { Page } from '../components/Page.jsx';
-import { useSession } from '../useSession.js';
+import { StoryGrid } from '../components/Stories.jsx';
+import { fromProject } from '../entries.js';
 
 export function Projects() {
-  const { user } = useSession();
   return (
-    <Page title="Projects" actions={user && <Link className="button button-primary" to="/projects/new">Add a project</Link>}>
-      <ProjectList projects={useLoaderData()} />
+    <Page
+      title="Projects"
+      intro="Things people here have built."
+      actions={<Link className="button button-primary" to="/projects/new">Add a project</Link>}
+    >
+      <StoryGrid entries={useLoaderData().map(fromProject)} empty="No projects yet." />
     </Page>
   );
 }

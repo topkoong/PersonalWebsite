@@ -16,7 +16,7 @@ import { ProjectForm } from './pages/ProjectForm.jsx';
 import { Projects } from './pages/Projects.jsx';
 import { Resume } from './pages/Resume.jsx';
 import { SignIn } from './pages/SignIn.jsx';
-import { load, loadHome, loadSignedIn, remove, save, signOut } from './routeData.js';
+import { load, loadHome, loadProfile, loadSignedIn, remove, save, signOut } from './routeData.js';
 
 const toPost = post => `/blog/${post._id}`;
 const toProject = project => `/projects/${project._id}`;
@@ -44,7 +44,7 @@ const pages = [
   { path: 'projects/:id/delete', action: remove('/projects/:id', '/projects') },
 
   { path: 'profiles', Component: Profiles, loader: load('/profiles') },
-  { path: 'profiles/:handle', Component: Profile, loader: load('/profiles/:handle') },
+  { path: 'profiles/:handle', Component: Profile, loader: loadProfile },
 
   { path: 'dashboard', Component: Dashboard, loader: loadSignedIn('/profile') },
   { path: 'dashboard/profile', Component: ProfileForm, loader: loadSignedIn('/profile'), action: save('put', '/profile', '/dashboard') },

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { sampleUser } from '../sampleData.js';
+import { sampleUsers } from '../sampleData.js';
 import { User } from '../models/user.js';
 
 export function authRoutes(passport, { google, devLogin }) {
@@ -10,6 +10,8 @@ export function authRoutes(passport, { google, devLogin }) {
     const { user } = req;
     res.json({
       user: user ? { id: user.id, displayName: user.displayName, image: user.image } : null,
+      // Only for trying the site locally, where you can sign in as any sample user.
+      sampleUsers: !google && devLogin ? sampleUsers.map(({ _id, displayName }) => ({ id: _id, displayName })) : [],
       loginUrl: google ? '/auth/google' : devLogin ? '/auth/dev' : null,
     });
   });
@@ -25,8 +27,9 @@ export function authRoutes(passport, { google, devLogin }) {
       passport.authenticate('google', { failureRedirect: '/', successRedirect: '/dashboard' })
     );
   } else if (devLogin) {
-    router.get('/auth/dev', async (req, res, next) => {
-      const user = await User.findByIdAndUpdate(sampleUser._id, sampleUser, {
+    router.get('/auth/dev{/:id}', async (req, res, next) => {
+      const chosen = sampleUsers.find(({ _id }) => _id === req.params.id) ?? sampleUsers[0];
+      const user = await User.findByIdAndUpdate(chosen._id, chosen, {
         upsert: true,
         returnDocument: 'after',
       });

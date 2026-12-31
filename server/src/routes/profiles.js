@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { isValidObjectId } from 'mongoose';
 import { notFound } from '../middleware/errors.js';
 import { requireLogin } from '../middleware/requireLogin.js';
 import { Profile } from '../models/profile.js';
@@ -16,7 +17,8 @@ export function profileRoutes() {
   });
 
   router.get('/profiles/:handle', async (req, res) => {
-    const profile = await withOwner(Profile.findOne({ handle: req.params.handle }));
+    const { handle } = req.params;
+    const profile = (await withOwner(Profile.findOne({ handle }))) ?? (await profileFromAccount(handle));
     if (!profile) return notFound(req, res);
     res.json(profile);
   });
@@ -46,6 +48,15 @@ export function profileRoutes() {
   addEntryRoutes(router, 'experience', experienceSchema);
   addEntryRoutes(router, 'education', educationSchema);
   return router;
+}
+
+// People can post before they fill in a profile. Their page then uses their account
+// id as the address, and shows their name and what they added.
+async function profileFromAccount(id) {
+  if (!isValidObjectId(id)) return null;
+  const user = await User.findById(id, 'displayName image');
+  if (!user) return null;
+  return (await withOwner(Profile.findOne({ _user: id }))) ?? { _user: user, skills: [], experience: [], education: [] };
 }
 
 // Experience and education are both lists of dated entries inside a profile.

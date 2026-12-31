@@ -1,19 +1,29 @@
 // npm run seed          adds the sample entries, or resets them
 // npm run seed:remove   removes them. Other entries are never touched.
+import { readFile } from 'node:fs/promises';
 import mongoose from 'mongoose';
 import { loadConfig } from './config.js';
+import { Image } from './models/image.js';
 import { Post } from './models/post.js';
 import { Profile } from './models/profile.js';
 import { Project } from './models/project.js';
 import { User } from './models/user.js';
-import { samplePosts, sampleProfiles, sampleProjects, sampleUser } from './sampleData.js';
+import { sampleImages, samplePosts, sampleProfiles, sampleProjects, sampleUsers } from './sampleData.js';
 
 const config = loadConfig();
 if (config.production) throw new Error('Sample data is only for local use');
 
 const removeOnly = process.argv.includes('--remove');
+const images = await Promise.all(
+  sampleImages.map(async ({ file, ...image }) => ({
+    ...image,
+    type: 'image/webp',
+    data: await readFile(new URL(`./samples/${file}`, import.meta.url)),
+  }))
+);
 const samples = [
-  [User, [sampleUser]],
+  [User, sampleUsers],
+  [Image, images],
   [Post, samplePosts],
   [Project, sampleProjects],
   [Profile, sampleProfiles],

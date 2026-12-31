@@ -1,5 +1,10 @@
 // The words on the Home, About and Resume pages. Edit them here.
 
+export const site = {
+  name: 'Theeruttop',
+  tagline: 'Read what people are making and thinking about. Sign in when you want to publish something yourself.',
+};
+
 export const person = {
   firstName: 'Theerut',
   lastName: 'Foongkiatcharoen',

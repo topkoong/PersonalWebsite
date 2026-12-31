@@ -14,6 +14,12 @@ const optionalUrl = z
   ], 'Enter a full address, starting with https://')
   .default('');
 
+// Only pictures uploaded to this site.
+const picture = {
+  image: z.string().regex(/^(\/api\/images\/[a-f\d]{24})?$/, 'Choose a picture from your device').default(''),
+  imageAlt: optional,
+};
+
 const startDate = z.coerce.date('Enter a start date');
 const endDate = z.preprocess(
   value => (value === '' || value == null ? null : value),
@@ -30,16 +36,16 @@ const datedEntry = shape =>
 
 export const postSchema = z.object({
   title: required('Title'),
-  author: required('Author'),
   tag: required('Tag'),
   body: z.string('Write something first').min(1, 'Write something first'),
+  ...picture,
 });
 
 export const projectSchema = z.object({
   title: required('Title'),
   technology: required('Technologies'),
   description: z.string('Description is required').trim().min(1, 'Description is required').max(5000),
-  creator: required('Creator'),
+  ...picture,
 });
 
 export const profileSchema = z.object({

@@ -1,42 +1,45 @@
 import { Form, Link, NavLink, Outlet, ScrollRestoration, useNavigation } from 'react-router';
-import { person } from '../content.js';
+import { person, site } from '../content.js';
 import { useSession } from '../useSession.js';
 
 const links = [
-  ['/about', 'About'],
-  ['/projects', 'Projects'],
   ['/blog', 'Blog'],
-  ['/profiles', 'Profiles'],
+  ['/projects', 'Projects'],
+  ['/profiles', 'People'],
+  ['/about', 'About'],
   ['/resume', 'Resume'],
 ];
 
 export function Layout() {
-  const { user, loginUrl } = useSession();
+  const { user } = useSession();
   const loading = useNavigation().state !== 'idle';
 
   return (
     <div className="site" aria-busy={loading}>
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="site-header">
-        <Link className="wordmark" to="/">Theeruttop</Link>
-        <nav aria-label="Main">
-          {links.map(([to, label]) => (
-            <NavLink key={to} to={to}>{label}</NavLink>
-          ))}
-          {user && <NavLink to="/dashboard">Dashboard</NavLink>}
+        <Link className="wordmark" to="/">{site.name}</Link>
+        <div className="site-tools">
+          {/* Without an account, this leads to the sign-in page first. */}
+          <Link className="tool tool-primary" to="/blog/new">Write a post</Link>
+          {user && <NavLink className="tool" to="/dashboard">Dashboard</NavLink>}
           {user && (
             <Form method="post" action="/sign-out">
-              <button className="link-button">Sign out</button>
+              <button className="tool">Sign out</button>
             </Form>
           )}
-          {!user && loginUrl && <NavLink to="/sign-in">Sign in</NavLink>}
+          {!user && <NavLink className="tool" to="/sign-in">Sign in</NavLink>}
+        </div>
+        <nav aria-label="Main">
+          {links.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
         </nav>
       </header>
       <main id="main">
         <Outlet />
       </main>
       <footer className="site-footer">
-        {person.firstName} {person.lastName}
+        <p className="wordmark" aria-hidden="true">{site.name}</p>
+        <p>Run by <Link to="/about">{person.firstName} {person.lastName}</Link>. Posts and projects belong to the people who added them.</p>
       </footer>
       <ScrollRestoration />
     </div>
