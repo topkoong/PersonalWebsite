@@ -16,9 +16,13 @@ site is, how a request travels through it, and how to make the usual changes.
 
 ## What the site is
 
-Theeruttop is a small publishing site for developers. Anyone can read it. Anyone who
-signs in with Google can publish and gets a public profile. Theerut runs it, and has
-the About and Resume pages, but publishes like everyone else.
+A site for a community of developers. Anyone can read it. Anyone who signs in with Google is a
+member: they can publish posts and projects, add events, and have a public profile. Theerut is the
+main organizer, which is a role in the community and not in the code: the organizer publishes like
+everyone else.
+
+"Theeruttop" is a stand-in for the community's name. Change `site.name` in `client/src/content.js`
+to rename it everywhere on the site.
 
 | Word | Meaning |
 | --- | --- |
@@ -27,23 +31,26 @@ the About and Resume pages, but publishes like everyone else.
 | **Handle** | The end of a profile's address, such as `mali` in `/profiles/mali`. Unique |
 | **Post** | An article with a title, tag, formatted text and an optional picture |
 | **Project** | Something a user built: title, technologies, description and an optional picture |
-| **Author** | The user who published a post or project |
+| **Event** | A meetup, talk or workshop, with a start, an end, a time zone and a place |
+| **Author** | The user who published a post, project or event. An event's page calls them the host |
 | **Story** | A post or project in a list. The front end shows both with the same components |
 
 ## The pages
 
 | Address | Shows | Needs an account |
 | --- | --- | :-: |
-| `/` | The newest posts and projects, people, and who runs the site | |
+| `/` | What the community is, its newest posts and projects, the next events, and members | |
 | `/blog`, `/blog/:id` | All posts, one post | |
 | `/projects`, `/projects/:id` | All projects, one project | |
-| `/profiles`, `/profiles/:handle` | All people, one author and everything they published | |
-| `/about`, `/resume` | About Theerut | |
+| `/events`, `/events/:id` | Events to come and past ones, one event | |
+| `/profiles`, `/profiles/:handle` | All members, one member and everything they published | |
+| `/about` | What the community is for, how people treat each other, and the main organizer | |
 | `/sign-in` | Sign in with Google, or as a sample person on your own computer | |
 | `/dashboard` | Your profile, and deleting your account | ✓ |
 | `/dashboard/profile`, `/dashboard/experience/new`, `/dashboard/education/new` | Forms for your profile | ✓ |
 | `/blog/new`, `/blog/:id/edit` | The post form | ✓ |
 | `/projects/new`, `/projects/:id/edit` | The project form | ✓ |
+| `/events/new`, `/events/:id/edit` | The event form | ✓ |
 
 A visitor who opens a page that needs an account is sent to `/sign-in`. All addresses
 are in [`client/src/routes.jsx`](../client/src/routes.jsx).
@@ -54,7 +61,7 @@ are in [`client/src/routes.jsx`](../client/src/routes.jsx).
 | --- | --- | --- |
 | Pages | React | Draws the pages in the browser |
 | Addresses, loading, forms | React Router | Also fetches data and sends forms, so there is no Redux |
-| Text editor | Tiptap | The formatted text in posts |
+| Text editor | Tiptap | The formatted text in posts. [Why Tiptap](#why-tiptap) |
 | Cleaning posts | DOMPurify | Removes code from the HTML that people write |
 | Building the front end | Vite | Turns `client/src` into the files in `client/dist` |
 | Server | Express | Answers `/api` and `/auth`, and sends the built front end |
@@ -62,8 +69,27 @@ are in [`client/src/routes.jsx`](../client/src/routes.jsx).
 | Database | MongoDB, through Mongoose | Stores everything, pictures included |
 | Checking input | Zod | Says what each request may contain |
 
+Movement on the pages is plain CSS and one small canvas, without an animation library. The
+[design system](design-system.md#motion) explains it.
+
 It is one repository with two npm workspaces, `client` and `server`. One `npm install`
 at the top installs both.
+
+### Why Tiptap
+
+Checked on December 31, 2026. The site has the newest version, 3.35.3, released that month, and there
+is no version 4. There is no single best editor, so these are the ones worth comparing:
+
+| Editor | What it is | Why not here |
+| --- | --- | --- |
+| **[Tiptap](https://tiptap.dev) 3** | A free toolkit on top of ProseMirror. You bring the look | This is what we use |
+| [Lexical](https://lexical.dev) 0.54 | Meta's toolkit. Said to be faster in very long documents | Not at version 1.0 yet, and more to build ourselves for the same result |
+| [BlockNote](https://www.blocknotejs.org) 0.59 | A ready-made editor with blocks, like Notion | Built on Tiptap, so not newer underneath. Not at 1.0, and it brings its own look. Some add-ons are GPL or paid |
+| [Plate](https://platejs.org) 53 | A toolkit on top of Slate, made for shadcn/ui | This site doesn't use shadcn/ui, so its ready-made parts wouldn't fit |
+
+Changing would also mean converting or checking every saved post. Look again if people start writing
+together in one document or want to drag blocks around: BlockNote would then save work, and it is the
+smallest step from here.
 
 ## How it works
 
@@ -107,6 +133,17 @@ also saved on the post itself, because the post stays when an account is deleted
 Every author's name leads to `/profiles/:handle`. Someone who has published but has no
 profile yet still gets a page. It uses their user id in place of a handle.
 
+### Times of events
+
+An event happens at a place, so its time is shown on the clock of that place, with the time zone.
+
+1. The form sends the time on the clock and the zone, such as `2027-01-12T20:00` and `Asia/Tokyo`. It
+   suggests the zone of the person's own computer.
+2. `validation/eventSchema.js` turns them into one exact moment. It uses `Temporal`, which is part of
+   Node 26 and knows about summer time.
+3. `utils/format.js` turns the moment back into the clock of that zone. `utils/events.js` compares it
+   with now, to tell events to come from past ones.
+
 ### Pictures
 
 1. Choosing a file sends it straight to `POST /api/images`, before the form is saved.
@@ -120,7 +157,7 @@ profile yet still gets a page. It uses their user id in place of a handle.
 
 These protect the people using the site. The tests cover the first four.
 
-1. **Only the author changes a post or project.** The server looks for one with that id *and*
+1. **Only the author changes a post, project or event.** The server looks for one with that id *and*
    that author. Hiding a button in the browser is not protection.
 2. **The author is always the account.** The server fills it in and ignores a name sent
    by the browser.
@@ -133,8 +170,8 @@ These protect the people using the site. The tests cover the first four.
 
 ## How to make common changes
 
-**Change words, the photo or the resume.** Edit `client/src/content.js`. Files go in
-`client/public`.
+**Change the community's name, the words, or the main organizer.** Edit `client/src/content.js`. A
+photo goes in `client/public`.
 
 **Change colors or fonts.** Edit `client/src/styles/tokens.css`. The
 [design system](design-system.md) explains each value.
@@ -152,9 +189,16 @@ These protect the people using the site. The tests cover the first four.
 **Add a page.** Create it in `client/src/pages`, add it to `routes.jsx` with a loader if it
 needs data, and add it to `MENU` in `components/layout/SiteLayout.jsx` if it belongs in the menu.
 
-**Add another kind of content, such as events.** Copy the model and schema of projects, then
-add one line to `server/src/app.js`: `app.use('/api/events', contentRoutes(Event, eventSchema))`.
-Reading, publishing, editing and the check on the author then work the same way.
+**Add another kind of content, such as jobs.** Events are the example to follow:
+
+1. Copy `models/Event.js` and `validation/eventSchema.js`, and change the fields.
+2. Add one line to `server/src/app.js`: `app.use('/api/jobs', contentRoutes(Job, jobSchema))`. Reading,
+   publishing, editing and the check on the author then work the same way.
+3. Copy the three event pages in `client/src/pages`, add two loaders to `data/loaders.js`, and add the
+   addresses to `routes.jsx`.
+
+**Change the board on Home.** Its words are `boardWords` in `client/src/content.js`. Its speed and the
+reach of the pointer are at the top of `components/home/ledBoard.js`.
 
 **Add a button to the editor.** Add it to `client/src/components/editor/tools.js`. If Tiptap needs an
 extension for it, add that to `extensions.js`.
@@ -172,9 +216,10 @@ lines. [Testing](testing.md) explains what is tested where, and how to add a tes
 Know these before opening the site to strangers:
 
 - **No moderation.** There is no administrator, no reporting, and no way to remove
-  someone else's post except in the database.
+  someone else's post or event except in the database. The guidelines on About are only words.
+- **No sign-up for events.** An event can link to a sign-up page somewhere else.
 - **No limits.** Someone signed in can publish or upload as much as they like.
-- **No pages of results.** Lists load every post and project at once. This is fine for
+- **No pages of results.** Lists load every post, project and event at once. This is fine for
   hundreds, not for many thousands.
 - **Pictures are in the database**, at the size they were uploaded. With many of them, a
   file storage service would be cheaper and faster.
@@ -208,6 +253,7 @@ Know these before opening the site to strangers:
 | Pictures inside the text of a post | Uploaded once, with a cover picture for posts and projects |
 | Names such as `_user`, `datePosted`, `fieldofstudy` | `author`, `createdAt`, `fieldOfStudy` |
 | Draft.js editor | Tiptap |
+| A personal site, with a resume and facts about Theerut | A community site, with events and a page about the community |
 | No tests | Tests of the server, the pages and the whole site |
 
 A database from 2018 has to be [converted once](database.md#converting-an-old-database).

@@ -35,7 +35,9 @@ export function PostPage() {
       )}
       {/* Posts are HTML that people wrote, so remove anything that could run code. */}
       <div className="prose" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.body) }} />
-      <Link to="/blog">Back to the blog</Link>
+      <Link to="/blog" viewTransition>
+        Back to the blog
+      </Link>
     </Page>
   );
 }

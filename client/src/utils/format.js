@@ -26,3 +26,29 @@ export function describeJob({ status, company, location }) {
   const job = company ? `${status} at ${company}` : status;
   return location ? `${job}, ${location}` : job;
 }
+
+/** "Tuesday, January 12, 6:00 – 8:00 PM GMT+9", on the clock of the place where it happens. */
+export const formatEventTime = ({ startsAt, endsAt, timeZone }) =>
+  new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  }).formatRange(new Date(startsAt), new Date(endsAt));
+
+/** { month: "Jan", day: "12" }, for the large date in lists. */
+export function eventDateParts({ startsAt, timeZone }) {
+  const part = options =>
+    new Intl.DateTimeFormat('en-US', { timeZone, ...options }).format(new Date(startsAt));
+  return { month: part({ month: 'short' }), day: part({ day: 'numeric' }) };
+}
+
+/** The value a date and time field needs: "2027-01-12T18:00". */
+export const toClockTime = (date, timeZone) =>
+  // Swedish writes dates in this order.
+  new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeStyle: 'short', timeZone })
+    .format(new Date(date))
+    .replace(' ', 'T');

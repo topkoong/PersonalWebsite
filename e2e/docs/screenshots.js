@@ -25,17 +25,19 @@ test('user journey', async ({ page }) => {
   await page.getByRole('main').getByRole('link', { name: 'Kenji Sample' }).click();
   await page.waitForURL('**/profiles/*');
   await step('03-author-profile');
+  await page.goto('/events');
+  await step('04-events');
   await page.getByRole('link', { name: 'Write a post' }).click();
   await page.waitForURL('**/sign-in');
-  await step('04-sign-in');
+  await step('05-sign-in');
   await page.getByRole('link', { name: 'Continue as Mali Sample' }).click();
   await page.waitForURL('**/dashboard');
-  await step('05-dashboard');
+  await step('06-dashboard');
 
   await page.getByRole('banner').getByRole('link', { name: 'Write a post' }).click();
   await page.getByRole('button', { name: 'Publish post' }).click();
   await page.getByText('Title is required').waitFor();
-  await step('06-missing-fields', { fullPage: true });
+  await step('07-missing-fields', { fullPage: true });
 
   await page.goto('/blog/new'); // without the messages
   await waitForPage(page);
@@ -51,15 +53,17 @@ test('user journey', async ({ page }) => {
   await page.getByText('It adds two minutes').dblclick({ position: { x: 365, y: 12 } }); // selects a word
   await page.locator('.selection-menu').waitFor();
   await page.locator('.editor').scrollIntoViewIfNeeded();
-  await step('07-write-a-post');
+  await step('08-write-a-post');
   await page.getByRole('button', { name: 'Publish post' }).click();
   await page.getByRole('link', { name: 'Edit post' }).waitFor();
-  await step('08-published');
+  await step('09-published');
 
   await page.goto('/projects/new');
-  await step('09-add-a-project');
+  await step('10-add-a-project');
+  await page.goto('/events/new');
+  await step('11-add-an-event');
   await page.goto('/dashboard/profile');
-  await step('10-edit-profile');
+  await step('12-edit-profile');
 
   // Puts the samples back as they were for the pictures that follow.
   page.on('dialog', dialog => dialog.accept());
@@ -73,7 +77,7 @@ test('home on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await waitForPage(page);
-  await takePicture(page, 'journey/11-home-on-a-phone');
+  await takePicture(page, 'journey/13-home-on-a-phone');
 });
 
 // The same pages with an outline and a name around every component.
@@ -82,7 +86,11 @@ const maps = {
     '/',
     {
       SiteLayout: '.site-header',
+      Hero: '.hero-text',
+      LedBoard: '.board',
       LeadStory: '.story-lead',
+      EventList: '.events',
+      Organizer: '.organizer',
       'StoryList (columns)': '.stories-columns',
       StoryRow: '.stories-columns .story-row',
       SectionHeading: '.section-heading',
@@ -113,6 +121,24 @@ const maps = {
       DeleteButton: '.page-heading form',
     },
     'Mali Sample',
+  ],
+  event: [
+    '/events/5a5a5a5a5a5a5a5a5a5a0603',
+    {
+      SiteLayout: '.site-header',
+      Page: '.page-heading',
+      DeleteButton: '.page-heading form',
+    },
+    'Mali Sample',
+  ],
+  events: [
+    '/events',
+    {
+      SiteLayout: '.site-header',
+      Page: '.page-heading',
+      SectionHeading: '.section-heading',
+      EventList: '.events',
+    },
   ],
   profile: [
     '/profiles/mali',

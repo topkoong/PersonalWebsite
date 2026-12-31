@@ -3,16 +3,20 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { waitForPictures } from './helpers.js';
 
+// Half-faded text would fail the check on contrast. motion.spec.js has the movement.
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
 const pages = [
-  ['/', 'Theeruttop'],
+  ['/', /A place for developers/],
   ['/blog', 'Blog'],
   ['/blog/5a5a5a5a5a5a5a5a5a5a0306', /Shinjuku/],
   ['/projects', 'Projects'],
   ['/projects/5a5a5a5a5a5a5a5a5a5a0401', 'Bus stop board'],
-  ['/profiles', 'People'],
+  ['/events', 'Events'],
+  ['/events/5a5a5a5a5a5a5a5a5a5a0601', /robot night/],
+  ['/profiles', 'Members'],
   ['/profiles/mali', 'Mali Sample'],
-  ['/about', /Theerut/],
-  ['/resume', 'Resume'],
+  ['/about', 'About the community'],
   ['/sign-in', 'Sign in'],
   ['/nothing-here', 'Page not found'],
 ];

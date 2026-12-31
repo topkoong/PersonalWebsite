@@ -1,33 +1,51 @@
-// The words on the Home, About and Resume pages. Edit them here.
+// The community's name, and the words on Home and About. Edit them here.
 
 export const site = {
   name: 'Theeruttop',
+  headline: 'A place for developers to write, build and meet',
   tagline:
-    'Read what people are making and thinking about. Sign in when you want to publish something yourself.',
+    'Read what members are working on, show what you made, and come to an event. Reading is open to everyone.',
+  // Shown one after the other on the moving board on Home. Short words work best.
+  boardWords: ['BUILD', 'WRITE', 'MEET', 'SHARE'],
 };
 
-export const person = {
-  firstName: 'Theerut',
-  lastName: 'Foongkiatcharoen',
-  bio: "I'm a Syracuse, New York based Full Stack Web Developer, Software Engineer. I'm originally from Bangkok, Thailand and chiefly interested in modern technology. Also, I'm a grad student who has an eclectic taste in music and is passionate about action figure, RC car, coding, Internet of Things, and photography.",
+export const organizer = {
+  name: 'Theerut Foongkiatcharoen',
+  nickname: 'Top',
+  bio: "I'm Theerut, but call me Top. I'm a full stack web developer and software engineer, originally from Bangkok, Thailand, and I'm the main organizer of this community.",
   // Put a photo in client/public and write its name here, such as '/photo.jpg'.
   photo: null,
-  // Put a PDF in client/public and write its name here, such as '/resume.pdf'.
-  resume: null,
+  // The handle of your profile here, such as 'top', to link to it.
+  handle: null,
 };
 
 export const about = {
-  title: "Who's Theerut Foongkiatcharoen?",
-  subtitle: 'Last name Ever, First name Greatest',
-  facts: [
-    "My nick name's Top. Shy at first but if you get to know me I'm the life of the party. Didn't we match on tinder?",
-    "I'm originally from Bangkok, Thailand.",
-    'I now live in Syracuse, NY.',
-    "Know you got a roommate, call me when there's no one there",
-    'I enjoy writing code and learning new technology.',
-    'I watch lots of movies and tv-series.',
-    'I seriously began teaching myself coding when I first came to the U.S.',
-    'I stay productive when I make my own schedule.',
-    'I love making new friends and meeting new people of different cultures.',
+  title: 'About the community',
+  intro: 'For developers who like to make things, and to hear how other people make theirs.',
+  activities: [
+    {
+      title: 'Write',
+      text: 'Share something you learned, tried or got wrong. Short posts are welcome.',
+      to: '/blog',
+      linkText: 'Read the blog',
+    },
+    {
+      title: 'Build',
+      text: 'Show a project, finished or not, and what it is built with.',
+      to: '/projects',
+      linkText: 'See the projects',
+    },
+    {
+      title: 'Meet',
+      text: 'Come to a meetup, talk or workshop, or add one of your own.',
+      to: '/events',
+      linkText: 'Find an event',
+    },
+  ],
+  guidelines: [
+    'Be kind. Talk about the work, not the person.',
+    "Share your own work, and say so when something is someone else's.",
+    'Questions from beginners are good questions.',
+    'No advertising, and no posts only to sell something.',
   ],
 };

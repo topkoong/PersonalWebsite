@@ -16,6 +16,8 @@ import './styles/layout.css';
 import './styles/stories.css';
 import './styles/components.css';
 import './styles/editor.css';
+import './styles/home.css';
+import './styles/motion.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

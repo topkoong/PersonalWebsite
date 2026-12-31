@@ -10,6 +10,7 @@ erDiagram
   users ||--o| profiles : "has at most one"
   users ||--o{ posts : "writes"
   users ||--o{ projects : "builds"
+  users ||--o{ events : "hosts"
   users ||--o{ images : "uploads"
   users {
     ObjectId _id
@@ -49,6 +50,17 @@ erDiagram
     string coverImageUrl
     string coverImageAlt
   }
+  events {
+    ObjectId author
+    string authorName
+    string title
+    date startsAt
+    date endsAt
+    string timeZone "such as Asia/Bangkok"
+    string location
+    string signUpUrl
+    string description
+  }
   images {
     ObjectId owner
     string contentType
@@ -56,7 +68,7 @@ erDiagram
   }
 ```
 
-Every record also has `createdAt` and `updatedAt`, which Mongoose fills in. A sixth collection,
+Every record also has `createdAt` and `updatedAt`, which Mongoose fills in. A seventh collection,
 `sessions`, holds who is signed in on which browser. The `connect-mongo` library manages it.
 
 An item in `experience` has `title`, `company`, `location`, `startDate`, `endDate` and `description`. An
@@ -68,13 +80,15 @@ empty `endDate` means "until now".
 - **`author` and `authorName`.** `author` is the user's id. When posts are read, the server swaps it for
   the person's current name, picture and handle. `authorName` is a copy for when the account is deleted,
   because the post stays.
+- **An event has exact moments and a `timeZone`.** The moments put events in order anywhere in the world.
+  The zone is needed to show the time on the clock of the place.
 - **Experience and education are inside the profile**, because they are never shown without it.
 - **A picture is a separate record** with an address of its own, so a list of posts stays small and
   browsers can keep the pictures.
 - **`_id` becomes `id`** in every answer of the API. `_id` is MongoDB's own habit, and the browser
   shouldn't have to know which database is used.
 
-Indexes: `createdAt` and `author` on posts and projects, and unique ones on `googleId`, `user` and
+Indexes: `createdAt` and `author` on posts, projects and events, and unique ones on `googleId`, `user` and
 `handle`.
 
 ## Converting an old database

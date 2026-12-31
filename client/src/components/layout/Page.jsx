@@ -1,4 +1,4 @@
-import { person } from '../../content.js';
+import { site } from '../../content.js';
 
 /**
  * The frame most pages share: tab title, a color band with the heading, and actions.
@@ -8,7 +8,7 @@ import { person } from '../../content.js';
 export function Page({ title, intro, actions, article = false, narrow = false, children }) {
   return (
     <div className={`page ${article ? 'page-article' : 'page-band'} ${narrow ? 'page-narrow' : ''}`}>
-      <title>{`${title} | ${person.firstName} ${person.lastName}`}</title>
+      <title>{`${title} | ${site.name}`}</title>
       <div className="page-heading">
         <h1>{title}</h1>
         {intro && <div className="intro">{intro}</div>}

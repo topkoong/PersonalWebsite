@@ -5,25 +5,29 @@ automatically from the real site with sample people. `npm run docs:screenshots` 
 
 | Who | Steps |
 | --- | --- |
-| Anyone | [1. Arrive](#1-arrive) · [2. Read](#2-read-a-post) · [3. Meet the author](#3-meet-the-author) |
-| Someone who wants to publish | [4. Sign in](#4-sign-in) · [5. Dashboard](#5-the-dashboard) · [6. Write](#6-write-a-post) · [7. Publish](#7-publish) · [8. Add a project](#8-add-a-project) · [9. Fill in a profile](#9-fill-in-a-profile) |
+| Anyone | [1. Arrive](#1-arrive) · [2. Read](#2-read-a-post) · [3. Meet the author](#3-meet-the-author) · [4. Find an event](#4-find-an-event) |
+| Members | [5. Sign in](#5-sign-in) · [6. Dashboard](#6-the-dashboard) · [7. Write](#7-write-a-post) · [8. Publish](#8-publish) · [9. Add a project](#9-add-a-project) · [10. Add an event](#10-add-an-event) · [11. Fill in a profile](#11-fill-in-a-profile) |
 
 ## Reading, without an account
 
 ### 1. Arrive
 
-![Home, with the newest post in large type](images/journey/01-home.jpg)
+![Home, with a board of lights that spells BUILD, and a headline](images/journey/01-home.jpg)
 
-The newest post is the largest thing on the page. Below it are four more posts and the newest projects,
-and on the right are older posts and people. The site says early what it is for, and that you only need
-to sign in to publish.
+A board of lights spells what people do here, one word after another, and lights up under the pointer.
+Below it, one sentence says what the place is, with two buttons: join, or see the events. Then come the
+newest posts and projects, with the next events and the members on the right. Things rise into place
+while scrolling.
 
 - **You can** open any story, any author, or any part of the menu.
-- **Behind it:** `HomePage`. `loadHome` fetches posts, projects and profiles at the same time.
+- **You can** pause the board. For people whose device asks for less motion, it stands still, as in
+  these pictures.
+- **Behind it:** `HomePage`, with `Hero` and `LedBoard` at the top. `loadHome` fetches everything at the
+  same time. The [design system](design-system.md#motion) lists every movement.
 
 On a phone, everything is in one column, and the name fills the width.
 
-<img src="images/journey/11-home-on-a-phone.jpg" alt="Home on a phone" width="320">
+<img src="images/journey/13-home-on-a-phone.jpg" alt="Home on a phone" width="320">
 
 ### 2. Read a post
 
@@ -42,13 +46,24 @@ The headline comes first, then the author, the date and the tag, then the pictur
 A person's job, bio, links, experience and education, and everything they published here. Someone who
 publishes without filling in a profile still has this page, with only their name and work.
 
-- **Behind it:** `ProfilePage`. `loadProfile` finds the person by handle, then fetches their posts and projects.
+- **Behind it:** `ProfilePage`. `loadProfile` finds the person by handle, then fetches their posts, projects
+  and events.
+
+### 4. Find an event
+
+![Events to come, then past events](images/journey/04-events.jpg)
+
+Events to come are first, the nearest at the top. Times are on the clock of the place where it happens.
+An event's page has the description, the place, the host, and a **Sign up** button if the host gave a
+link.
+
+- **Behind it:** `EventsPage` and `EventPage`. `splitEvents` tells events to come from past ones.
 
 ## Publishing, with an account
 
-### 4. Sign in
+### 5. Sign in
 
-![The sign-in page with a button for each sample person](images/journey/04-sign-in.jpg)
+![The sign-in page with a button for each sample person](images/journey/05-sign-in.jpg)
 
 A visitor who selects **Write a post** arrives here. Online there is one button, **Continue with
 Google**. On a developer's computer there is a button for each sample person instead, as in the picture.
@@ -57,18 +72,18 @@ Google**. On a developer's computer there is a button for each sample person ins
   `loaders.js` is what sends visitors here.
 - After signing in, everyone goes to the dashboard.
 
-### 5. The dashboard
+### 6. The dashboard
 
-![The dashboard with profile, experience and education](images/journey/05-dashboard.jpg)
+![The dashboard with profile, experience and education](images/journey/06-dashboard.jpg)
 
 The place for everything that is yours. A new person sees **Create your profile** instead of the lists.
 Deleting the account is at the bottom.
 
 - **Behind it:** `DashboardPage`.
 
-### 6. Write a post
+### 7. Write a post
 
-![The post form with the menu above a selected word](images/journey/07-write-a-post.jpg)
+![The post form with the menu above a selected word](images/journey/08-write-a-post.jpg)
 
 A title, a tag, an optional picture, and the text. Selecting text opens a small menu to format it or add
 a link. Pictures can be chosen, pasted or dropped into the text.
@@ -77,30 +92,39 @@ a link. Pictures can be chosen, pasted or dropped into the text.
 
 If something is missing, the form stays open, says what is wrong beside each field, and keeps what was written.
 
-![The post form with messages beside the empty fields](images/journey/06-missing-fields.jpg)
+![The post form with messages beside the empty fields](images/journey/07-missing-fields.jpg)
 
 - **Behind it:** the server checks the fields, and `Field` shows its messages.
 
-### 7. Publish
+### 8. Publish
 
-![The published post with Edit and Delete buttons](images/journey/08-published.jpg)
+![The published post with Edit and Delete buttons](images/journey/09-published.jpg)
 
 The post opens right away and is the newest one on the home page. Its author sees **Edit post** and
 **Delete post**. Nobody else does, and the server refuses anyone else who tries.
 
 - **Behind it:** `useIsAuthor` shows the buttons. `ownedBy` in `contentController.js` is the real protection.
 
-### 8. Add a project
+### 9. Add a project
 
-![The project form](images/journey/09-add-a-project.jpg)
+![The project form](images/journey/10-add-a-project.jpg)
 
 Like a post, with the technologies it was built with and a plain description.
 
 - **Behind it:** `ProjectFormPage`.
 
-### 9. Fill in a profile
+### 10. Add an event
 
-![The profile form](images/journey/10-edit-profile.jpg)
+![The event form](images/journey/11-add-an-event.jpg)
+
+A start, an end, the time zone, a place, and an optional link for signing up. The form suggests the time
+zone of the person's own computer.
+
+- **Behind it:** `EventFormPage`. The server refuses an end before the start.
+
+### 11. Fill in a profile
+
+![The profile form](images/journey/12-edit-profile.jpg)
 
 The handle becomes the end of the profile's address. Experience and education have small forms of their
 own, opened from the dashboard.
@@ -110,4 +134,4 @@ own, opened from the dashboard.
 ## Leaving
 
 **Sign out** is in the header. **Delete my account**, on the dashboard, asks first, then removes the
-account and the profile. Posts and projects stay, with the author's name but without a link.
+account and the profile. Posts, projects and events stay, with the author's name but without a link.

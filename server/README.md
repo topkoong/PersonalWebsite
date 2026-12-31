@@ -33,9 +33,9 @@ The [code tour](../docs/code-tour.md#server-files) explains every file, and
 | `/api/session` | GET | anyone |
 | | DELETE | anyone, signs out |
 | `/api/account` | DELETE | signed in, deletes their account and profile |
-| `/api/posts`, `/api/projects` | GET | anyone |
+| `/api/posts`, `/api/projects`, `/api/events` | GET | anyone |
 | | POST | signed in |
-| `/api/posts/:id`, `/api/projects/:id` | GET | anyone |
+| `/api/posts/:id`, `/api/projects/:id`, `/api/events/:id` | GET | anyone |
 | | PUT, DELETE | the person who added it |
 | `/api/images` | POST | signed in. The body is the picture file, up to 3 MB |
 | `/api/images/:id` | GET | anyone |
@@ -44,7 +44,7 @@ The [code tour](../docs/code-tour.md#server-files) explains every file, and
 | `/api/profile/experience`, `/api/profile/education` | POST | signed in, their own |
 | `/api/profile/experience/:id`, `/api/profile/education/:id` | DELETE | signed in, their own |
 
-`/api/posts?author=<user id>` and `/api/projects?author=<user id>` give what one person published. A post
+Add `?author=<user id>` to `/api/posts`, `/api/projects` or `/api/events` for what one person published. A post
 looks like this. `author` is `null` when the account was deleted, and `authorName` stays.
 
 ```json
@@ -61,6 +61,10 @@ looks like this. `author` is `null` when the account was deleted, and `authorNam
   "updatedAt": "2026-12-28T09:00:00.000Z"
 }
 ```
+
+An event is sent with the time on the clock and the time zone of the place, such as
+`"startsAt": "2027-01-12T20:00", "timeZone": "Asia/Tokyo"`. The answer has the exact moment,
+`"startsAt": "2027-01-12T11:00:00.000Z"`, and the same `timeZone`.
 
 `/api/profiles/:handle` also accepts a user's id, for people without a profile.
 

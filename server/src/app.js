@@ -5,6 +5,7 @@ import session from 'express-session';
 import helmet from 'helmet';
 import { createPassport } from './config/passport.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
+import { Event } from './models/Event.js';
 import { Post } from './models/Post.js';
 import { Project } from './models/Project.js';
 import { contentRoutes } from './routes/contentRoutes.js';
@@ -12,6 +13,7 @@ import { imageRoutes } from './routes/imageRoutes.js';
 import { profileRoutes } from './routes/profileRoutes.js';
 import { sessionRoutes } from './routes/sessionRoutes.js';
 import { postSchema, projectSchema } from './validation/contentSchemas.js';
+import { eventSchema } from './validation/eventSchema.js';
 
 const CLIENT_BUILD = fileURLToPath(new URL('../../client/dist', import.meta.url));
 const THIRTY_DAYS_IN_MS = 30 * 24 * 60 * 60 * 1000;
@@ -67,6 +69,7 @@ export function createApp(config, { sessionStore } = {}) {
   app.use(sessionRoutes(passport, config));
   app.use('/api/posts', contentRoutes(Post, postSchema));
   app.use('/api/projects', contentRoutes(Project, projectSchema));
+  app.use('/api/events', contentRoutes(Event, eventSchema));
   app.use('/api/images', imageRoutes());
   app.use('/api', profileRoutes());
   app.use('/api', notFound);

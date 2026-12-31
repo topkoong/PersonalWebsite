@@ -7,7 +7,7 @@ export function SignInPage() {
   return (
     <Page
       title="Sign in"
-      intro="You can read everything without an account. Sign in to publish posts and projects, and to keep a profile."
+      intro="You can read everything without an account. Sign in to publish posts, projects and events, and to keep a profile."
       narrow
     >
       {user && <p>You're signed in as {user.displayName}.</p>}

@@ -64,6 +64,26 @@ All four are free fonts installed from npm, so readers' browsers don't contact a
 | Under 768 pixels | The name fills the width, and the menu goes below it |
 | 1024 pixels and up | Home gets its right column, and the name on its side |
 
+## Motion
+
+Things move for one of three reasons: to welcome, to show what just arrived, or to show what you can
+press.
+
+| Movement | Where | File |
+| --- | --- | --- |
+| A board of lights spells BUILD, WRITE, MEET and SHARE, and lights up under the pointer | Top of Home | `components/home/ledBoard.js` |
+| The headline arrives word by word | Top of Home | `styles/motion.css` |
+| Stories, events and people rise as you scroll to them, and the green lines are drawn | Home. The lines on every page | `styles/motion.css` |
+| A picture lifts off a block of green | Any story you point at | `styles/motion.css` |
+| A story's picture grows into the picture on its page, and other pages fade | Moving between pages | `styles/motion.css`, and `viewTransition` on links |
+
+- **Less motion is respected.** When someone's device asks for it, all of this is off. The board stands
+  still on its first word, and its button can still start it.
+- **The board can be paused**, and rests while it is out of sight.
+- **Nothing depends on it.** The board is hidden from screen readers, and the headline below it says
+  the same. A browser that doesn't know a movement shows the page without it.
+- Only position, size and opacity move, because browsers can draw those smoothly.
+
 ## Components
 
 ![Buttons, fields and other small components](images/design/components.jpg)
@@ -78,6 +98,8 @@ All four are free fonts installed from npm, so readers' browsers don't contact a
 | `.byline` | `Byline` | Who and when |
 | `.field` | `Field` | Any input. Hint and error share one place, so nothing jumps |
 | `.avatar` | `Avatar` | A person. The first letter when there is no picture |
+| `.event`, `.event-date` | `EventList` | An event in a list. The date is the largest part |
+| `.board` | `LedBoard` | Only once, at the top of Home |
 | `.form-problem` | `FormPage` | A message about the whole form |
 | `.story-lead`, `.story-card`, `.story-row` | `LeadStory`, `StoryCard`, `StoryRow` | A post or project: the most important one, one with a large picture, or one of many |
 
@@ -91,11 +113,13 @@ To see them in place, look at the [marked pictures of each page](code-tour.md#wh
 - Pictures next to a headline are hidden from screen readers, because the headline says it. Cover
   pictures on a post can have a description.
 - Headings go down one level at a time.
+- Movement can be paused, and is off for people who ask for less.
 
 ## Adding something new
 
 1. Look for a component that already does it.
 2. Use the names from `tokens.css`, never a color or font directly.
-3. Put the style in the file for its kind (`layout`, `stories`, `components` or `editor`).
+3. Put the style in the file for its kind (`layout`, `home`, `stories`, `components` or `editor`), and
+   movement in `motion`, inside its check for less motion.
 4. Check it at 390 pixels wide, and with only the keyboard.
 5. Run `npm run test:e2e`, then `npm run docs:screenshots` to update these pictures.

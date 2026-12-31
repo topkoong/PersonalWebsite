@@ -256,6 +256,60 @@ export const sampleProjects = projects.map(
 );
 
 // Every picture belongs to the person who uses it, like an uploaded one.
+// The days are counted from today, so there are always events to come.
+const events = [
+  {
+    by: 'kenji',
+    title: 'Sample event: Show your robot night',
+    daysFromNow: 12,
+    time: ['11:00', '13:00'],
+    timeZone: 'Asia/Tokyo',
+    location: 'Sample Rail office, Tokyo',
+    description:
+      'A made-up event. Bring something that moves by itself, even if it only moves a little. Five short demos, then time to talk.',
+  },
+  {
+    by: 'ana',
+    title: 'Sample event: Draw your first chart with D3',
+    daysFromNow: 26,
+    time: ['17:00', '18:30'],
+    timeZone: 'America/Guatemala',
+    location: 'Online',
+    description:
+      'A made-up event. A workshop for people who have never used D3. You need a laptop and a browser.',
+  },
+  {
+    by: 'mali',
+    title: 'Sample event: Talks about tiny screens',
+    daysFromNow: 47,
+    time: ['12:00', '14:00'],
+    timeZone: 'Asia/Bangkok',
+    location: 'Sample Studio, Bangkok',
+    description: 'A made-up event. Three talks of ten minutes about building for very small screens.',
+  },
+  {
+    by: 'noah',
+    title: 'Sample event: Repair cafe',
+    daysFromNow: -16,
+    time: ['10:00', '15:00'],
+    timeZone: 'Europe/London',
+    location: 'Sample Workshop, Leeds',
+    description:
+      'A made-up event that is already over. People brought broken consoles and fixed most of them.',
+  },
+];
+
+const dayFromNow = days => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+export const sampleEvents = events.map(({ by, daysFromNow, time, ...event }, index) => ({
+  ...event,
+  _id: id('06', index + 1),
+  startsAt: `${dayFromNow(daysFromNow)}T${time[0]}:00Z`,
+  endsAt: `${dayFromNow(daysFromNow)}T${time[1]}:00Z`,
+  author: userId(by),
+  authorName: nameOf(by),
+}));
+
 export const sampleImages = pictureOwners().map(([name, key]) => ({
   _id: picture(name).split('/').pop(),
   owner: userId(key),

@@ -1,7 +1,8 @@
 import { useRef } from 'react';
 import { ImagePlus, Minus, Redo2, Undo2 } from 'lucide-react';
 import { IMAGE_TYPES } from '../../api/client.js';
-import { ToolButton, ToolButtons } from './ToolButton.jsx';
+import { ToolButton } from '../ToolButton.jsx';
+import { ToolButtons } from './ToolButtons.jsx';
 import { BLOCK_TOOLS, INLINE_TOOLS } from './tools.js';
 
 /** The buttons above the text. They stay in view while a long post scrolls. */

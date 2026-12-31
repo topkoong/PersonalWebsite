@@ -1,21 +1,26 @@
 # Theeruttop
 
-A small community site run by Theerut Foongkiatcharoen. People publish **posts** and
-**projects** here, and every author has a public **profile**. It also has a few pages
-about Theerut: About, Resume, and a short introduction on the home page.
+A community site for developers. Members publish **posts** and **projects**, announce **events**
+such as meetups and talks, and have a public **profile**. Theerut Foongkiatcharoen is the main
+organizer.
+
+![The home page](docs/images/journey/01-home.jpg)
+
+"Theeruttop" is the name until the community has one of its own. It is one line in
+[`content.js`](client/src/content.js).
 
 ## Who can do what
 
 | | Visitor | Signed in | Its author |
 | --- | :-: | :-: | :-: |
-| Read posts and projects | ✓ | ✓ | ✓ |
+| Read posts, projects and events | ✓ | ✓ | ✓ |
 | See any author's profile, and everything they published | ✓ | ✓ | ✓ |
-| Publish posts and projects, with pictures | | ✓ | ✓ |
+| Publish posts and projects, with pictures, and add events | | ✓ | ✓ |
 | Create and edit their own profile | | ✓ | ✓ |
-| Edit or delete a post or project | | | ✓ |
+| Edit or delete a post, project or event | | | ✓ |
 
 Reading never needs an account. Signing in, with Google, is for publishing. There is no
-administrator: nobody can change what someone else published, not even Theerut.
+administrator: nobody can change what someone else published, not even the main organizer.
 
 ## Documentation
 
@@ -26,7 +31,7 @@ New here? Read them in this order.
 | 1. [User journey](docs/user-journey.md) | What people do on the site, with screenshots |
 | 2. [Developer guide](docs/developer-guide.md) | How it works, the rules, and how to make common changes |
 | 3. [Code tour](docs/code-tour.md) | What every file does, how they connect, and what renders where |
-| [Design system](docs/design-system.md) | Colors, type, spacing and components |
+| [Design system](docs/design-system.md) | Colors, type, spacing, motion and components |
 | [Database](docs/database.md) | Collections and fields, and converting an old database |
 | [Testing](docs/testing.md) | The tests, and how much they cover |
 | [Diagrams](docs/diagrams.md) | Architecture, journey and sequences |
@@ -45,7 +50,7 @@ running on your computer.
 ```
 
 This installs what's missing, builds the site and runs it at <http://localhost:5050>.
-A new database is empty, so add sample people, posts, projects and pictures:
+A new database is empty, so add sample people, posts, projects, events and pictures:
 
 ```bash
 npm run seed
@@ -68,8 +73,9 @@ Open <http://localhost:3000>. The page updates as you edit.
 
 | To change | Edit |
 | --- | --- |
-| The site's name, the words on Home and About, the photo, the resume | `client/src/content.js` |
+| The community's name, the words on Home and About, the main organizer | `client/src/content.js` |
 | Colors and fonts | `client/src/styles/tokens.css` |
+| Movement | `client/src/styles/motion.css`, and `client/src/components/home/ledBoard.js` for the board on Home |
 | Which pages exist | `client/src/routes.jsx` |
 | What the API accepts | `server/src/validation/` |
 

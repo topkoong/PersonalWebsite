@@ -7,8 +7,9 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['server/src/**/*.js', 'client/src/**/*.{js,jsx}'],
-      // These two only start a program. The browser tests in e2e/ cover them.
-      exclude: ['server/src/index.js', 'client/src/main.jsx'],
+      // Two only start a program, and one draws on a canvas, which needs a real browser.
+      // The browser tests in e2e/ cover them.
+      exclude: ['server/src/index.js', 'client/src/main.jsx', 'client/src/components/home/ledBoard.js'],
       reporter: ['text', 'html', 'json-summary'],
       // `npm run test:coverage` fails if coverage drops below these.
       thresholds: { statements: 90, branches: 85, functions: 90, lines: 90 },

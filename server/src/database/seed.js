@@ -4,17 +4,26 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { loadConfig } from '../config/environment.js';
+import { Event } from '../models/Event.js';
 import { Image } from '../models/Image.js';
 import { Post } from '../models/Post.js';
 import { Profile } from '../models/Profile.js';
 import { Project } from '../models/Project.js';
 import { User } from '../models/User.js';
-import { sampleImages, samplePosts, sampleProfiles, sampleProjects, sampleUsers } from './sampleData.js';
+import {
+  sampleEvents,
+  sampleImages,
+  samplePosts,
+  sampleProfiles,
+  sampleProjects,
+  sampleUsers,
+} from './sampleData.js';
 
 const samples = [
   [User, sampleUsers],
   [Post, samplePosts],
   [Project, sampleProjects],
+  [Event, sampleEvents],
   [Profile, sampleProfiles],
 ];
 

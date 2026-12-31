@@ -6,7 +6,7 @@ import { PeopleList } from '../components/people/PeopleList.jsx';
 export function PeoplePage() {
   const profiles = useLoaderData();
   return (
-    <Page title="People" intro="Browse and connect with developers">
+    <Page title="Members" intro="Browse and connect with developers">
       {profiles.length === 0 ? <p className="empty">No profiles yet.</p> : <PeopleList profiles={profiles} />}
     </Page>
   );

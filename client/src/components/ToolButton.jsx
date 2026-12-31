@@ -11,15 +11,3 @@ export const ToolButton = ({ label, Icon, isOn, ...buttonProps }) => (
     <Icon size={18} aria-hidden="true" />
   </button>
 );
-
-/** One button for each tool in tools.js. */
-export const ToolButtons = ({ tools, editor, active }) =>
-  tools.map(({ id, label, Icon, run }) => (
-    <ToolButton
-      key={id}
-      label={label}
-      Icon={Icon}
-      isOn={active[id]}
-      onClick={() => run(editor.chain().focus()).run()}
-    />
-  ));

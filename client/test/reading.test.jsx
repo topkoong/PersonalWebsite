@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { fakeServer, kenji, openPage, post, profile, project } from './helpers.jsx';
+import { organizer } from '../src/content.js';
+import { event, fakeServer, kenji, openPage, post, profile, project } from './helpers.jsx';
 
 const heading = name => screen.findByRole('heading', { name, level: 1 });
 
@@ -18,20 +19,31 @@ test('home shows the newest post, projects and people', async () => {
   expect(
     screen.getByRole('link', { name: /Mali Sample\s*Developer at Sample Studio, Bangkok/ })
   ).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Sign in to publish' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Join the community' })).toHaveAttribute('href', '/sign-in');
+  expect(screen.getByRole('link', { name: 'Robot night' })).toBeVisible();
+});
+
+test('the board on home can be paused', async () => {
+  fakeServer();
+  const { user } = openPage('/');
+  await user.click(await screen.findByRole('button', { name: 'Pause animation' }));
+  await user.click(screen.getByRole('button', { name: 'Play animation' }));
+  expect(screen.getByRole('button', { name: 'Pause animation' })).toBeVisible();
 });
 
 test('empty lists say so', async () => {
-  fakeServer({ 'GET /posts': [], 'GET /projects': [], 'GET /profiles': [] });
+  fakeServer({ 'GET /posts': [], 'GET /projects': [], 'GET /events': [], 'GET /profiles': [] });
   openPage('/');
   expect(await screen.findByText('No posts yet.')).toBeVisible();
   expect(screen.getByText('No projects yet.')).toBeVisible();
+  expect(screen.getByText('Nothing planned yet.')).toBeVisible();
 });
 
 test.each([
   ['/blog', 'Blog', 'First post'],
   ['/projects', 'Projects', 'Bus board'],
-  ['/profiles', 'People', 'Mali Sample'],
+  ['/events', 'Events', 'Robot night'],
+  ['/profiles', 'Members', 'Mali Sample'],
 ])('%s lists everything', async (address, title, item) => {
   fakeServer();
   openPage(address);
@@ -103,12 +115,41 @@ test('a GitHub outage leaves the profile as it is', async () => {
   expect(screen.queryByText('Latest GitHub repositories')).toBeNull();
 });
 
-test('about and resume come from content.js', async () => {
+test('about describes the community and its main organizer', async () => {
   fakeServer();
-  const { user } = openPage('/about');
-  expect(await heading(/Who's Theerut/)).toBeVisible();
-  await user.click(within(screen.getByRole('navigation', { name: 'Main' })).getByText('Resume'));
-  expect(await screen.findByText("The resume isn't available right now.")).toBeVisible();
+  openPage('/about');
+  expect(await heading('About the community')).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Main organizer' })).toBeVisible();
+  expect(within(screen.getByRole('main')).getByText(organizer.name)).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Find an event' })).toHaveAttribute('href', '/events');
+});
+
+test('events to come are apart from those that are over', async () => {
+  const over = {
+    ...event,
+    id: 'v0',
+    title: 'Old night',
+    startsAt: '2020-01-12T11:00:00Z',
+    endsAt: '2020-01-12T13:00:00Z',
+  };
+  fakeServer({ 'GET /events': [over, event], 'GET /events/v0': over });
+  const { user } = openPage('/events');
+  expect(await heading('Events')).toBeVisible();
+  const section = name => within(screen.getByRole('heading', { name }).closest('section'));
+  expect(section('Coming up').getByRole('link', { name: 'Robot night' })).toBeVisible();
+  await user.click(section('Past events').getByRole('link', { name: 'Old night' }));
+  expect(await screen.findByText('This event is over.')).toBeVisible();
+  expect(screen.queryByRole('link', { name: 'Sign up' })).toBeNull();
+});
+
+test('an event says when, where and how to sign up', async () => {
+  fakeServer();
+  openPage('/events/v1');
+  expect(await heading('Robot night')).toBeVisible();
+  expect(screen.getByText(/Monday, January 12, 8:00.*10:00.*PM GMT\+9/)).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Sign up' })).toHaveAttribute('href', 'https://example.com/robots');
+  expect(within(screen.getByRole('main')).getByRole('link', { name: 'Kenji Sample' })).toBeVisible();
+  expect(screen.queryByRole('link', { name: 'Edit event' })).toBeNull();
 });
 
 test.each([['/nothing-here'], ['/blog/unknown']])('%s says the page was not found', async address => {
@@ -128,6 +169,7 @@ test('a server problem offers to try again', async () => {
 test.each([
   ['/project/j1', '/projects/j1'],
   ['/project', '/projects'],
+  ['/resume', '/about'],
   ['/admin', '/sign-in'],
 ])('the 2018 address %s still leads somewhere', async (old, current) => {
   fakeServer();

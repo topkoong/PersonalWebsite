@@ -1,13 +1,13 @@
 import { Form, Link, NavLink, Outlet, ScrollRestoration, useNavigation } from 'react-router';
-import { person, site } from '../../content.js';
+import { organizer, site } from '../../content.js';
 import { useSession } from '../../hooks/useSession.js';
 
 const MENU = [
   ['/blog', 'Blog'],
   ['/projects', 'Projects'],
-  ['/profiles', 'People'],
+  ['/events', 'Events'],
+  ['/profiles', 'Members'],
   ['/about', 'About'],
-  ['/resume', 'Resume'],
 ];
 
 /** The header and footer around every page. <Outlet /> is where the page itself goes. */
@@ -47,7 +47,7 @@ export function SiteLayout() {
         </div>
         <nav aria-label="Main">
           {MENU.map(([to, label]) => (
-            <NavLink key={to} to={to}>
+            <NavLink key={to} to={to} viewTransition>
               {label}
             </NavLink>
           ))}
@@ -61,11 +61,8 @@ export function SiteLayout() {
           {site.name}
         </p>
         <p>
-          Run by{' '}
-          <Link to="/about">
-            {person.firstName} {person.lastName}
-          </Link>
-          . Posts and projects belong to the people who added them.
+          Organized by <Link to="/about">{organizer.name}</Link>. Everything here belongs to the people who
+          added it.
         </p>
       </footer>
       <ScrollRestoration />
