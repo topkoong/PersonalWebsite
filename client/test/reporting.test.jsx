@@ -67,7 +67,9 @@ test('an organizer finds a blocked member on the Organizer page and unblocks the
   });
   const { user } = openPage('/organizer');
   await user.click(await screen.findByRole('link', { name: 'Mali Sample' }));
-  expect(await screen.findByText('Reason: Kept advertising')).toBeVisible();
+  // Both pages show the reason, so wait for the profile before looking for it.
+  await screen.findByRole('heading', { name: 'Mali Sample', level: 1 });
+  expect(screen.getByText('Reason: Kept advertising')).toBeVisible();
   expect(screen.queryByRole('link', { name: 'Block member' })).toBeNull();
   await user.click(screen.getByRole('button', { name: 'Unblock' }));
   await waitFor(() => expect(changes.map(change => change.key)).toEqual(['DELETE /members/u1/block']));
