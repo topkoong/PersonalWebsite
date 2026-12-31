@@ -1,7 +1,8 @@
 # How to use the site, step by step
 
 Every step has a picture. **The yellow frame shows what to press or fill in**, and its number is the number of the
-step. Each guide is also a short video.
+step. Press **Watch it** to see a guide as a short film. The sharper video of it is an MP4 file
+in [`docs/videos`](videos), which GitHub downloads instead of playing.
 
 The people in the pictures are the sample members of a test copy of the site.
 
@@ -21,7 +22,12 @@ The people in the pictures are the sample members of a test copy of the site.
 
 Reading needs no account.
 
-**[Watch the video](videos/look-around.mp4)**, or follow the steps:
+<details>
+<summary><b>Watch it</b></summary>
+
+[![Look around, from the first step to the last](videos/look-around.gif)](videos/look-around.mp4)
+
+</details>
 
 1. Press a headline to read it.
 
@@ -57,7 +63,12 @@ Reading needs no account.
 
 You need a Google account. The first time you sign in, you get an account here too. Google's own pages are not in the pictures. On your own computer you can press **Continue as Mali Sample** or another sample person instead.
 
-**[Watch the video](videos/sign-in.mp4)**, or follow the steps:
+<details>
+<summary><b>Watch it</b></summary>
+
+[![Sign in, from the first step to the last](videos/sign-in.gif)](videos/sign-in.mp4)
+
+</details>
 
 1. Press **Sign in** at the top.
 
@@ -79,7 +90,12 @@ You need a Google account. The first time you sign in, you get an account here t
 
 With a profile you appear on the Members page. If you have none yet, the button is called **Create your profile**.
 
-**[Watch the video](videos/edit-your-profile.mp4)**, or follow the steps:
+<details>
+<summary><b>Watch it</b></summary>
+
+[![Fill in your profile, from the first step to the last](videos/edit-your-profile.gif)](videos/edit-your-profile.mp4)
+
+</details>
 
 1. Press **Edit profile**.
 
@@ -105,7 +121,12 @@ With a profile you appear on the Members page. If you have none yet, the button 
 
 Say what you learned or built. You can add pictures, links, lists and code.
 
-**[Watch the video](videos/write-a-post.mp4)**, or follow the steps:
+<details>
+<summary><b>Watch it</b></summary>
+
+[![Write a post, from the first step to the last](videos/write-a-post.gif)](videos/write-a-post.mp4)
+
+</details>
 
 1. Press **Write a post** at the top.
 
@@ -139,7 +160,12 @@ Say what you learned or built. You can add pictures, links, lists and code.
 
 Nobody else can see a draft. This works the same way for projects and events.
 
-**[Watch the video](videos/keep-a-draft.mp4)**, or follow the steps:
+<details>
+<summary><b>Watch it</b></summary>
+
+[![Save a draft, and publish it later, from the first step to the last](videos/keep-a-draft.gif)](videos/keep-a-draft.mp4)
+
+</details>
 
 1. Write as much as you want. A post needs a title, a tag and some text to be saved.
 
@@ -173,7 +199,12 @@ Nobody else can see a draft. This works the same way for projects and events.
 
 Hiding is safer than deleting, because you can publish it again.
 
-**[Watch the video](videos/hide-something.mp4)**, or follow the steps:
+<details>
+<summary><b>Watch it</b></summary>
+
+[![Hide something you published, from the first step to the last](videos/hide-something.gif)](videos/hide-something.mp4)
+
+</details>
 
 1. Press **My account** at the top.
 
@@ -199,7 +230,12 @@ Hiding is safer than deleting, because you can publish it again.
 
 Only you have these buttons on your posts, projects and events.
 
-**[Watch the video](videos/change-or-delete.mp4)**, or follow the steps:
+<details>
+<summary><b>Watch it</b></summary>
+
+[![Change or delete something of yours, from the first step to the last](videos/change-or-delete.gif)](videos/change-or-delete.mp4)
+
+</details>
 
 1. Under **My account**, press its title.
 
@@ -229,7 +265,12 @@ Only you have these buttons on your posts, projects and events.
 
 Something you built, with a description and what you built it with.
 
-**[Watch the video](videos/add-a-project.mp4)**, or follow the steps:
+<details>
+<summary><b>Watch it</b></summary>
+
+[![Add a project, from the first step to the last](videos/add-a-project.gif)](videos/add-a-project.mp4)
+
+</details>
 
 1. Under **My account**, press **Add a project**.
 
@@ -251,7 +292,12 @@ Something you built, with a description and what you built it with.
 
 A meetup, talk or workshop, in a place or online.
 
-**[Watch the video](videos/add-an-event.mp4)**, or follow the steps:
+<details>
+<summary><b>Watch it</b></summary>
+
+[![Add an event, from the first step to the last](videos/add-an-event.gif)](videos/add-an-event.mp4)
+
+</details>
 
 1. Under **My account**, press **Add an event**.
 
@@ -277,7 +323,12 @@ A meetup, talk or workshop, in a place or online.
 
 For something that breaks the guidelines on the About page. The author doesn't see who reported it.
 
-**[Watch the video](videos/report-something.mp4)**, or follow the steps:
+<details>
+<summary><b>Watch it</b></summary>
+
+[![Report something, from the first step to the last](videos/report-something.gif)](videos/report-something.mp4)
+
+</details>
 
 1. On its page, press **Report post**.
 
@@ -299,7 +350,12 @@ For something that breaks the guidelines on the About page. The author doesn't s
 
 This removes your profile and your drafts. What you published stays, so delete those first if you want them gone.
 
-**[Watch the video](videos/delete-your-account.mp4)**, or follow the steps:
+<details>
+<summary><b>Watch it</b></summary>
+
+[![Delete your account, from the first step to the last](videos/delete-your-account.gif)](videos/delete-your-account.mp4)
+
+</details>
 
 1. Press **My account** at the top.
 
@@ -315,7 +371,12 @@ This removes your profile and your drafts. What you published stays, so delete t
 
 Look at what was reported, then dismiss the report or [take it down](#take-something-down-and-put-it-back).
 
-**[Watch the video](videos/handle-a-report.mp4)**, or follow the steps:
+<details>
+<summary><b>Watch it</b></summary>
+
+[![Handle a report, from the first step to the last](videos/handle-a-report.gif)](videos/handle-a-report.mp4)
+
+</details>
 
 1. Press **Organizer** at the top. Only organizers have this button.
 
@@ -345,7 +406,12 @@ Look at what was reported, then dismiss the report or [take it down](#take-somet
 
 Nothing is deleted. Only the author and the organizers can still see it.
 
-**[Watch the video](videos/take-something-down.mp4)**, or follow the steps:
+<details>
+<summary><b>Watch it</b></summary>
+
+[![Take something down, and put it back, from the first step to the last](videos/take-something-down.gif)](videos/take-something-down.mp4)
+
+</details>
 
 1. On its page, press **Take down post**.
 
@@ -375,7 +441,12 @@ Nothing is deleted. Only the author and the organizers can still see it.
 
 For someone who keeps breaking the guidelines. They can still read, and delete their own work, but not publish, edit or report.
 
-**[Watch the video](videos/block-a-member.mp4)**, or follow the steps:
+<details>
+<summary><b>Watch it</b></summary>
+
+[![Block a member, and unblock them, from the first step to the last](videos/block-a-member.gif)](videos/block-a-member.mp4)
+
+</details>
 
 1. On their profile, press **Block member**.
 

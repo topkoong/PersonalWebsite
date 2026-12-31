@@ -6,7 +6,8 @@ Every picture below is the real site with an outline around each component. The 
 and under it the file, counted from `client/src/`. So `components/stories/Story.jsx` is
 `client/src/components/stories/Story.jsx`. When a component appears many times, only the first one has an outline.
 
-**Watch it:** [a video through all of these pages](videos/component-tour.mp4).
+**Watch it:** [a video through all of these pages](videos/component-tour.mp4), 1 minute and 40 seconds. GitHub downloads it instead
+of playing it.
 
 To find the code of something you see on the site:
 

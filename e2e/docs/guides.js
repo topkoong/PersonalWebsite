@@ -98,7 +98,7 @@ for (const guide of guides) {
     await page.goto(guide.start);
     await waitForPage(page);
     await waitForPictures(page);
-    const save = await record(page, guide.name, guide.hasPreview);
+    const save = await record(page, guide.name, true);
     for (const [index, step] of guide.steps.entries()) await follow(page, guide, step, index);
     await page.waitForTimeout(800);
     await save();
@@ -117,7 +117,12 @@ test('page with the guides', () => {
 
 ${guide.intro}
 
-**[Watch the video](videos/${guide.name}.mp4)**, or follow the steps:
+<details>
+<summary><b>Watch it</b></summary>
+
+[![${guide.title}, from the first step to the last](videos/${guide.name}.gif)](videos/${guide.name}.mp4)
+
+</details>
 
 ${guide.steps
   .map((step, index) => `${index + 1}. ${step.text}\n\n   ![Step ${index + 1}](${pictureOf(guide, index)})`)

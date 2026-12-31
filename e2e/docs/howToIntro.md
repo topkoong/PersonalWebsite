@@ -1,7 +1,8 @@
 # How to use the site, step by step
 
 Every step has a picture. **The yellow frame shows what to press or fill in**, and its number is the number of the
-step. Each guide is also a short video.
+step. Press **Watch it** to see a guide as a short film. The sharper video of it is an MP4 file
+in [`docs/videos`](videos), which GitHub downloads instead of playing.
 
 The people in the pictures are the sample members of a test copy of the site.
 

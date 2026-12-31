@@ -126,7 +126,6 @@ export const guides = [
     intro: 'Say what you learned or built. You can add pictures, links, lists and code.',
     person: MALI,
     start: '/',
-    hasPreview: true, // for the README
     after: deleteResult,
     steps: [
       press('Press **Write a post** at the top.', ['link', 'Write a post']),

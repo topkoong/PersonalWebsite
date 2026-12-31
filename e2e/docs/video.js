@@ -7,7 +7,7 @@ const FOLDER = 'docs/videos';
 export const VIDEO_SIZE = { width: 1280, height: 860 };
 
 /** A small moving picture of the video, because GitHub doesn't play videos inside a document. */
-function makePreview(name) {
+export function makePreview(name) {
   const colors = 'split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=none';
   const filter = `fps=5,setpts=PTS/1.5,scale=800:-1:flags=lanczos,${colors}`;
   execFileSync('ffmpeg', [

@@ -13,8 +13,9 @@ what is behind it: the data, backups and accounts.
 | [5. Block a member](#5-block-a-member) | [When the site is down](#when-the-site-is-down) |
 | [What members see](#what-members-see) | |
 
-**Watch it:** [handle a report](videos/handle-a-report.mp4), [take something down and put it back](videos/take-something-down.mp4),
-[block and unblock a member](videos/block-a-member.mp4). The same steps with pictures are in [How to](how-to.md#for-organizers).
+**Watch it, or follow it picture by picture:** [handle a report](how-to.md#handle-a-report),
+[take something down and put it back](how-to.md#take-something-down-and-put-it-back),
+[block and unblock a member](how-to.md#block-a-member-and-unblock-them).
 
 The pictures show sample people. The exact rules are in [Business rules](business-rules.md).
 
