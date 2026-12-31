@@ -247,8 +247,6 @@ Know these before opening the site to strangers:
 - **Pictures are in the database**, at the size they were uploaded. With many of them, a
   file storage service would be cheaper and faster.
 - **Unused uploads stay.** A picture that is chosen but never published isn't cleaned up.
-- **Google sign-in is only partly tested.** Google accepts the keys and the redirect address, and the code
-  that runs after it answers is tested. Sign in once with a real account before going online.
 
 ## When something goes wrong
 

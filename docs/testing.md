@@ -53,8 +53,8 @@ For every line, open `coverage/index.html` after measuring. The command fails if
 90% of lines, functions and statements, or 85% of branches. The limits are in
 [`vitest.config.js`](../vitest.config.js).
 
-**Not tested at all:** signing in with a real Google account. The code that runs after Google
-answers is tested.
+**Not tested automatically:** signing in with a real Google account. It was tried by hand on December 31, 2026,
+and worked. The code that runs after Google answers has tests.
 
 ## Writing a test
 
