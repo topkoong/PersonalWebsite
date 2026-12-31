@@ -1,6 +1,7 @@
 import { Link, useLoaderData } from 'react-router';
 import { EventList } from '../components/events/EventList.jsx';
 import { Page } from '../components/layout/Page.jsx';
+import { pages } from '../content.js';
 import { SectionHeading } from '../components/layout/SectionHeading.jsx';
 import { splitEvents } from '../utils/events.js';
 
@@ -9,8 +10,7 @@ export function EventsPage() {
   const { upcoming, past } = splitEvents(useLoaderData());
   return (
     <Page
-      title="Events"
-      intro="Meetups, talks and workshops by members. Times are local to each event."
+      {...pages.events}
       actions={
         <Link className="button button-primary" to="/events/new">
           Add an event

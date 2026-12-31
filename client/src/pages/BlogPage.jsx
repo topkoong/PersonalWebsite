@@ -1,5 +1,6 @@
 import { Link, useLoaderData } from 'react-router';
 import { Page } from '../components/layout/Page.jsx';
+import { pages } from '../content.js';
 import { StoryGrid } from '../components/stories/StoryGrid.jsx';
 import { postToStory } from '../utils/stories.js';
 
@@ -8,8 +9,7 @@ export function BlogPage() {
   const posts = useLoaderData();
   return (
     <Page
-      title="Blog"
-      intro="Posts from everyone here, newest first."
+      {...pages.blog}
       actions={
         <Link className="button button-primary" to="/blog/new">
           Write a post

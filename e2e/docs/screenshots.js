@@ -19,7 +19,7 @@ test('user journey', async ({ page }) => {
 
   await page.goto('/');
   await step('01-home');
-  await page.getByRole('link', { name: /Shinjuku/ }).click();
+  await page.getByRole('link', { name: /Git jumped/ }).click();
   await page.waitForURL('**/blog/*');
   await step('02-read-a-post');
   await page.getByRole('main').getByRole('link', { name: 'Kenji Sample' }).click();
@@ -71,6 +71,19 @@ test('user journey', async ({ page }) => {
   await page.getByRole('link', { name: 'I built a clock that is always late' }).click();
   await page.getByRole('button', { name: 'Delete post' }).click();
   await page.waitForURL('**/blog');
+});
+
+// Not for the documentation: what a link to the site shows in a chat or on social media.
+test('picture for shared links', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 630 });
+  await page.goto('/');
+  await waitForPage(page);
+  await page.addStyleTag({
+    content:
+      '.site-header nav, .site-tools, .hero .actions, .board button { visibility: hidden } .board canvas { height: 200px }',
+  });
+  await waitForPictures(page);
+  await page.screenshot({ path: 'client/public/share.jpg', type: 'jpeg', quality: 85, scale: 'css' });
 });
 
 test('home on a phone', async ({ page }) => {

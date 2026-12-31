@@ -99,7 +99,7 @@ one feature through every file.
 ### Opening a page
 
 1. The browser asks the server for an address, such as `/blog`. It isn't an API address
-   or a file, so the server sends `index.html`, which starts the React app.
+   or a file, so the server sends `index.html` with the title of that page, which starts the React app.
 2. React Router finds the page in `routes.jsx` and runs its **loader**. For `/blog`, that
    is `GET /api/posts`. The outermost route also loads `GET /api/session`, which says
    who is signed in.
@@ -121,7 +121,7 @@ Passport handles the steps with Google and ends with a user from the `users`
 collection. The browser gets a cookie holding only a session id. The session itself is in
 MongoDB, so restarting the server signs nobody out.
 
-On your own computer, `DEV_LOGIN=true` replaces Google with a choice of sample people at
+On your own computer, `DEV_LOGIN=true` adds a choice of sample people at
 `/auth/dev/<user id>`. `config/environment.js` turns this off whenever `NODE_ENV` is `production`.
 
 ### Authors
@@ -153,9 +153,29 @@ An event happens at a place, so its time is shown on the clock of that place, wi
 4. When a post or project is changed or deleted, `deleteUnusedImages` removes the
    pictures it no longer uses.
 
+### Search engines and shared links
+
+The app draws its pages in the browser, but many search engines and most apps that preview a link only
+read the first HTML. So the server fills in that HTML before sending it.
+
+1. `routes/pageRoutes.js` gets the address, such as `/blog/66f…`.
+2. `seo/describePage.js` finds the post and returns its title, first sentences, picture and author. If
+   there is no such post, the page gets status 404.
+3. `seo/renderPage.js` writes this into `index.html`: the title, description, real address, preview for
+   shared links, and [structured data](https://developers.google.com/search/docs/appearance/structured-data).
+   Text from people is made safe here.
+4. When the app moves to another page, React changes the title, and `SiteLayout` removes the tags that
+   were only true for the first page.
+
+Forms and the dashboard are marked `noindex`, so they stay out of search results. `/sitemap.xml` lists the
+rest. All full addresses start with `SITE_URL`. The words for the main pages are in `client/src/content.js`.
+
+`npm run dev` on port 3000 skips this step. To see the result, run `npm run build` and `npm start`, open
+a page on port 5050 and choose "View source".
+
 ## Rules that must stay true
 
-These protect the people using the site. The tests cover the first four.
+These protect the people using the site. The tests cover the first six.
 
 1. **Only the author changes a post, project or event.** The server looks for one with that id *and*
    that author. Hiding a button in the browser is not protection.
@@ -165,13 +185,15 @@ These protect the people using the site. The tests cover the first four.
    `https://`.
 4. **The sample sign-in never works in production.**
 5. **Post HTML is cleaned before it is shown.** Keep `DOMPurify.sanitize` in `PostPage.jsx`.
-6. **SVG files are not accepted as pictures**, because they can contain code.
-7. **`.env` is never committed.** It holds secrets.
+6. **Text from people is escaped in `seo/renderPage.js`**, because it becomes part of the page's HTML.
+7. **SVG files are not accepted as pictures**, because they can contain code.
+8. **`.env` is never committed.** It holds secrets.
 
 ## How to make common changes
 
 **Change the community's name, the words, or the main organizer.** Edit `client/src/content.js`. A
-photo goes in `client/public`.
+photo goes in `client/public`. Then run `npm run docs:screenshots`, which also makes the picture for shared
+links again.
 
 **Change colors or fonts.** Edit `client/src/styles/tokens.css`. The
 [design system](design-system.md) explains each value.
@@ -196,6 +218,7 @@ needs data, and add it to `MENU` in `components/layout/SiteLayout.jsx` if it bel
    publishing, editing and the check on the author then work the same way.
 3. Copy the three event pages in `client/src/pages`, add two loaders to `data/loaders.js`, and add the
    addresses to `routes.jsx`.
+4. Describe it in `DETAIL_PAGES` in `server/src/seo/describePage.js`, and add it to `sitemap.js`.
 
 **Change the board on Home.** Its words are `boardWords` in `client/src/content.js`. Its speed and the
 reach of the pointer are at the top of `components/home/ledBoard.js`.
@@ -208,7 +231,7 @@ extension for it, add that to `extensions.js`.
 
 ## Testing
 
-Run `npm run lint`, `npm test` and `npm run test:e2e` before you share a change. They cover 95% of the
+Run `npm run lint`, `npm test` and `npm run test:e2e` before you share a change. They cover 96% of the
 lines. [Testing](testing.md) explains what is tested where, and how to add a test.
 
 ## What is missing
@@ -224,8 +247,8 @@ Know these before opening the site to strangers:
 - **Pictures are in the database**, at the size they were uploaded. With many of them, a
   file storage service would be cheaper and faster.
 - **Unused uploads stay.** A picture that is chosen but never published isn't cleaned up.
-- **Google sign-in hasn't been tried in this version**, because it needs keys. Test it
-  before going online.
+- **Google sign-in is only partly tested.** Google accepts the keys and the redirect address, and the code
+  that runs after it answers is tested. Sign in once with a real account before going online.
 
 ## When something goes wrong
 
@@ -237,7 +260,7 @@ Know these before opening the site to strangers:
 | "This database uses the old field names" | It is from before the rename. See [converting an old database](database.md#converting-an-old-database) |
 | The site is empty | The database is new. Run `npm run seed` |
 | "Sign-in isn't set up on this copy of the site" | Set the Google keys or `DEV_LOGIN=true` in `.env`, then restart |
-| Google says `redirect_uri_mismatch` | Add your address, ending in `/auth/google/callback`, in the Google console |
+| Google says `redirect_uri_mismatch` | Add your address, ending in `/auth/google/callback`, in the Google console. It must match `SITE_URL` |
 | Signing in works but doesn't last, once online | The site must use HTTPS |
 | Installing fails, or odd syntax errors appear | Wrong Node version. Run `nvm install`, which reads `.nvmrc` |
 

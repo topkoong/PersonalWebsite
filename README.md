@@ -32,7 +32,7 @@ New here? Read them in this order.
 | 2. [Developer guide](docs/developer-guide.md) | How it works, the rules, and how to make common changes |
 | 3. [Code tour](docs/code-tour.md) | What every file does, how they connect, and what renders where |
 | [Design system](docs/design-system.md) | Colors, type, spacing, motion and components |
-| [Database](docs/database.md) | Collections and fields, and converting an old database |
+| [Database](docs/database.md) | Collections, fields and how they relate, and converting an old database |
 | [Testing](docs/testing.md) | The tests, and how much they cover |
 | [Diagrams](docs/diagrams.md) | Architecture, journey and sequences |
 | [Client](client/README.md), [server](server/README.md) | A short summary of each, and the API |
@@ -73,7 +73,7 @@ Open <http://localhost:3000>. The page updates as you edit.
 
 | To change | Edit |
 | --- | --- |
-| The community's name, the words on Home and About, the main organizer | `client/src/content.js` |
+| The community's name, the words on the main pages and in search results, the main organizer | `client/src/content.js` |
 | Colors and fonts | `client/src/styles/tokens.css` |
 | Movement | `client/src/styles/motion.css`, and `client/src/components/home/ledBoard.js` for the board on Home |
 | Which pages exist | `client/src/routes.jsx` |
@@ -85,26 +85,31 @@ Open <http://localhost:3000>. The page updates as you edit.
 | `npm run build` | Builds the front end into `client/dist` |
 | `npm start` | Runs the server, which also serves the built front end |
 | `npm test` | Tests the server and the front end. Needs MongoDB, and uses a database of its own |
-| `npm run test:coverage` | The same, and measures coverage: **95%** of lines ([details](docs/testing.md#coverage)) |
+| `npm run test:coverage` | The same, and measures coverage: **96%** of lines ([details](docs/testing.md#coverage)) |
 | `npm run test:e2e` | Tests the site in a real browser |
 | `npm run lint` | Checks for mistakes and formatting |
 | `npm run format` | Fixes the formatting |
-| `npm run docs:screenshots` | Takes the pictures in `docs/images` again |
+| `npm run docs:screenshots` | Takes the pictures in `docs/images` again, and the one for shared links |
 | `npm run migrate` | Converts a database with the 2018 names. [Back it up first](docs/database.md#converting-an-old-database) |
 
 ## Settings
 
 All settings are environment variables, described in [.env.example](.env.example).
-Google sign-in is optional. Without it, `DEV_LOGIN=true` lets you sign in as
-any sample person on your own computer.
+On your own computer, `DEV_LOGIN=true` lets you sign in as any sample person. For real accounts, set
+`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and add `http://localhost:5050/auth/google/callback` as a
+redirect address in the [Google console](https://console.cloud.google.com/auth/clients). Both ways can be on at once.
 
 ## Put it online
 
-Any host that runs Node works. Set `NODE_ENV=production`, `MONGO_URI`,
+Any host that runs Node works. Set `NODE_ENV=production`, `SITE_URL`, `MONGO_URI`,
 `SESSION_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then run
 `npm ci`, `npm run build` and `npm start`. In the Google console, add
 `https://your-domain/auth/google/callback` as a redirect address. The host must
 provide HTTPS, because sign-in cookies are only sent over HTTPS in production.
+
+`SITE_URL` is the public address, such as `https://your-domain`. Search engines and link previews need it.
+Once the site is up, add it to [Google Search Console](https://search.google.com/search-console) and hand in
+`https://your-domain/sitemap.xml`. Run `npm run seed:remove` first if the database holds the sample people.
 
 GitHub Actions lints, tests and builds every pull request. Dependabot suggests
 library updates weekly. Small ones are set to merge once the checks pass, and

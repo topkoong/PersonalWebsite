@@ -16,7 +16,8 @@ What every file does, which files use it, and what ends up on the screen. Read
 
 The repository holds two programs. The **client** (`client/`) runs in the browser and draws the
 pages. The **server** (`server/`) runs on a computer, checks what people may do, and talks to the
-database. They only meet at the addresses that start with `/api` and `/auth`.
+database. They meet at the addresses that start with `/api` and `/auth`. The server also reads one file of the
+client, `content.js`, to put the right title and description in each page it sends.
 
 ```mermaid
 flowchart LR
@@ -25,7 +26,8 @@ flowchart LR
     routes --> data["data/<br>loaders, actions"] --> apiClient["api/client.js"]
   end
   subgraph server["server/src"]
-    app["app.js"] --> serverRoutes["routes/"] --> controllers["controllers/"]
+    app["app.js"] --> pageRoutes["routes/pageRoutes.js"] --> seo["seo/"] --> models
+    app --> serverRoutes["routes/"] --> controllers["controllers/"]
     controllers --> validation["validation/"]
     controllers --> services["services/"] --> models["models/"]
     controllers --> models
@@ -192,7 +194,7 @@ Page
 | Page | Renders |
 | --- | --- |
 | `PeoplePage` | `Page` → `PeopleList` → `Avatar` |
-| `AboutPage` | `Page` → `SectionHeading`, `Organizer`, with words from `content.js` |
+| `AboutPage` | `Page` → `SectionHeading`, `Organizer`, with words and questions from `content.js` |
 | `SignInPage` | `Page`, with a button for each way to sign in |
 | `ErrorPage`, `NotFoundPage` (in `ErrorPage.jsx`) | `Page`, inside the layout, so the menu still works |
 
@@ -206,7 +208,7 @@ All in `client/src`.
 | --- | --- | --- |
 | `main.jsx` | Starts the app: loads fonts and styles, then the router | `index.html` |
 | `routes.jsx` | Every address, with its page, loader and action. **Look here first** to find what is behind an address | `main.jsx`, tests |
-| `content.js` | The community's name, the words on Home and About, and the main organizer | layout, Home, About |
+| `content.js` | The community's name, the main organizer, and the words on the main pages, in tabs and in search results | layout, pages, and `seo/` on the server |
 
 ### `data/` and `api/`: getting and sending data
 
@@ -300,6 +302,7 @@ All in `server/src`.
 | `routes/contentRoutes.js` | `contentController.js` | `/api/posts`, `/api/projects` and `/api/events`. They behave the same, so they share this code |
 | `routes/profileRoutes.js` | `profileController.js` | `/api/profiles` (everyone's) and `/api/profile` (your own) |
 | `routes/imageRoutes.js` | `imageController.js` | `/api/images` |
+| `routes/pageRoutes.js` | None. It uses `seo/` | Every page, `/sitemap.xml`, `/robots.txt`, and old addresses |
 
 | File | What it does |
 | --- | --- |
@@ -311,6 +314,16 @@ All in `server/src`.
 | `services/imageService.js` | Saves a picture, and deletes pictures nobody uses any more |
 | `services/profileService.js` | Lists profiles, and finds one by handle or by user id |
 
+### `seo/`: what search engines and link previews read
+
+| File | What it does |
+| --- | --- |
+| `describePage.js` | Finds out what an address shows, and describes it: title, description, picture, or "not found". **Look here first** |
+| `structuredData.js` | The same facts in the vocabulary of schema.org, such as when an event starts |
+| `renderPage.js` | Writes the description into `index.html`, safely |
+| `sitemap.js` | Lists every page |
+| `text.js` | Turns the HTML of a post into plain text, shortens it, and makes it safe |
+
 ### Data
 
 | File | What it does |
@@ -318,7 +331,8 @@ All in `server/src`.
 | `models/User.js`, `Post.js`, `Project.js`, `Event.js`, `Profile.js`, `Image.js` | One file for each collection. See [the database](database.md) |
 | `models/contentFields.js` | The fields that posts, projects and events share, and the cover picture |
 | `models/schemaOptions.js` | Dates on every record, and `id` instead of `_id` in answers |
-| `database/seed.js`, `sampleData.js`, `samples/` | The sample people, posts, projects, events and pictures. Events are dated from today, so some are always to come |
+| `database/sampleContent/` | The words of the sample people, posts, projects and events. **Add samples here** |
+| `database/seed.js`, `sampleData.js`, `samples/` | Turns those words into records and saves them, with the pictures in `samples/`. Events are dated from today, so some are always to come |
 | `database/migrate.js` | Converts a database with the 2018 names |
 
 ## Tests and tools
@@ -326,7 +340,7 @@ All in `server/src`.
 | File | What it does |
 | --- | --- |
 | `client/test/`, `server/test/`, `e2e/` | See [testing](testing.md) |
-| `e2e/docs/` | Takes the pictures in these documents |
+| `e2e/docs/` | Takes the pictures in these documents, and `client/public/share.jpg` for shared links |
 | `vitest.config.js`, `playwright.config.js` | Settings of the tests |
 | `eslint.config.js`, `.prettierrc.json` | Finding mistakes, and formatting |
 | `start-local.sh` | Installs, builds and runs the site in one go |

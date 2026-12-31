@@ -88,8 +88,8 @@ const json = (status, body) =>
  * Stands in for the server. `answers` maps "METHOD /path" to a body, or to
  * { status, body }. Returns the requests that change something, for checking.
  */
-export function fakeServer({ user = null, signInUrl = '/auth/dev', sampleUsers = [], ...answers } = {}) {
-  const all = { ...defaults, 'GET /session': { user, signInUrl, sampleUsers }, ...answers };
+export function fakeServer({ user = null, googleSignInUrl = null, sampleUsers = [], ...answers } = {}) {
+  const all = { ...defaults, 'GET /session': { user, googleSignInUrl, sampleUsers }, ...answers };
   const changes = [];
   vi.stubGlobal('fetch', async (url, { method = 'GET', body } = {}) => {
     const key = `${method} ${String(url).replace(/^\/api|\?.*$/g, '')}`;

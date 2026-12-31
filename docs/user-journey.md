@@ -66,7 +66,7 @@ link.
 ![The sign-in page with a button for each sample person](images/journey/05-sign-in.jpg)
 
 A visitor who selects **Write a post** arrives here. Online there is one button, **Continue with
-Google**. On a developer's computer there is a button for each sample person instead, as in the picture.
+Google**. On a developer's computer there is also a button for each sample person, as in the picture.
 
 - **Behind it:** `SignInPage`. The server tells it which buttons to show. `signedInOnly` in
   `loaders.js` is what sends visitors here.

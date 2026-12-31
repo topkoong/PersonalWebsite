@@ -18,6 +18,7 @@ src/
   controllers/    answers a request
   validation/     what a request may contain, checked with Zod
   services/       work that takes several steps
+  seo/            titles, descriptions and the sitemap for search engines
   models/         what each record looks like in MongoDB
   database/       sample data, and converting old databases
 test/             tests of the API. See docs/testing.md
@@ -25,6 +26,17 @@ test/             tests of the API. See docs/testing.md
 
 The [code tour](../docs/code-tour.md#server-files) explains every file, and
 [the database](../docs/database.md) every field.
+
+## Pages
+
+| Address | Answer |
+| --- | --- |
+| Any page | The front end, with the title, description and picture of that page already in the HTML. Status 404 when there is no such page |
+| `/sitemap.xml` | Every address worth finding |
+| `/robots.txt` | Where the sitemap is |
+| `/resume`, `/project/:id`, `/admin` | Sends old links from 2018 to the current address |
+
+[Search engines and shared links](../docs/developer-guide.md#search-engines-and-shared-links) explains it.
 
 ## API
 

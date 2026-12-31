@@ -3,16 +3,20 @@ import { deleteAccount, findOrCreateSampleUser } from '../services/accountServic
 
 /** Handles who is signed in. `config` decides which ways of signing in exist. */
 export function createSessionController({ google, allowDevLogin }) {
-  const signInUrl = google ? '/auth/google' : allowDevLogin ? '/auth/dev' : null;
-  const offeredSamples = !google && allowDevLogin ? sampleUsers : [];
+  const googleSignInUrl = google ? '/auth/google' : null;
+  const offeredSamples = allowDevLogin ? sampleUsers : [];
 
   return {
     /** Tells the browser who is signed in, and which sign-in buttons to show. */
     showSession({ user }, res) {
       res.json({
         user: user ?? null,
-        signInUrl,
-        sampleUsers: offeredSamples.map(({ _id, displayName }) => ({ id: _id, displayName })),
+        googleSignInUrl,
+        sampleUsers: offeredSamples.map(({ _id, displayName }) => ({
+          id: _id,
+          displayName,
+          signInUrl: `/auth/dev/${_id}`,
+        })),
       });
     },
 

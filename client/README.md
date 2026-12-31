@@ -11,7 +11,7 @@ index.html        the empty page that the app fills
 src/
   main.jsx        starts the app
   routes.jsx      every address, and the page, loader and action behind it
-  content.js      the community's name, and the words on Home and About
+  content.js      the community's name, and the words on the main pages. The server reads it too
   pages/          one file for each kind of page
   components/     pieces of pages: layout, home, stories, events, people, forms, editor
   data/           loaders and actions, which get and send data

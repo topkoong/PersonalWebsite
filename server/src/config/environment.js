@@ -5,15 +5,18 @@
 export function loadConfig(env = process.env) {
   const isProduction = env.NODE_ENV === 'production';
   if (isProduction) {
-    for (const name of ['SESSION_SECRET', 'MONGO_URI']) {
+    for (const name of ['SESSION_SECRET', 'MONGO_URI', 'SITE_URL']) {
       if (!env[name]) throw new Error(`${name} is required in production`);
     }
   }
 
+  const port = Number(env.PORT) || 5050;
   const hasGoogleKeys = env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET;
   return {
     isProduction,
-    port: Number(env.PORT) || 5050,
+    port,
+    // The public address, without a slash at the end. Search engines and link previews need it.
+    siteUrl: (env.SITE_URL || `http://localhost:${port}`).replace(/\/+$/, ''),
     // Only reachable from this computer unless deployed.
     host: env.HOST || (isProduction ? '0.0.0.0' : '127.0.0.1'),
     mongoUri: env.MONGO_URI || 'mongodb://127.0.0.1:27017/personal-website',

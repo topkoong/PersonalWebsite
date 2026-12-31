@@ -1,6 +1,6 @@
 // Every address on the site. For each one: the page to show (Component), what to
 // fetch first (loader), and what to do when its form is submitted (action).
-import { redirect } from 'react-router';
+
 import { SiteLayout } from './components/layout/SiteLayout.jsx';
 import { deleteAt, signOut, submitForm } from './data/actions.js';
 import {
@@ -120,16 +120,6 @@ const dashboardRoutes = [
   ]),
 ];
 
-// Addresses from the 2018 site, for links that still point to them.
-const oldRoutes = [
-  {
-    path: 'project/:id?',
-    loader: ({ params }) => redirect(params.id ? `/projects/${params.id}` : '/projects'),
-  },
-  { path: 'resume', loader: () => redirect('/about') },
-  { path: 'admin', loader: () => redirect('/dashboard') },
-];
-
 export const routes = [
   {
     id: 'session', // useSession() finds the session by this name
@@ -145,7 +135,6 @@ export const routes = [
           ...publicRoutes,
           ...publishingRoutes,
           { path: 'dashboard', children: dashboardRoutes },
-          ...oldRoutes,
           { path: '*', Component: NotFoundPage },
         ],
       },

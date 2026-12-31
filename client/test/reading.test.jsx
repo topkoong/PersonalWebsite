@@ -165,15 +165,3 @@ test('a server problem offers to try again', async () => {
   openPage('/blog');
   expect(await screen.findByRole('button', { name: 'Try again' })).toBeVisible();
 });
-
-test.each([
-  ['/project/j1', '/projects/j1'],
-  ['/project', '/projects'],
-  ['/resume', '/about'],
-  ['/admin', '/sign-in'],
-])('the 2018 address %s still leads somewhere', async (old, current) => {
-  fakeServer();
-  const { address } = openPage(old);
-  await screen.findByRole('heading', { level: 1 });
-  expect(address()).toBe(current);
-});

@@ -1,4 +1,5 @@
-import { Form, Link, NavLink, Outlet, ScrollRestoration, useNavigation } from 'react-router';
+import { useEffect } from 'react';
+import { Form, Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigation } from 'react-router';
 import { organizer, site } from '../../content.js';
 import { useSession } from '../../hooks/useSession.js';
 
@@ -10,9 +11,19 @@ const MENU = [
   ['/about', 'About'],
 ];
 
+// The server writes these for the address that was opened first.
+const FIRST_PATH = window.location.pathname;
+const FIRST_PAGE_TAGS = 'link[rel=canonical], meta[name=description], meta[name=robots], meta[property]';
+
 /** The header and footer around every page. <Outlet /> is where the page itself goes. */
 export function SiteLayout() {
   const { user } = useSession();
+  const { pathname } = useLocation();
+  // On the next page they would be wrong, and phones share the canonical address.
+  useEffect(() => {
+    if (pathname === FIRST_PATH) return;
+    document.head.querySelectorAll(FIRST_PAGE_TAGS).forEach(tag => tag.remove());
+  }, [pathname]);
   const isLoading = useNavigation().state !== 'idle';
 
   return (

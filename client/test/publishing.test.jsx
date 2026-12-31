@@ -8,7 +8,7 @@ const picture = (type = 'image/png') => new File(['x'], 'x.png', { type });
 test.each(['/blog/new', '/projects/new', '/events/new', '/dashboard', '/dashboard/profile'])(
   '%s sends visitors to the sign-in page',
   async address => {
-    fakeServer({ sampleUsers: [{ id: 'u1', displayName: 'Mali Sample' }] });
+    fakeServer({ sampleUsers: [{ id: 'u1', displayName: 'Mali Sample', signInUrl: '/auth/dev/u1' }] });
     openPage(address);
     expect(await heading('Sign in')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Continue as Mali Sample' })).toHaveAttribute(
@@ -18,14 +18,16 @@ test.each(['/blog/new', '/projects/new', '/events/new', '/dashboard', '/dashboar
   }
 );
 
-test('the sign-in page offers Google when it is set up, and says so when nothing is', async () => {
-  fakeServer({ signInUrl: '/auth/google' });
-  const { user } = openPage('/sign-in');
+test('the sign-in page offers Google when it is set up', async () => {
+  fakeServer({ googleSignInUrl: '/auth/google' });
+  openPage('/sign-in');
   expect(await screen.findByRole('link', { name: 'Continue with Google' })).toBeVisible();
-  fakeServer({ signInUrl: null });
-  await user.click(screen.getByRole('link', { name: 'About' }));
-  await user.click(await screen.findByRole('link', { name: 'Sign in' }));
-  expect(await heading('Sign in')).toBeVisible();
+});
+
+test('the sign-in page says so when there is no way to sign in', async () => {
+  fakeServer();
+  openPage('/sign-in');
+  expect(await screen.findByText("Sign-in isn't set up on this copy of the site.")).toBeVisible();
 });
 
 test('a project is published with a picture, then opened', async () => {

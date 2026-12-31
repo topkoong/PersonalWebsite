@@ -19,7 +19,12 @@ test('an unexpected error is logged, and hidden from the visitor', async () => {
 });
 
 test('every answer carries the security headers', async () => {
-  const production = { NODE_ENV: 'production', SESSION_SECRET: 'x', MONGO_URI: 'mongodb://unused' };
+  const production = {
+    NODE_ENV: 'production',
+    SESSION_SECRET: 'x',
+    MONGO_URI: 'mongodb://unused',
+    SITE_URL: 'https://example.com',
+  };
   const { headers } = await request(createApp(loadConfig(production))).get('/api/nothing-here');
   expect(headers['content-security-policy']).toContain("default-src 'self'");
   expect(headers['strict-transport-security']).toBeTruthy();

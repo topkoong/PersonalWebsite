@@ -6,7 +6,7 @@ import { Organizer } from '../components/people/Organizer.jsx';
 import { PeopleList } from '../components/people/PeopleList.jsx';
 import { LeadStory, StoryCard } from '../components/stories/Story.jsx';
 import { StoryList } from '../components/stories/StoryList.jsx';
-import { site } from '../content.js';
+import { homeTitle, site } from '../content.js';
 import { postToStory, projectToStory } from '../utils/stories.js';
 import { splitEvents } from '../utils/events.js';
 
@@ -19,7 +19,7 @@ export function HomePage() {
 
   return (
     <>
-      <title>{`${site.name} | ${site.headline}`}</title>
+      <title>{homeTitle}</title>
       <Hero />
       <div className="home">
         <p className="side-wordmark" aria-hidden="true">

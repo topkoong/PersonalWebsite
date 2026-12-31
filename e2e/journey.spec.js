@@ -7,8 +7,8 @@ test.beforeEach(({ page }) => page.on('dialog', dialog => dialog.accept()));
 
 test('a visitor reads a post, opens its author, and is asked to sign in to write', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: /Shinjuku/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: /Shinjuku/ })).toBeVisible();
+  await page.getByRole('link', { name: /Git jumped/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /Git jumped/ })).toBeVisible();
   await page.getByRole('main').getByRole('link', { name: 'Kenji Sample' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Kenji Sample' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Bus stop board' })).toBeVisible();

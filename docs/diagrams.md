@@ -10,7 +10,7 @@ they can be edited here and GitHub draws them.
 - [Sequence: publishing a post](#sequence-publishing-a-post)
 
 There are more in other documents: [how the folders connect](code-tour.md#how-it-fits-together),
-[what renders where](code-tour.md#what-renders-where), and [the database](database.md#collections). The
+[what renders where](code-tour.md#what-renders-where), and [how the database collections relate](database.md#collections). The
 [user journey](user-journey.md) also exists with screenshots.
 
 ## System architecture
@@ -28,7 +28,7 @@ flowchart TB
     auth["Sign-in<br>/auth and /api/session"]
     api["Posts, projects, events,<br>profiles, pictures<br>/api"]
     checks["Checks<br>signed in, author,<br>valid fields"]
-    files["Built front end<br>client/dist"]
+    files["Pages<br>client/dist, with a title and<br>description for each"]
     session --> auth
     session --> api
     api --> checks
@@ -44,10 +44,12 @@ flowchart TB
   session <--> db
   auth <--> db
   checks <--> db
+  files -- "looks up the post,<br>event or person" --> db
   pages -- "public repositories<br>on a profile" --> github
 ```
 
 There is one server and one database. The server sends the front end to the browser,
+with a title and description for [search engines](developer-guide.md#search-engines-and-shared-links),
 and the front end then asks the same server for data.
 
 During `npm run dev`, Vite serves the front end on port 3000 instead, and passes
@@ -116,7 +118,7 @@ sequenceDiagram
   browser-->>person: Dashboard
 ```
 
-Without Google keys, `DEV_LOGIN=true` replaces the Google steps with a choice of sample people.
+`DEV_LOGIN=true` adds a choice of sample people, which skips the Google steps.
 That works only on your own computer.
 
 ## Sequence: publishing a post

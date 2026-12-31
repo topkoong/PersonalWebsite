@@ -1,5 +1,6 @@
 import { Link, useLoaderData } from 'react-router';
 import { Page } from '../components/layout/Page.jsx';
+import { pages } from '../content.js';
 import { StoryGrid } from '../components/stories/StoryGrid.jsx';
 import { projectToStory } from '../utils/stories.js';
 
@@ -8,8 +9,7 @@ export function ProjectsPage() {
   const projects = useLoaderData();
   return (
     <Page
-      title="Projects"
-      intro="Things people here have built."
+      {...pages.projects}
       actions={
         <Link className="button button-primary" to="/projects/new">
           Add a project
