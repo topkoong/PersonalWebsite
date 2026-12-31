@@ -9,7 +9,7 @@ import { escapeHtml } from './text.js';
 export async function createSitemap(siteUrl) {
   const [posts, projects, events, profiles] = await Promise.all(
     [Post, Project, Event, Profile].map(Model =>
-      Model.find({}, 'handle updatedAt').sort({ createdAt: -1 }).lean()
+      Model.find({ removal: null }, 'handle updatedAt').sort({ createdAt: -1 }).lean()
     )
   );
   const pages = [

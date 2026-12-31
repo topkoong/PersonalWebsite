@@ -11,16 +11,18 @@ organizer.
 
 ## Who can do what
 
-| | Visitor | Signed in | Its author |
-| --- | :-: | :-: | :-: |
-| Read posts, projects and events | ✓ | ✓ | ✓ |
-| See any author's profile, and everything they published | ✓ | ✓ | ✓ |
-| Publish posts and projects, with pictures, and add events | | ✓ | ✓ |
-| Create and edit their own profile | | ✓ | ✓ |
-| Edit or delete a post, project or event | | | ✓ |
+| | Visitor | Signed in | Its author | Organizer |
+| --- | :-: | :-: | :-: | :-: |
+| Read posts, projects and events | ✓ | ✓ | ✓ | ✓ |
+| See any author's profile, and everything they published | ✓ | ✓ | ✓ | ✓ |
+| Publish posts and projects, with pictures, and add events | | ✓ | ✓ | ✓ |
+| Create and edit their own profile | | ✓ | ✓ | ✓ |
+| Edit or delete a post, project or event | | | ✓ | |
+| Take down a post, project or event, and put it back | | | | ✓ |
 
-Reading never needs an account. Signing in, with Google, is for publishing. There is no
-administrator: nobody can change what someone else published, not even the main organizer.
+Reading never needs an account. Signing in, with Google, is for publishing. An organizer can hide what
+breaks the guidelines, but never edits or deletes someone else's work. [Organizers](docs/developer-guide.md#organizers)
+explains how, and how to become one.
 
 ## Documentation
 
@@ -36,6 +38,7 @@ New here? Read them in this order.
 | [Testing](docs/testing.md) | The tests, and how much they cover |
 | [Diagrams](docs/diagrams.md) | Architecture, journey and sequences |
 | [Client](client/README.md), [server](server/README.md) | A short summary of each, and the API |
+| [What changed since 2018](docs/changes-since-2018.md) | The first version compared with this one |
 
 The first version is from 2018. It is still in the history, at
 [`b6db555`](../../tree/b6db555457b1f2b5a3b9b7d3a03c5fe6256d423e).
@@ -90,6 +93,7 @@ Open <http://localhost:3000>. The page updates as you edit.
 | `npm run lint` | Checks for mistakes and formatting |
 | `npm run format` | Fixes the formatting |
 | `npm run docs:screenshots` | Takes the pictures in `docs/images` again, and the one for shared links |
+| `npm run organizer` | Lists the accounts. Add an id, as in `npm run organizer -- <id>`, to make that person an organizer |
 | `npm run migrate` | Converts a database with the 2018 names. [Back it up first](docs/database.md#converting-an-old-database) |
 
 ## Settings

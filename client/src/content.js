@@ -108,7 +108,8 @@ export const about = {
     },
     {
       question: 'Who can change what I publish?',
-      answer: 'Only you. Everything you publish has your name on it, and only you can edit or delete it.',
+      answer:
+        'Only you can edit or delete it, and it always has your name on it. An organizer can take something down that breaks the guidelines, and tells you why.',
     },
     {
       question: 'What happens if I leave?',

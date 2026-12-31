@@ -7,6 +7,7 @@
     "dev": "node --watch --env-file-if-exists=../.env src/index.js",
     "start": "node --env-file-if-exists=../.env src/index.js",
     "seed": "node --env-file-if-exists=../.env src/database/seed.js",
+    "organizer": "node --env-file-if-exists=../.env src/database/organizer.js",
     "migrate": "node --env-file-if-exists=../.env src/database/migrate.js"
   },
   "dependencies": {

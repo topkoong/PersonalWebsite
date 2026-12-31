@@ -18,6 +18,17 @@ export const loadEvent = loadFrom('/events/:id');
 export const loadProfiles = loadFrom('/profiles');
 export const loadOwnProfile = loadFrom('/profile');
 
+/** Your profile, and what was taken down: your own things, or everyone's for an organizer. */
+export async function loadDashboard() {
+  const [profile, posts, projects, events] = await Promise.all([
+    api.get('/profile'),
+    api.get('/posts/removed'),
+    api.get('/projects/removed'),
+    api.get('/events/removed'),
+  ]);
+  return { profile, removed: { posts, projects, events } };
+}
+
 export async function loadHome() {
   const [posts, projects, events, profiles] = await Promise.all([
     api.get('/posts'),
@@ -56,4 +67,11 @@ export const authorOnly = loader =>
     const item = await loader(args);
     if (item.author?.id !== user.id) throw new ApiError(404);
     return item;
+  });
+
+/** Like signedInOnly, and shows "Page not found" to anyone who is not an organizer. */
+export const organizerOnly = loader =>
+  signedInOnly((args, user) => {
+    if (!user.isOrganizer) throw new ApiError(404);
+    return loader(args);
   });

@@ -73,6 +73,22 @@ test('user journey', async ({ page }) => {
   await page.waitForURL('**/blog');
 });
 
+test('an organizer takes a post down', async ({ page }) => {
+  const address = '/blog/5a5a5a5a5a5a5a5a5a5a0302';
+  await signInAs(page, 'Ploy Sample');
+  await page.goto(address);
+  await page.getByRole('link', { name: 'Take down post' }).click();
+  await page.getByLabel('Reason').fill('This is about cars, not about something you built.');
+  await waitForPage(page);
+  await takePicture(page, 'journey/14-take-down');
+  await page.getByRole('button', { name: 'Take down' }).click();
+  await page.getByRole('button', { name: 'Put back' }).waitFor();
+  await waitForPage(page);
+  await takePicture(page, 'journey/15-taken-down');
+  await page.getByRole('button', { name: 'Put back' }).click();
+  await page.getByRole('link', { name: 'Take down post' }).waitFor();
+});
+
 // Not for the documentation: what a link to the site shows in a chat or on social media.
 test('picture for shared links', async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 630 });
@@ -131,7 +147,7 @@ const maps = {
       SiteLayout: '.site-header',
       Page: '.page-heading',
       Byline: '.byline',
-      DeleteButton: '.page-heading form',
+      ItemActions: '.page-heading .actions',
     },
     'Mali Sample',
   ],
@@ -140,7 +156,7 @@ const maps = {
     {
       SiteLayout: '.site-header',
       Page: '.page-heading',
-      DeleteButton: '.page-heading form',
+      ItemActions: '.page-heading .actions',
     },
     'Mali Sample',
   ],

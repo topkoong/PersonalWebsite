@@ -6,6 +6,7 @@ truth, and this page explains them.
 - [The collections and how they connect](#collections)
 - [Every relationship, one by one](#every-relationship-one-by-one)
 - [What happens when something is deleted](#what-happens-when-something-is-deleted)
+- [What happens when something is taken down](#what-happens-when-something-is-taken-down)
 - [Reading related records in code](#reading-related-records-in-code)
 - [Why it looks like this](#why-it-looks-like-this)
 - [Converting an old database](#converting-an-old-database)
@@ -29,6 +30,7 @@ erDiagram
     string googleId "unique, never sent to the browser"
     string displayName
     string avatarUrl
+    boolean isOrganizer "set only by a command"
   }
   profiles {
     ObjectId _id PK
@@ -54,6 +56,7 @@ erDiagram
     string body "HTML"
     string coverImageUrl
     string coverImageAlt
+    object removal "only while taken down"
   }
   projects {
     ObjectId _id PK
@@ -64,6 +67,7 @@ erDiagram
     string description
     string coverImageUrl
     string coverImageAlt
+    object removal "only while taken down"
   }
   events {
     ObjectId _id PK
@@ -76,11 +80,13 @@ erDiagram
     string location
     string signUpUrl
     string description
+    object removal "only while taken down"
   }
   images {
     ObjectId _id PK
     ObjectId owner FK
     string contentType
+    boolean isHidden
     binary data
   }
   sessions {
@@ -103,6 +109,9 @@ How to read the lines:
 Every record also has `createdAt` and `updatedAt`, which Mongoose fills in. `sessions` is different: the
 `connect-mongo` library manages it, and removes a session when it expires.
 
+Posts, projects and events can also have a `removal`, with `removedAt`, `removedBy` and `reason`. It is there only
+while an organizer has [taken the item down](#what-happens-when-something-is-taken-down).
+
 An item in `experience` has `title`, `company`, `location`, `startDate`, `endDate` and `description`. An
 item in `education` has `school`, `degree`, `fieldOfStudy`, `startDate`, `endDate` and `description`. An
 empty `endDate` means "until now".
@@ -115,6 +124,7 @@ empty `endDate` means "until now".
 | `posts` | `author` | `users._id` | A user writes any number of posts. A post has one author | ✓ |
 | `projects` | `author` | `users._id` | The same | ✓ |
 | `events` | `author` | `users._id` | The same. The author is the host | ✓ |
+| `posts`, `projects`, `events` | `removal.removedBy` | `users._id` | None, or the organizer who took it down | |
 | `images` | `owner` | `users._id` | A user uploads any number of pictures. A picture has one owner | ✓ |
 | `posts`, `projects` | `coverImageUrl` | `images._id` | None or one, as the address `/api/images/<id>` | |
 | `posts` | `body` | `images._id` | Any number, as addresses inside the HTML | |
@@ -142,6 +152,12 @@ while here the server's code makes sure of it: it takes the author from the acco
 
 This is why the diagram shows "none or one" user for posts, projects, events and pictures. A person who
 signs in again after deleting the account gets a new one, and the old posts are not connected to it.
+
+## What happens when something is taken down
+
+Nothing is deleted. The record gets a `removal`, and its pictures get `isHidden`. Lists, profiles, the sitemap and the
+page itself then leave it out for everyone but its author and organizers. Putting it back takes both marks
+away, and the rest of the record is as it was. A picture is hidden only if the author of the item uploaded it.
 
 ## Reading related records in code
 

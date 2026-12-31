@@ -1,34 +1,21 @@
 import { Link, useLoaderData } from 'react-router';
 import { Byline } from '../components/stories/Byline.jsx';
-import { DeleteButton } from '../components/forms/DeleteButton.jsx';
 import { Page } from '../components/layout/Page.jsx';
+import { ItemActions } from '../components/moderation/ItemActions.jsx';
+import { RemovalNotice } from '../components/moderation/RemovalNotice.jsx';
 import { authorOf } from '../utils/stories.js';
-import { useIsAuthor } from '../hooks/useSession.js';
 
-/** /projects/:id: one project. Its author also sees the buttons to edit and delete it. */
+/** /projects/:id: one project. ItemActions has the buttons for its author and for organizers. */
 export function ProjectPage() {
   const project = useLoaderData();
-  const isAuthor = useIsAuthor(project);
   return (
     <Page
       article
       title={project.title}
       intro={<Byline author={authorOf(project)} date={project.createdAt} />}
-      actions={
-        isAuthor && (
-          <>
-            <Link className="button" to="edit">
-              Edit project
-            </Link>
-            <DeleteButton
-              action="delete"
-              label="Delete project"
-              question="Delete this project? This can't be undone."
-            />
-          </>
-        )
-      }
+      actions={<ItemActions item={project} kind="project" />}
     >
+      <RemovalNotice item={project} kind="project" />
       {project.coverImageUrl && (
         <img className="article-image" src={project.coverImageUrl} alt={project.coverImageAlt} />
       )}

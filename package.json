@@ -17,6 +17,7 @@
     "start": "npm start -w server",
     "seed": "npm run seed -w server",
     "seed:remove": "npm run seed -w server -- --remove",
+    "organizer": "npm run --silent organizer -w server --",
     "migrate": "npm run migrate -w server",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",

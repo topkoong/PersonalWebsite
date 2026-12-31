@@ -5,6 +5,7 @@ import { SiteLayout } from './components/layout/SiteLayout.jsx';
 import { deleteAt, signOut, submitForm } from './data/actions.js';
 import {
   authorOnly,
+  loadDashboard,
   loadEvent,
   loadEvents,
   loadHome,
@@ -16,6 +17,7 @@ import {
   loadProject,
   loadProjects,
   loadSession,
+  organizerOnly,
   signedInOnly,
 } from './data/loaders.js';
 import { AboutPage } from './pages/AboutPage.jsx';
@@ -34,6 +36,7 @@ import { ProjectFormPage } from './pages/ProjectFormPage.jsx';
 import { ProjectPage } from './pages/ProjectPage.jsx';
 import { ProjectsPage } from './pages/ProjectsPage.jsx';
 import { SignInPage } from './pages/SignInPage.jsx';
+import { TakeDownPage } from './pages/TakeDownPage.jsx';
 import { TimelineFormPage } from './pages/TimelineFormPage.jsx';
 
 // The post editor is large, so it is only downloaded when someone writes.
@@ -100,8 +103,23 @@ const publishingRoutes = [
   { path: 'events/:id/delete', action: deleteAt('/events/:id', '/events') },
 ];
 
+// For organizers: taking down what someone else published, and putting it back.
+const organizerRoutes = [
+  ['blog', '/posts', loadPost, toPost],
+  ['projects', '/projects', loadProject, toProject],
+  ['events', '/events', loadEvent, toEvent],
+].flatMap(([address, api, loader, toItem]) => [
+  {
+    path: `${address}/:id/take-down`,
+    Component: TakeDownPage,
+    loader: organizerOnly(loader),
+    action: submitForm('put', `${api}/:id/removal`, toItem),
+  },
+  { path: `${address}/:id/put-back`, action: deleteAt(`${api}/:id/removal`, `/${address}/:id`) },
+]);
+
 const dashboardRoutes = [
-  { index: true, Component: DashboardPage, loader: signedInOnly(loadOwnProfile) },
+  { index: true, Component: DashboardPage, loader: signedInOnly(loadDashboard) },
   {
     path: 'profile',
     Component: ProfileFormPage,
@@ -134,6 +152,7 @@ export const routes = [
         children: [
           ...publicRoutes,
           ...publishingRoutes,
+          ...organizerRoutes,
           { path: 'dashboard', children: dashboardRoutes },
           { path: '*', Component: NotFoundPage },
         ],

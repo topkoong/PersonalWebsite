@@ -18,8 +18,8 @@ site is, how a request travels through it, and how to make the usual changes.
 
 A site for a community of developers. Anyone can read it. Anyone who signs in with Google is a
 member: they can publish posts and projects, add events, and have a public profile. Theerut is the
-main organizer, which is a role in the community and not in the code: the organizer publishes like
-everyone else.
+main organizer. An organizer publishes like everyone else, and can also
+[take down](#organizers) what others published.
 
 "Theeruttop" is a stand-in for the community's name. Change `site.name` in `client/src/content.js`
 to rename it everywhere on the site.
@@ -33,6 +33,8 @@ to rename it everywhere on the site.
 | **Project** | Something a user built: title, technologies, description and an optional picture |
 | **Event** | A meetup, talk or workshop, with a start, an end, a time zone and a place |
 | **Author** | The user who published a post, project or event. An event's page calls them the host |
+| **Organizer** | A user who may take down what others published. Set with a command, never on the site |
+| **Taken down** | Hidden by an organizer, not deleted. Only its author and organizers still see it |
 | **Story** | A post or project in a list. The front end shows both with the same components |
 
 ## The pages
@@ -46,11 +48,12 @@ to rename it everywhere on the site.
 | `/profiles`, `/profiles/:handle` | All members, one member and everything they published | |
 | `/about` | What the community is for, how people treat each other, and the main organizer | |
 | `/sign-in` | Sign in with Google, or as a sample person on your own computer | |
-| `/dashboard` | Your profile, and deleting your account | ✓ |
+| `/dashboard` | Your profile, what was taken down, and deleting your account | ✓ |
 | `/dashboard/profile`, `/dashboard/experience/new`, `/dashboard/education/new` | Forms for your profile | ✓ |
 | `/blog/new`, `/blog/:id/edit` | The post form | ✓ |
 | `/projects/new`, `/projects/:id/edit` | The project form | ✓ |
 | `/events/new`, `/events/:id/edit` | The event form | ✓ |
+| `/blog/:id/take-down`, and the same for projects and events | Why it is taken down | organizers |
 
 A visitor who opens a page that needs an account is sent to `/sign-in`. All addresses
 are in [`client/src/routes.jsx`](../client/src/routes.jsx).
@@ -133,6 +136,27 @@ also saved on the post itself, because the post stays when an account is deleted
 Every author's name leads to `/profiles/:handle`. Someone who has published but has no
 profile yet still gets a page. It uses their user id in place of a handle.
 
+### Organizers
+
+An organizer sees **Take down** on other people's posts, projects and events, and gives a reason. The item disappears
+for everyone else. Its author still sees it, with the reason, but can't put it back. An organizer can, at any time.
+The dashboard lists everything that was taken down. Nothing is deleted.
+
+To choose an organizer, let them sign in once, then run this on the computer that can reach the database:
+
+```bash
+npm run organizer                      # lists the accounts with their ids
+npm run organizer -- <id>              # makes this person an organizer
+npm run organizer -- <id> --stop       # and back to a normal member
+```
+
+There is no page for this on purpose: nobody can make themselves an organizer through the site.
+
+1. `requireOrganizer` lets only organizers through.
+2. `takeDown` in `contentController.js` adds a `removal` to the record, and `setImagesHidden` hides its pictures.
+3. Everything the public can read looks for records where `removal` is empty: the lists, the page's HTML and the
+   sitemap. **A new list must do the same.**
+
 ### Times of events
 
 An event happens at a place, so its time is shown on the clock of that place, with the time zone.
@@ -175,19 +199,21 @@ a page on port 5050 and choose "View source".
 
 ## Rules that must stay true
 
-These protect the people using the site. The tests cover the first six.
+These protect the people using the site. The tests cover the first seven.
 
 1. **Only the author changes a post, project or event.** The server looks for one with that id *and*
    that author. Hiding a button in the browser is not protection.
-2. **The author is always the account.** The server fills it in and ignores a name sent
+2. **What is taken down stays hidden**, with its pictures, until an organizer puts it back. Editing it doesn't
+   bring it back.
+3. **The author is always the account.** The server fills it in and ignores a name sent
    by the browser.
-3. **Input is checked on the server** with a schema. Links must start with `http://` or
+4. **Input is checked on the server** with a schema. Links must start with `http://` or
    `https://`.
-4. **The sample sign-in never works in production.**
-5. **Post HTML is cleaned before it is shown.** Keep `DOMPurify.sanitize` in `PostPage.jsx`.
-6. **Text from people is escaped in `seo/renderPage.js`**, because it becomes part of the page's HTML.
-7. **SVG files are not accepted as pictures**, because they can contain code.
-8. **`.env` is never committed.** It holds secrets.
+5. **The sample sign-in never works in production.**
+6. **Post HTML is cleaned before it is shown.** Keep `DOMPurify.sanitize` in `PostPage.jsx`.
+7. **Text from people is escaped in `seo/renderPage.js`**, because it becomes part of the page's HTML.
+8. **SVG files are not accepted as pictures**, because they can contain code.
+9. **`.env` is never committed.** It holds secrets.
 
 ## How to make common changes
 
@@ -238,8 +264,9 @@ lines. [Testing](testing.md) explains what is tested where, and how to add a tes
 
 Know these before opening the site to strangers:
 
-- **No moderation.** There is no administrator, no reporting, and no way to remove
-  someone else's post or event except in the database. The guidelines on About are only words.
+- **No reporting and no blocking.** An organizer can take things down, but has to find them, and can't stop someone
+  from publishing again. Profiles can't be taken down either.
+- **No messages.** An author learns that something was taken down only by looking at the dashboard.
 - **No sign-up for events.** An event can link to a sign-up page somewhere else.
 - **No limits.** Someone signed in can publish or upload as much as they like.
 - **No pages of results.** Lists load every post, project and event at once. This is fine for
@@ -264,17 +291,5 @@ Know these before opening the site to strangers:
 
 ## What changed since 2018
 
-| 2018 | Now |
-| --- | --- |
-| Redux, Redux Form, Materialize | React Router's loaders and actions, plain CSS |
-| Two separate npm projects | Workspaces with one lockfile |
-| Session kept in the cookie | Session kept in MongoDB |
-| Secrets in a file inside the code | Environment variables |
-| Author name typed by hand | Taken from the account, leading to the author's profile |
-| Pictures inside the text of a post | Uploaded once, with a cover picture for posts and projects |
-| Names such as `_user`, `datePosted`, `fieldofstudy` | `author`, `createdAt`, `fieldOfStudy` |
-| Draft.js editor | Tiptap |
-| A personal site, with a resume and facts about Theerut | A community site, with events and a page about the community |
-| No tests | Tests of the server, the pages and the whole site |
-
-A database from 2018 has to be [converted once](database.md#converting-an-old-database).
+[What changed since 2018](changes-since-2018.md) compares the first version with this one. A database from 2018 has
+to be [converted once](database.md#converting-an-old-database).

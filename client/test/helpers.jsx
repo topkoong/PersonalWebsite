@@ -79,6 +79,9 @@ const defaults = {
   'GET /profiles': [profile],
   'GET /profiles/mali': profile,
   'GET /profile': profile,
+  'GET /posts/removed': [],
+  'GET /projects/removed': [],
+  'GET /events/removed': [],
 };
 
 const json = (status, body) =>
@@ -104,6 +107,6 @@ export function fakeServer({ user = null, googleSignInUrl = null, sampleUsers = 
 /** Opens the whole app at an address, as a browser would. */
 export function openPage(address) {
   const router = createMemoryRouter(routes, { initialEntries: [address] });
-  render(<RouterProvider router={router} />);
-  return { user: userEvent.setup(), address: () => router.state.location.pathname };
+  const { unmount } = render(<RouterProvider router={router} />);
+  return { unmount, user: userEvent.setup(), address: () => router.state.location.pathname };
 }

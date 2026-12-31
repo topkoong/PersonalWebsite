@@ -16,10 +16,10 @@ Before the first `test:e2e`, download the browser once with `npx playwright inst
 
 | Tests | Tool | How they work | Number |
 | --- | --- | --- | ---: |
-| `server/test/` | Vitest, Supertest | Send real requests to the app, with a real database | 69 |
-| `client/test/` | Vitest, Testing Library | Open the real routes in a simulated browser, with a stand-in for the server (`fakeServer`) | 59 |
+| `server/test/` | Vitest, Supertest | Send real requests to the app, with a real database | 79 |
+| `client/test/` | Vitest, Testing Library | Open the real routes in a simulated browser, with a stand-in for the server (`fakeServer`) | 65 |
 | `e2e/pages.spec.js` | Playwright | Open every public page on a computer and a phone. Check for errors, broken pictures, things that stick out, accessibility, and the title of the tab | 26 |
-| `e2e/journey.spec.js` | Playwright | Do what people do: read, sign in, write, add an event, edit, delete | 7 |
+| `e2e/journey.spec.js` | Playwright | Do what people do: read, sign in, write, add an event, edit, delete, take down | 8 |
 | `e2e/motion.spec.js` | Playwright | Check that Home moves, can be paused, and stands still for people who ask for less motion | 6 |
 
 Choose the lowest row that can catch the problem. A rule about who may do what belongs in
@@ -33,9 +33,9 @@ not the browser tests.
 
 | | Lines | Branches | Functions |
 | --- | ---: | ---: | ---: |
-| **Everything** | **96%** | **89%** | **94%** |
-| Server | 97% | 90% | 99% |
-| Front end | 95% | 89% | 90% |
+| **Everything** | **96%** | **89%** | **95%** |
+| Server | 95% | 88% | 99% |
+| Front end | 96% | 90% | 91% |
 
 A line is covered when a test runs it, and a branch when a test takes that side of a choice. Coverage
 shows what is *not* tested. It doesn't prove that the rest is right.
@@ -45,7 +45,7 @@ The largest gaps:
 | Not covered | Why |
 | --- | --- |
 | `editor/SelectionMenu.jsx` | Selecting text needs a real browser, so `e2e/journey.spec.js` tests it instead |
-| The command part of `seed.js` and `migrate.js` | The tests call the functions, not the commands |
+| The command part of `seed.js`, `migrate.js` and `organizer.js` | The tests call the functions, not the commands |
 | `index.js` and `main.jsx` | Left out of the numbers. They only start the programs |
 | `home/ledBoard.js` | Left out of the numbers. It draws on a canvas, which needs a real browser, so `e2e/motion.spec.js` tests it |
 

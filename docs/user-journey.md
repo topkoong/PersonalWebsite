@@ -7,6 +7,7 @@ automatically from the real site with sample people. `npm run docs:screenshots` 
 | --- | --- |
 | Anyone | [1. Arrive](#1-arrive) · [2. Read](#2-read-a-post) · [3. Meet the author](#3-meet-the-author) · [4. Find an event](#4-find-an-event) |
 | Members | [5. Sign in](#5-sign-in) · [6. Dashboard](#6-the-dashboard) · [7. Write](#7-write-a-post) · [8. Publish](#8-publish) · [9. Add a project](#9-add-a-project) · [10. Add an event](#10-add-an-event) · [11. Fill in a profile](#11-fill-in-a-profile) |
+| Organizers | [12. Take something down](#12-take-something-down) |
 
 ## Reading, without an account
 
@@ -77,7 +78,7 @@ Google**. On a developer's computer there is also a button for each sample perso
 ![The dashboard with profile, experience and education](images/journey/06-dashboard.jpg)
 
 The place for everything that is yours. A new person sees **Create your profile** instead of the lists.
-Deleting the account is at the bottom.
+If an organizer took down something of yours, it is listed with the reason. Deleting the account is at the bottom.
 
 - **Behind it:** `DashboardPage`.
 
@@ -103,7 +104,7 @@ If something is missing, the form stays open, says what is wrong beside each fie
 The post opens right away and is the newest one on the home page. Its author sees **Edit post** and
 **Delete post**. Nobody else does, and the server refuses anyone else who tries.
 
-- **Behind it:** `useIsAuthor` shows the buttons. `ownedBy` in `contentController.js` is the real protection.
+- **Behind it:** `ItemActions` shows the buttons. `ownedBy` in `contentController.js` is the real protection.
 
 ### 9. Add a project
 
@@ -130,6 +131,23 @@ The handle becomes the end of the profile's address. Experience and education ha
 own, opened from the dashboard.
 
 - **Behind it:** `ProfileFormPage` and `TimelineFormPage`.
+
+## Keeping it friendly, as an organizer
+
+### 12. Take something down
+
+![The form that asks for a reason](images/journey/14-take-down.jpg)
+
+On other people's posts, projects and events, an organizer sees **Take down**. It asks for a reason, which the
+author will see.
+
+![A post that was taken down, with the reason and a button to put it back](images/journey/15-taken-down.jpg)
+
+The post is then gone for everyone else, also from lists, and visitors get "Page not found". Its author still sees it,
+with the reason, on the page and on the dashboard. **Put back** makes it public again, as it was.
+
+- **Behind it:** `TakeDownPage`, `RemovalNotice` and `RemovedList`. `requireOrganizer` on the server is the real
+  protection. The developer guide says [how to choose an organizer](developer-guide.md#organizers).
 
 ## Leaving
 

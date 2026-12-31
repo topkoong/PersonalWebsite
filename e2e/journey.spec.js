@@ -134,6 +134,40 @@ test('an event is added, changed and deleted', async ({ page }) => {
   await expect(page.getByText('Coffee and code')).toHaveCount(0);
 });
 
+test('an organizer takes down a post, its author reads why, and it is put back', async ({
+  page,
+  browser,
+}) => {
+  const address = '/blog/5a5a5a5a5a5a5a5a5a5a0302';
+  await signInAs(page, 'Ploy Sample');
+  await page.goto(address);
+  const picture = await page.locator('.article-image').getAttribute('src');
+  await page.getByRole('link', { name: 'Take down post' }).click();
+  await page.getByRole('button', { name: 'Take down' }).click();
+  await expect(page.getByText('Say why, so that the author knows')).toBeVisible();
+  await page.getByLabel('Reason').fill('Off topic');
+  await page.getByRole('button', { name: 'Take down' }).click();
+  await expect(page.getByRole('complementary', { name: 'Taken down' })).toContainText('Reason: Off topic');
+  const axe = await new AxeBuilder({ page }).analyze();
+  expect(axe.violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`)).toEqual([]);
+
+  const visitor = await (await browser.newContext()).newPage();
+  expect((await visitor.goto(address)).status()).toBe(404);
+  await expect(visitor.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+  expect((await visitor.request.get(picture)).status()).toBe(404);
+
+  await signInAs(visitor, 'Kenji Sample'); // the author
+  await visitor.getByRole('link', { name: /Volkswagen/ }).click();
+  await expect(visitor.getByText('Reason: Off topic')).toBeVisible();
+  await expect(visitor.getByRole('button', { name: 'Put back' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Put back' }).click();
+  await expect(page.getByRole('link', { name: 'Take down post' })).toBeVisible();
+  await visitor.context().clearCookies();
+  expect((await visitor.goto(address)).status()).toBe(200);
+  await visitor.context().close();
+});
+
 // Last, because it removes the account.
 test('a profile is edited, then the account is deleted', async ({ page }) => {
   await signInAs(page, 'Noah Sample');

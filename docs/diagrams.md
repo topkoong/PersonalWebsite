@@ -82,6 +82,7 @@ flowchart LR
     dashboard["Dashboard"]
     dashboard --> own["Create or edit<br>your profile"] --> history["Add experience<br>and education"]
     dashboard --> write["Write a post"] --> manage["Edit or delete<br>what you published"]
+    dashboard -- "organizers" --> moderate["Take down what breaks<br>the guidelines, or put it back"]
     dashboard --> add["Add a project"] --> manage
     dashboard --> addEvent["Add an event"] --> manage
     dashboard --> leave["Sign out, or<br>delete your account"]

@@ -20,7 +20,7 @@ src/
   services/       work that takes several steps
   seo/            titles, descriptions and the sitemap for search engines
   models/         what each record looks like in MongoDB
-  database/       sample data, and converting old databases
+  database/       sample data, choosing organizers, and converting old databases
 test/             tests of the API. See docs/testing.md
 ```
 
@@ -49,12 +49,16 @@ The [code tour](../docs/code-tour.md#server-files) explains every file, and
 | | POST | signed in |
 | `/api/posts/:id`, `/api/projects/:id`, `/api/events/:id` | GET | anyone |
 | | PUT, DELETE | the person who added it |
+| `/api/posts/:id/removal`, and the same for projects and events | PUT, DELETE | an organizer. PUT takes it down and needs a `reason`, DELETE puts it back |
+| `/api/posts/removed`, and the same for projects and events | GET | signed in. Their own, or everyone's for an organizer |
 | `/api/images` | POST | signed in. The body is the picture file, up to 3 MB |
-| `/api/images/:id` | GET | anyone |
+| `/api/images/:id` | GET | anyone. While its post is taken down, only its owner and organizers |
 | `/api/profiles`, `/api/profiles/:handle` | GET | anyone |
 | `/api/profile` | GET, PUT | signed in, their own |
 | `/api/profile/experience`, `/api/profile/education` | POST | signed in, their own |
 | `/api/profile/experience/:id`, `/api/profile/education/:id` | DELETE | signed in, their own |
+
+What was taken down is missing from every list, and answers 404 to everyone but its author and organizers.
 
 Add `?author=<user id>` to `/api/posts`, `/api/projects` or `/api/events` for what one person published. A post
 looks like this. `author` is `null` when the account was deleted, and `authorName` stays.
@@ -95,4 +99,4 @@ Errors look like this. `fields` is there only when particular fields need fixing
    session's id. The cookie lasts 30 days.
 
 Anyone with a Google account can sign in and publish, as on the 2018
-site. They can't change what others published.
+site. They can't change what others published. `npm run organizer` lets someone take things down.

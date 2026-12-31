@@ -1,15 +1,14 @@
 import { Link, useLoaderData } from 'react-router';
-import { DeleteButton } from '../components/forms/DeleteButton.jsx';
 import { Page } from '../components/layout/Page.jsx';
-import { useIsAuthor } from '../hooks/useSession.js';
+import { ItemActions } from '../components/moderation/ItemActions.jsx';
+import { RemovalNotice } from '../components/moderation/RemovalNotice.jsx';
 import { isOver } from '../utils/events.js';
 import { formatEventTime } from '../utils/format.js';
 import { authorOf } from '../utils/stories.js';
 
-/** /events/:id: one event. Its author also sees the buttons to edit and delete it. */
+/** /events/:id: one event. ItemActions has the buttons for its author and for organizers. */
 export function EventPage() {
   const event = useLoaderData();
-  const isAuthor = useIsAuthor(event);
   const host = authorOf(event);
   const over = isOver(event);
   return (
@@ -24,21 +23,11 @@ export function EventPage() {
               Sign up
             </a>
           )}
-          {isAuthor && (
-            <>
-              <Link className="button" to="edit">
-                Edit event
-              </Link>
-              <DeleteButton
-                action="delete"
-                label="Delete event"
-                question="Delete this event? This can't be undone."
-              />
-            </>
-          )}
+          <ItemActions item={event} kind="event" />
         </>
       }
     >
+      <RemovalNotice item={event} kind="event" />
       {over && <p className="empty">This event is over.</p>}
       <p className="prose preserve-lines">{event.description}</p>
       <dl className="event-facts">

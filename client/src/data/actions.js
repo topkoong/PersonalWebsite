@@ -21,11 +21,12 @@ export const submitForm =
     }
   };
 
+/** Deletes what is at `path`, then goes to another page. */
 export const deleteAt =
   (path, goTo) =>
   async ({ params }) => {
     await api.delete(fillPath(path, params));
-    return redirect(goTo);
+    return redirect(fillPath(goTo, params));
   };
 
 export const signOut = deleteAt('/session', '/');

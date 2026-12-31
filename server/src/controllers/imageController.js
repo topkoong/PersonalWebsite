@@ -16,6 +16,11 @@ export async function uploadImage(req, res) {
 export async function showImage(req, res) {
   const image = await Image.findById(req.params.id);
   if (!image) return notFound(req, res);
+  if (image.isHidden) {
+    if (!req.user?.isOrganizer && !image.owner.equals(req.user?._id)) return notFound(req, res);
+    // Not kept by the browser, so that signing out hides it again.
+    return res.set('Cache-Control', 'private, no-store').type(image.contentType).send(image.data);
+  }
   // A picture never changes after it is added, so browsers can keep it.
   res.set('Cache-Control', `public, max-age=${ONE_YEAR_IN_SECONDS}, immutable`);
   res.type(image.contentType).send(image.data);

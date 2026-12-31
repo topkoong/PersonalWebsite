@@ -2,12 +2,13 @@ import { Link, useLoaderData } from 'react-router';
 import { DeleteButton } from '../components/forms/DeleteButton.jsx';
 import { Page } from '../components/layout/Page.jsx';
 import { SectionHeading } from '../components/layout/SectionHeading.jsx';
+import { RemovedList } from '../components/moderation/RemovedList.jsx';
 import { useSession } from '../hooks/useSession.js';
 import { formatPeriod } from '../utils/format.js';
 
-/** /dashboard: your profile, and deleting your account. */
+/** /dashboard: your profile, what was taken down, and deleting your account. */
 export function DashboardPage() {
-  const profile = useLoaderData();
+  const { profile, removed } = useLoaderData();
   const { user } = useSession();
   return (
     <Page
@@ -38,6 +39,7 @@ export function DashboardPage() {
           </Link>
         </section>
       )}
+      <RemovedList removed={removed} />
       <section>
         <h2>Account</h2>
         <p>Deleting your account removes your profile and signs you out. What you published stays.</p>

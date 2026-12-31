@@ -8,6 +8,7 @@ const userSchema = new Schema(
     googleId: { type: String, unique: true, sparse: true, select: false },
     displayName: { type: String, required: true },
     avatarUrl: { type: String, default: '' },
+    isOrganizer: { type: Boolean, default: false }, // may take down what others published
   },
   {
     ...schemaOptions,

@@ -17,7 +17,7 @@ import {
 const NOT_FOUND = { status: 404, title: tabTitle('Page not found'), isPrivate: true };
 // Real pages that are of no use in search results: forms, and your own dashboard.
 const PRIVATE_PAGES =
-  /^\/(sign-in|dashboard(\/profile|\/(experience|education)\/new)?|(blog|projects|events)\/(new|[^/]+\/edit))$/;
+  /^\/(sign-in|dashboard(\/profile|\/(experience|education)\/new)?|(blog|projects|events)\/(new|[^/]+\/(edit|take-down)))$/;
 
 /** The main pages, by address. The words are in content.js. */
 export const MAIN_PAGES = {
@@ -38,7 +38,7 @@ const withAuthor = query =>
 // How to describe one post, project, event or person: `find` gets it, `describe` puts it in words.
 const DETAIL_PAGES = {
   blog: {
-    find: id => withAuthor(Post.findById(id)),
+    find: id => withAuthor(Post.findOne({ _id: id, removal: null })),
     describe: (post, url) => {
       const paragraphs = toParagraphs(post.body);
       return {
@@ -53,7 +53,7 @@ const DETAIL_PAGES = {
     },
   },
   projects: {
-    find: id => withAuthor(Project.findById(id)),
+    find: id => withAuthor(Project.findOne({ _id: id, removal: null })),
     describe: (project, url) => ({
       type: 'article',
       title: project.title,
@@ -65,7 +65,7 @@ const DETAIL_PAGES = {
     }),
   },
   events: {
-    find: id => withAuthor(Event.findById(id)),
+    find: id => withAuthor(Event.findOne({ _id: id, removal: null })),
     describe: (event, url) => {
       const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: event.timeZone });
       return {

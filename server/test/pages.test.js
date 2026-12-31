@@ -92,10 +92,13 @@ test.each(['/nothing', '/blog/nothing', '/blog/5a5a5a5a5a5a5a5a5a5a0399', '/prof
   async path => expect(await open(path, 404)).toContain('content="noindex"')
 );
 
-test.each(['/sign-in', '/dashboard/education/new', '/blog/new', '/events/5a5a5a5a5a5a5a5a5a5a0601/edit'])(
-  '%s stays out of search results',
-  async path => expect(await open(path)).toContain('content="noindex"')
-);
+test.each([
+  '/sign-in',
+  '/dashboard/education/new',
+  '/blog/new',
+  '/blog/5a5a5a5a5a5a5a5a5a5a0301/take-down',
+  '/events/5a5a5a5a5a5a5a5a5a5a0601/edit',
+])('%s stays out of search results', async path => expect(await open(path)).toContain('content="noindex"'));
 
 test('robots.txt points to the sitemap, which lists what people published', async () => {
   await addSamples();
