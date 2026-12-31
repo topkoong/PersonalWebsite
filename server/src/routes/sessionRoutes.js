@@ -17,7 +17,8 @@ export function sessionRoutes(passport, config) {
       '/auth/google/callback',
       passport.authenticate('google', { failureRedirect: '/sign-in', successRedirect: '/dashboard' })
     );
-  } else if (config.allowDevLogin) {
+  }
+  if (config.allowDevLogin) {
     router.get('/auth/dev{/:id}', session.signInAsSample);
   }
 

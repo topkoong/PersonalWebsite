@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, useViewTransitionState } from 'react-router';
 import { Byline } from './Byline.jsx';
 
 /**
@@ -8,12 +8,23 @@ import { Byline } from './Byline.jsx';
  */
 function Story({ story, variant, headingLevel: Heading = 'h3', showText, showLabel }) {
   const isLead = variant === 'lead';
+  // While its page opens or closes, the picture moves to its place there (see motion.css).
+  const isOpening = useViewTransitionState(story.to);
   return (
     <article className={`story story-${variant}`}>
-      {story.imageUrl && <img src={story.imageUrl} alt="" loading={isLead ? 'eager' : 'lazy'} />}
+      {story.imageUrl && (
+        <img
+          src={story.imageUrl}
+          alt=""
+          loading={isLead ? 'eager' : 'lazy'}
+          style={{ viewTransitionName: isOpening ? 'cover' : undefined }}
+        />
+      )}
       <div>
         <Heading>
-          <Link to={story.to}>{story.title}</Link>
+          <Link to={story.to} viewTransition>
+            {story.title}
+          </Link>
         </Heading>
         {showText && <p className="story-text">{story.text}</p>}
         <Byline author={story.author} date={story.date} label={showLabel && story.label} />

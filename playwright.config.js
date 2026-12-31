@@ -25,12 +25,17 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop', testMatch: '*.spec.js', use: { ...devices['Desktop Chrome'] } },
-    { name: 'phone', testMatch: 'pages.spec.js', use: { ...devices['Pixel 7'] } },
+    { name: 'phone', testMatch: ['pages.spec.js', 'motion.spec.js'], use: { ...devices['Pixel 7'] } },
     // Not a test. `npm run docs:screenshots` uses it to take the pictures in docs/images.
     {
       name: 'docs',
       testMatch: 'docs/screenshots.js',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1.5 },
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 860 },
+        deviceScaleFactor: 1.5,
+        contextOptions: { reducedMotion: 'reduce' },
+      },
     },
   ],
 });

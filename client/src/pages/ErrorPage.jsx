@@ -16,7 +16,7 @@ export function ErrorPage() {
 }
 
 export const NotFoundPage = () => (
-  <Page title="Page not found" intro="This address doesn't lead anywhere. The page may have been deleted.">
+  <Page title="Page not found" intro="This address doesn't lead anywhere. Its author may have deleted it.">
     <Link className="button" to="/">
       Go to the home page
     </Link>

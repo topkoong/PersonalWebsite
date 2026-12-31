@@ -1,14 +1,14 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { fakeServer, kenji, mali, openPage, post, project } from './helpers.jsx';
+import { event, fakeServer, kenji, mali, openPage, post, project } from './helpers.jsx';
 
 const heading = name => screen.findByRole('heading', { name, level: 1 });
 const picture = (type = 'image/png') => new File(['x'], 'x.png', { type });
 
-test.each(['/blog/new', '/projects/new', '/dashboard', '/dashboard/profile'])(
+test.each(['/blog/new', '/projects/new', '/events/new', '/dashboard', '/dashboard/profile'])(
   '%s sends visitors to the sign-in page',
   async address => {
-    fakeServer({ sampleUsers: [{ id: 'u1', displayName: 'Mali Sample' }] });
+    fakeServer({ sampleUsers: [{ id: 'u1', displayName: 'Mali Sample', signInUrl: '/auth/dev/u1' }] });
     openPage(address);
     expect(await heading('Sign in')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Continue as Mali Sample' })).toHaveAttribute(
@@ -18,14 +18,16 @@ test.each(['/blog/new', '/projects/new', '/dashboard', '/dashboard/profile'])(
   }
 );
 
-test('the sign-in page offers Google when it is set up, and says so when nothing is', async () => {
-  fakeServer({ signInUrl: '/auth/google' });
-  const { user } = openPage('/sign-in');
+test('the sign-in page offers Google when it is set up', async () => {
+  fakeServer({ googleSignInUrl: '/auth/google' });
+  openPage('/sign-in');
   expect(await screen.findByRole('link', { name: 'Continue with Google' })).toBeVisible();
-  fakeServer({ signInUrl: null });
-  await user.click(screen.getByRole('link', { name: 'About' }));
-  await user.click(await screen.findByRole('link', { name: 'Sign in' }));
-  expect(await heading('Sign in')).toBeVisible();
+});
+
+test('the sign-in page says so when there is no way to sign in', async () => {
+  fakeServer();
+  openPage('/sign-in');
+  expect(await screen.findByText("Sign-in isn't set up on this copy of the site.")).toBeVisible();
 });
 
 test('a project is published with a picture, then opened', async () => {
@@ -116,4 +118,37 @@ test('deleting asks first', async () => {
   await user.click(screen.getByRole('button', { name: 'Delete post' }));
   await waitFor(() => expect(address()).toBe('/blog'));
   expect(changes).toEqual([{ key: 'DELETE /posts/p1', body: undefined }]);
+});
+
+test('a new event is sent with the time on the clock and its time zone', async () => {
+  const changes = fakeServer({ user: mali, 'POST /events': { status: 201, body: event } });
+  const { user, address } = openPage('/events/new');
+  await user.type(await screen.findByLabelText('Title'), 'Robot night');
+  fireEvent.change(screen.getByLabelText('Starts'), { target: { value: '2099-01-12T20:00' } });
+  fireEvent.change(screen.getByLabelText('Ends'), { target: { value: '2099-01-12T22:00' } });
+  await user.selectOptions(screen.getByLabelText(/Time zone/), 'Asia/Tokyo');
+  await user.type(screen.getByLabelText(/Location/), 'Tokyo');
+  await user.type(screen.getByLabelText('Description'), 'Bring a robot');
+  await user.click(screen.getByRole('button', { name: 'Publish event' }));
+  await waitFor(() => expect(address()).toBe('/events/v1'));
+  expect(changes[0]).toEqual({
+    key: 'POST /events',
+    body: {
+      title: 'Robot night',
+      startsAt: '2099-01-12T20:00',
+      endsAt: '2099-01-12T22:00',
+      timeZone: 'Asia/Tokyo',
+      location: 'Tokyo',
+      signUpUrl: '',
+      description: 'Bring a robot',
+    },
+  });
+});
+
+test("editing an event starts from the time on that place's clock", async () => {
+  fakeServer({ user: kenji });
+  const { user } = openPage('/events/v1');
+  await user.click(await screen.findByRole('link', { name: 'Edit event' }));
+  expect(await screen.findByLabelText('Starts')).toHaveValue('2099-01-12T20:00');
+  expect(screen.getByLabelText(/Time zone/)).toHaveValue('Asia/Tokyo');
 });

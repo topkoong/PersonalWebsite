@@ -1,10 +1,12 @@
 // Every address on the site. For each one: the page to show (Component), what to
 // fetch first (loader), and what to do when its form is submitted (action).
-import { redirect } from 'react-router';
+
 import { SiteLayout } from './components/layout/SiteLayout.jsx';
 import { deleteAt, signOut, submitForm } from './data/actions.js';
 import {
   authorOnly,
+  loadEvent,
+  loadEvents,
   loadHome,
   loadOwnProfile,
   loadPost,
@@ -20,6 +22,9 @@ import { AboutPage } from './pages/AboutPage.jsx';
 import { BlogPage } from './pages/BlogPage.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
 import { ErrorPage, NotFoundPage } from './pages/ErrorPage.jsx';
+import { EventFormPage } from './pages/EventFormPage.jsx';
+import { EventPage } from './pages/EventPage.jsx';
+import { EventsPage } from './pages/EventsPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { PeoplePage } from './pages/PeoplePage.jsx';
 import { PostPage } from './pages/PostPage.jsx';
@@ -28,7 +33,6 @@ import { ProfilePage } from './pages/ProfilePage.jsx';
 import { ProjectFormPage } from './pages/ProjectFormPage.jsx';
 import { ProjectPage } from './pages/ProjectPage.jsx';
 import { ProjectsPage } from './pages/ProjectsPage.jsx';
-import { ResumePage } from './pages/ResumePage.jsx';
 import { SignInPage } from './pages/SignInPage.jsx';
 import { TimelineFormPage } from './pages/TimelineFormPage.jsx';
 
@@ -36,16 +40,18 @@ import { TimelineFormPage } from './pages/TimelineFormPage.jsx';
 const lazyPostForm = async () => ({ Component: (await import('./pages/PostFormPage.jsx')).PostFormPage });
 
 const toPost = post => `/blog/${post.id}`;
+const toEvent = event => `/events/${event.id}`;
 const toProject = project => `/projects/${project.id}`;
 
 const publicRoutes = [
   { index: true, Component: HomePage, loader: loadHome },
   { path: 'about', Component: AboutPage },
-  { path: 'resume', Component: ResumePage },
   { path: 'blog', Component: BlogPage, loader: loadPosts },
   { path: 'blog/:id', Component: PostPage, loader: loadPost },
   { path: 'projects', Component: ProjectsPage, loader: loadProjects },
   { path: 'projects/:id', Component: ProjectPage, loader: loadProject },
+  { path: 'events', Component: EventsPage, loader: loadEvents },
+  { path: 'events/:id', Component: EventPage, loader: loadEvent },
   { path: 'profiles', Component: PeoplePage, loader: loadProfiles },
   { path: 'profiles/:handle', Component: ProfilePage, loader: loadProfile },
   { path: 'sign-in', Component: SignInPage },
@@ -79,6 +85,19 @@ const publishingRoutes = [
     action: submitForm('put', '/projects/:id', toProject),
   },
   { path: 'projects/:id/delete', action: deleteAt('/projects/:id', '/projects') },
+  {
+    path: 'events/new',
+    Component: EventFormPage,
+    loader: signedInOnly(),
+    action: submitForm('post', '/events', toEvent),
+  },
+  {
+    path: 'events/:id/edit',
+    Component: EventFormPage,
+    loader: authorOnly(loadEvent),
+    action: submitForm('put', '/events/:id', toEvent),
+  },
+  { path: 'events/:id/delete', action: deleteAt('/events/:id', '/events') },
 ];
 
 const dashboardRoutes = [
@@ -101,15 +120,6 @@ const dashboardRoutes = [
   ]),
 ];
 
-// Addresses from the 2018 site, for links that still point to them.
-const oldRoutes = [
-  {
-    path: 'project/:id?',
-    loader: ({ params }) => redirect(params.id ? `/projects/${params.id}` : '/projects'),
-  },
-  { path: 'admin', loader: () => redirect('/dashboard') },
-];
-
 export const routes = [
   {
     id: 'session', // useSession() finds the session by this name
@@ -125,7 +135,6 @@ export const routes = [
           ...publicRoutes,
           ...publishingRoutes,
           { path: 'dashboard', children: dashboardRoutes },
-          ...oldRoutes,
           { path: '*', Component: NotFoundPage },
         ],
       },

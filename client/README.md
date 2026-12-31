@@ -11,14 +11,14 @@ index.html        the empty page that the app fills
 src/
   main.jsx        starts the app
   routes.jsx      every address, and the page, loader and action behind it
-  content.js      the site's name, and the words on Home, About and Resume
+  content.js      the community's name, and the words on the main pages. The server reads it too
   pages/          one file for each kind of page
-  components/     pieces of pages: layout, stories, people, forms, editor
+  components/     pieces of pages: layout, home, stories, events, people, forms, editor
   data/           loaders and actions, which get and send data
   api/            the only place that calls the server
   hooks/          who is signed in
-  utils/          dates, and the shape that lists use
-  styles/         tokens.css has the colors, fonts and spacing
+  utils/          dates, sorting events, and the shape that lists use
+  styles/         tokens.css has the colors, fonts and spacing, motion.css the movement
 test/             tests of the pages. See docs/testing.md
 ```
 
@@ -45,8 +45,8 @@ author. That is for convenience. The server is what enforces it.
 
 ## Common changes
 
-**Add your photo or resume.** Put the file in `client/public`, then set `photo` or
-`resume` in `src/content.js`, for example `photo: '/photo.jpg'`.
+**Change the community's name, or the main organizer.** Edit `src/content.js`. For a photo, put the
+file in `client/public` and set `photo: '/photo.jpg'`.
 
 **Add a page.** Create it in `src/pages`, add it to `src/routes.jsx`, and add a link
 in `src/components/layout/SiteLayout.jsx` if it belongs in the menu.

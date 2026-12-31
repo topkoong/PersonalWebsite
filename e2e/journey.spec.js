@@ -7,8 +7,8 @@ test.beforeEach(({ page }) => page.on('dialog', dialog => dialog.accept()));
 
 test('a visitor reads a post, opens its author, and is asked to sign in to write', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: /Shinjuku/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: /Shinjuku/ })).toBeVisible();
+  await page.getByRole('link', { name: /Git jumped/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /Git jumped/ })).toBeVisible();
   await page.getByRole('main').getByRole('link', { name: 'Kenji Sample' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Kenji Sample' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Bus stop board' })).toBeVisible();
@@ -107,6 +107,31 @@ test('a project is added and deleted', async ({ page }) => {
   await expect(page.getByText('Python, LEDs')).toBeVisible();
   await page.getByRole('button', { name: 'Delete project' }).click();
   await expect(page).toHaveURL('/projects');
+});
+
+test('an event is added, changed and deleted', async ({ page }) => {
+  await signInAs(page, 'Mali Sample');
+  await page.getByRole('link', { name: 'Add an event' }).click();
+  await page.getByLabel('Title').fill('Coffee and code');
+  await page.getByLabel('Starts').fill('2099-05-04T18:30');
+  await page.getByLabel('Ends').fill('2099-05-04T17:30');
+  await page.getByLabel('Time zone').selectOption('Asia/Bangkok');
+  await page.getByLabel('Location').fill('A cafe');
+  await page.getByLabel('Description').fill('Bring a laptop');
+  await page.getByRole('button', { name: 'Publish event' }).click();
+  await expect(page.getByText('The end is before the start')).toBeVisible();
+  await page.getByLabel('Ends').fill('2099-05-04T20:30');
+  await page.getByRole('button', { name: 'Publish event' }).click();
+  await expect(page.getByText(/Monday, May 4, 6:30.*8:30.*PM GMT\+7/)).toBeVisible();
+
+  await page.getByRole('link', { name: 'Edit event' }).click();
+  await expect(page.getByLabel('Starts')).toHaveValue('2099-05-04T18:30');
+  await page.getByLabel('Location').fill('Another cafe');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Another cafe')).toBeVisible();
+  await page.getByRole('button', { name: 'Delete event' }).click();
+  await expect(page).toHaveURL('/events');
+  await expect(page.getByText('Coffee and code')).toHaveCount(0);
 });
 
 // Last, because it removes the account.

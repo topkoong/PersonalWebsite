@@ -1,17 +1,19 @@
-import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import session from 'express-session';
 import helmet from 'helmet';
 import { createPassport } from './config/passport.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
+import { Event } from './models/Event.js';
 import { Post } from './models/Post.js';
 import { Project } from './models/Project.js';
 import { contentRoutes } from './routes/contentRoutes.js';
 import { imageRoutes } from './routes/imageRoutes.js';
 import { profileRoutes } from './routes/profileRoutes.js';
+import { pageRoutes } from './routes/pageRoutes.js';
 import { sessionRoutes } from './routes/sessionRoutes.js';
 import { postSchema, projectSchema } from './validation/contentSchemas.js';
+import { eventSchema } from './validation/eventSchema.js';
 
 const CLIENT_BUILD = fileURLToPath(new URL('../../client/dist', import.meta.url));
 const THIRTY_DAYS_IN_MS = 30 * 24 * 60 * 60 * 1000;
@@ -64,24 +66,22 @@ export function createApp(config, { sessionStore } = {}) {
   app.use(passport.initialize());
   app.use(passport.session());
 
+  // Search engines should list the pages, not the data behind them. Pictures are fine.
+  app.use('/api', (req, res, next) => {
+    if (!req.path.startsWith('/images/')) res.set('X-Robots-Tag', 'noindex');
+    next();
+  });
   app.use(sessionRoutes(passport, config));
   app.use('/api/posts', contentRoutes(Post, postSchema));
   app.use('/api/projects', contentRoutes(Project, projectSchema));
+  app.use('/api/events', contentRoutes(Event, eventSchema));
   app.use('/api/images', imageRoutes());
   app.use('/api', profileRoutes());
   app.use('/api', notFound);
 
-  // Every other address is a page, which the client-side router handles.
-  app.get('/*page', sendClient);
-  app.get('/', sendClient);
+  // Every other address is a page.
+  app.use(pageRoutes(config, CLIENT_BUILD));
 
   app.use(errorHandler);
   return app;
-}
-
-function sendClient(req, res) {
-  if (!existsSync(CLIENT_BUILD)) {
-    return res.status(503).send('The front end is not built yet. Run "npm run build".');
-  }
-  res.sendFile('index.html', { root: CLIENT_BUILD });
 }

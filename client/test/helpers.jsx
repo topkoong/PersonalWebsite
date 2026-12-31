@@ -30,6 +30,19 @@ export const project = {
   author: kenji,
   authorName: kenji.displayName,
 };
+export const event = {
+  id: 'v1',
+  title: 'Robot night',
+  startsAt: '2099-01-12T11:00:00Z',
+  endsAt: '2099-01-12T13:00:00Z',
+  timeZone: 'Asia/Tokyo',
+  location: 'Tokyo',
+  signUpUrl: 'https://example.com/robots',
+  description: 'Bring a robot',
+  createdAt: '2026-12-01T00:00:00Z',
+  author: kenji,
+  authorName: kenji.displayName,
+};
 export const profile = {
   id: 'f1',
   user: mali,
@@ -61,6 +74,8 @@ const defaults = {
   'GET /posts/p1': post,
   'GET /projects': [project],
   'GET /projects/j1': project,
+  'GET /events': [event],
+  'GET /events/v1': event,
   'GET /profiles': [profile],
   'GET /profiles/mali': profile,
   'GET /profile': profile,
@@ -73,8 +88,8 @@ const json = (status, body) =>
  * Stands in for the server. `answers` maps "METHOD /path" to a body, or to
  * { status, body }. Returns the requests that change something, for checking.
  */
-export function fakeServer({ user = null, signInUrl = '/auth/dev', sampleUsers = [], ...answers } = {}) {
-  const all = { ...defaults, 'GET /session': { user, signInUrl, sampleUsers }, ...answers };
+export function fakeServer({ user = null, googleSignInUrl = null, sampleUsers = [], ...answers } = {}) {
+  const all = { ...defaults, 'GET /session': { user, googleSignInUrl, sampleUsers }, ...answers };
   const changes = [];
   vi.stubGlobal('fetch', async (url, { method = 'GET', body } = {}) => {
     const key = `${method} ${String(url).replace(/^\/api|\?.*$/g, '')}`;

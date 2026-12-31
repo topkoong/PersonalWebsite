@@ -2,7 +2,15 @@ import { expect, test, vi } from 'vitest';
 import { api, uploadImage } from '../src/api/client.js';
 import { readForm } from '../src/data/actions.js';
 import { fillPath } from '../src/data/paths.js';
-import { describeJob, excerpt, formatDay, formatPeriod } from '../src/utils/format.js';
+import { splitEvents } from '../src/utils/events.js';
+import {
+  describeJob,
+  eventDateParts,
+  excerpt,
+  formatDay,
+  formatPeriod,
+  toClockTime,
+} from '../src/utils/format.js';
 import { authorOf } from '../src/utils/stories.js';
 
 test('dates keep the day they were saved with', () => {
@@ -46,5 +54,21 @@ test('a failed request becomes an error with a message', async () => {
   });
   await expect(uploadImage(new File(['x'], 'x.svg', { type: 'image/svg+xml' }))).rejects.toMatchObject({
     status: 415,
+  });
+});
+
+test('event times use the clock of the place where it happens', () => {
+  const lateInTokyo = { startsAt: '2027-01-12T15:30:00Z', timeZone: 'Asia/Tokyo' };
+  expect(eventDateParts(lateInTokyo)).toEqual({ month: 'Jan', day: '13' });
+  expect(toClockTime(lateInTokyo.startsAt, 'Asia/Tokyo')).toBe('2027-01-13T00:30');
+});
+
+test('events are sorted by how close they are to today', () => {
+  const on = day => ({ startsAt: `2027-01-${day}T10:00:00Z`, endsAt: `2027-01-${day}T12:00:00Z` });
+  const [first, second, running, later] = [on('01'), on('02'), on('10'), on('20')];
+  const now = new Date('2027-01-10T11:00:00Z');
+  expect(splitEvents([later, first, running, second], now)).toEqual({
+    upcoming: [running, later],
+    past: [second, first],
   });
 });

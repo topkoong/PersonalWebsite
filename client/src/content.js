@@ -1,33 +1,119 @@
-// The words on the Home, About and Resume pages. Edit them here.
+// The community's name, and the words on its main pages. Edit them here.
+// The server reads this file too, for what search engines and link previews show.
 
 export const site = {
   name: 'Theeruttop',
+  headline: 'A place for developers to write, build and meet',
   tagline:
-    'Read what people are making and thinking about. Sign in when you want to publish something yourself.',
+    'Read what members are learning, show what you are building, and find a meetup or workshop to join. Reading is open to everyone.',
+  // For search results and link previews. About 150 characters fit.
+  description:
+    'A community where developers write about what they learn, share the projects they build, and meet at events. Free to read, open to everyone.',
+  // Shown one after the other on the moving board on Home. Short words work best.
+  boardWords: ['BUILD', 'WRITE', 'MEET', 'SHARE'],
 };
 
-export const person = {
-  firstName: 'Theerut',
-  lastName: 'Foongkiatcharoen',
-  bio: "I'm a Syracuse, New York based Full Stack Web Developer, Software Engineer. I'm originally from Bangkok, Thailand and chiefly interested in modern technology. Also, I'm a grad student who has an eclectic taste in music and is passionate about action figure, RC car, coding, Internet of Things, and photography.",
+export const organizer = {
+  name: 'Theerut Foongkiatcharoen',
+  nickname: 'Top',
+  bio: "I'm Theerut, but call me Top. I'm a full stack web developer and software engineer, originally from Bangkok, Thailand, and I'm the main organizer of this community.",
   // Put a photo in client/public and write its name here, such as '/photo.jpg'.
   photo: null,
-  // Put a PDF in client/public and write its name here, such as '/resume.pdf'.
-  resume: null,
+  // The handle of your profile here, such as 'top', to link to it.
+  handle: null,
 };
 
+/**
+ * The main pages. `title` is the heading, `tabTitle` is for the browser tab and search
+ * results, `intro` is under the heading, and `description` is for search results.
+ */
+export const pages = {
+  blog: {
+    title: 'Blog',
+    tabTitle: 'Blog posts by developers',
+    intro: 'What members are learning, trying and reading about, newest first.',
+    description:
+      'Posts by developers: short guides, lessons from real projects, and news worth knowing. Read them all, or sign in and write your own.',
+  },
+  projects: {
+    title: 'Projects',
+    tabTitle: 'Projects by developers',
+    intro: 'Things members have built, from weekend experiments to tools they use every day.',
+    description:
+      'Projects built by members of the community, with what each one does and what it is made with. Get ideas, or show your own.',
+  },
+  events: {
+    title: 'Events',
+    tabTitle: 'Developer meetups, talks and workshops',
+    intro: 'Meetups, talks and workshops by members. Times are local to each event.',
+    description:
+      'Upcoming meetups, talks and workshops for developers, online and in person. See when and where, or announce your own.',
+  },
+  members: {
+    title: 'Members',
+    tabTitle: 'Developers in the community',
+    intro: 'The people who write, build and organize here. Open a profile to see their work.',
+    description:
+      'Meet the developers in the community: what they work on, what they know, and everything they have published here.',
+  },
+  about: {
+    title: 'About the community',
+    tabTitle: 'About the community',
+    intro: 'For developers who like to make things, and to hear how other people make theirs.',
+    description:
+      'What the community is for, how to take part, how members treat each other, and who organizes it.',
+  },
+};
+
+/** The text of the browser tab, and the title in search results. */
+export const tabTitle = title => `${title} | ${site.name}`;
+export const homeTitle = `${site.name} | ${site.headline}`;
+
 export const about = {
-  title: "Who's Theerut Foongkiatcharoen?",
-  subtitle: 'Last name Ever, First name Greatest',
-  facts: [
-    "My nick name's Top. Shy at first but if you get to know me I'm the life of the party. Didn't we match on tinder?",
-    "I'm originally from Bangkok, Thailand.",
-    'I now live in Syracuse, NY.',
-    "Know you got a roommate, call me when there's no one there",
-    'I enjoy writing code and learning new technology.',
-    'I watch lots of movies and tv-series.',
-    'I seriously began teaching myself coding when I first came to the U.S.',
-    'I stay productive when I make my own schedule.',
-    'I love making new friends and meeting new people of different cultures.',
+  activities: [
+    {
+      title: 'Write',
+      text: 'Share something you learned, tried or got wrong. A short post about one small thing helps more than a perfect one you never finish.',
+      to: '/blog',
+      linkText: 'Read the blog',
+    },
+    {
+      title: 'Build',
+      text: 'Show a project, finished or not, and say what it is built with. Someone else may be stuck on the part you just solved.',
+      to: '/projects',
+      linkText: 'See the projects',
+    },
+    {
+      title: 'Meet',
+      text: 'Come to a meetup, talk or workshop, online or near you. Or add one of your own: two people and a table are enough.',
+      to: '/events',
+      linkText: 'Find an event',
+    },
+  ],
+  guidelines: [
+    'Be kind. Talk about the work, not the person.',
+    "Share your own work, and say so when something is someone else's.",
+    'Questions from beginners are good questions.',
+    'No advertising, and no posts only to sell something.',
+  ],
+  questions: [
+    {
+      question: 'Who can join?',
+      answer:
+        'Anyone who writes code, or wants to learn. Students and beginners are as welcome as people who have done it for years.',
+    },
+    {
+      question: 'Do I need an account?',
+      answer: 'Not to read. You sign in with Google when you want to publish a post, a project or an event.',
+    },
+    {
+      question: 'Who can change what I publish?',
+      answer: 'Only you. Everything you publish has your name on it, and only you can edit or delete it.',
+    },
+    {
+      question: 'What happens if I leave?',
+      answer:
+        'You can delete your account from the dashboard, which also removes your profile. Your posts, projects and events stay with your name on them, so delete those first if you want them gone.',
+    },
   ],
 };

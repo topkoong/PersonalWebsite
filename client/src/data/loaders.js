@@ -13,28 +13,32 @@ export const loadPosts = loadFrom('/posts');
 export const loadPost = loadFrom('/posts/:id');
 export const loadProjects = loadFrom('/projects');
 export const loadProject = loadFrom('/projects/:id');
+export const loadEvents = loadFrom('/events');
+export const loadEvent = loadFrom('/events/:id');
 export const loadProfiles = loadFrom('/profiles');
 export const loadOwnProfile = loadFrom('/profile');
 
 export async function loadHome() {
-  const [posts, projects, profiles] = await Promise.all([
+  const [posts, projects, events, profiles] = await Promise.all([
     api.get('/posts'),
     api.get('/projects'),
+    api.get('/events'),
     api.get('/profiles'),
   ]);
-  return { posts, projects, profiles };
+  return { posts, projects, events, profiles };
 }
 
 /** A profile page shows the person, and everything they published. */
 export async function loadProfile({ params }) {
   const profile = await api.get(fillPath('/profiles/:handle', params));
   const userId = profile.user?.id;
-  if (!userId) return { profile, posts: [], projects: [] };
-  const [posts, projects] = await Promise.all([
+  if (!userId) return { profile, posts: [], projects: [], events: [] };
+  const [posts, projects, events] = await Promise.all([
     api.get(`/posts?author=${userId}`),
     api.get(`/projects?author=${userId}`),
+    api.get(`/events?author=${userId}`),
   ]);
-  return { profile, posts, projects };
+  return { profile, posts, projects, events };
 }
 
 /** Wraps a loader so that visitors are sent to the sign-in page instead. */

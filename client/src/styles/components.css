@@ -109,12 +109,6 @@
   gap: var(--space-6);
 }
 
-.resume {
-  width: 100%;
-  height: 80vh;
-  border: 1px solid var(--color-border);
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -161,6 +155,32 @@
 .button-danger:hover {
   border-color: var(--color-danger);
   background: var(--color-danger);
+  color: var(--color-background);
+}
+
+/* Icon buttons, in the editor and on the board. */
+.tool-button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.tool-button:hover {
+  background: var(--color-border);
+}
+.tool-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: transparent;
+}
+.tool-button[aria-pressed='true'] {
+  background: var(--color-accent);
   color: var(--color-background);
 }
 
@@ -256,4 +276,82 @@
   margin-block: 2em;
   border: 0;
   border-top: 1px solid var(--color-border);
+}
+
+/* Events */
+.events li + li {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+.event {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.event-date {
+  padding: var(--space-2) 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-small);
+  color: var(--color-heading);
+  font: 400 1.75rem/1 var(--font-display);
+  text-align: center;
+}
+.event-date span {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--color-accent);
+  font: 700 0.75rem/1.2 var(--font-mono);
+  text-transform: uppercase;
+}
+.event h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+/* The whole event is the link. */
+.event h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.event:hover h3 {
+  color: var(--color-accent);
+}
+.event-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+}
+.event-facts dt {
+  color: var(--color-text-muted);
+}
+.event-facts dd {
+  margin: 0;
+}
+
+.questions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--space-8);
+  margin: 0;
+}
+.questions dt {
+  color: var(--color-heading);
+  font: 700 1.25rem/1.3 var(--font-sans);
+}
+.questions dd {
+  margin: var(--space-2) 0 0;
+}
+
+.activity {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  align-content: start;
+}
+.activity h3 {
+  font: 400 2.5rem/1 var(--font-display);
 }

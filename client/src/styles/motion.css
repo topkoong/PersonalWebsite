@@ -1,0 +1,83 @@
+/* All movement on the site, except the board on Home (components/home/ledBoard.js).
+   Nothing here runs for people who ask their device for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The headline on Home arrives word by word. */
+  .hero h1 span {
+    display: inline-block;
+    animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--index) * 60ms);
+  }
+  .hero-text > :not(h1) {
+    animation: rise 0.7s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  /* Pointing at a story lifts its picture off a block of color. */
+  .story > img {
+    transition:
+      translate 0.2s,
+      box-shadow 0.2s;
+  }
+  .story:not(.story-lead):hover > img {
+    translate: -4px -4px;
+    box-shadow: 4px 4px 0 var(--color-accent);
+  }
+  .button,
+  .event-date {
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      border-color 0.15s;
+  }
+  .event:hover .event-date {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-background);
+  }
+  .event:hover .event-date span {
+    color: inherit;
+  }
+
+  /* On Home, things arrive as they are scrolled into view. */
+  @supports (animation-timeline: view()) {
+    .home :is(.story-row, .story-card, .event, .people li, .organizer) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .section-heading::before {
+      transform-origin: left;
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+  }
+
+  /* A story's picture grows into the picture on its page. The rest fades. */
+  .article-image {
+    view-transition-name: cover;
+  }
+  ::view-transition-group(cover) {
+    animation-duration: 0.45s;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1.75rem;
+  }
+}
+@keyframes draw {
+  from {
+    scale: 0 1;
+  }
+}

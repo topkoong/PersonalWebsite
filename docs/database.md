@@ -3,22 +3,36 @@
 MongoDB, through Mongoose. The models in [`server/src/models`](../server/src/models) are the source of
 truth, and this page explains them.
 
+- [The collections and how they connect](#collections)
+- [Every relationship, one by one](#every-relationship-one-by-one)
+- [What happens when something is deleted](#what-happens-when-something-is-deleted)
+- [Reading related records in code](#reading-related-records-in-code)
+- [Why it looks like this](#why-it-looks-like-this)
+- [Converting an old database](#converting-an-old-database)
+
 ## Collections
+
+Everything hangs on `users`. A person has an account, and everything else points back to it.
 
 ```mermaid
 erDiagram
-  users ||--o| profiles : "has at most one"
-  users ||--o{ posts : "writes"
-  users ||--o{ projects : "builds"
-  users ||--o{ images : "uploads"
+  users ||--o| profiles : "is described by"
+  users |o--o{ posts : "writes"
+  users |o--o{ projects : "builds"
+  users |o--o{ events : "hosts"
+  users |o--o{ images : "uploads"
+  users |o..o{ sessions : "is signed in with"
+  images |o..o{ posts : "is shown in"
+  images |o..o{ projects : "is shown in"
   users {
-    ObjectId _id
+    ObjectId _id PK
     string googleId "unique, never sent to the browser"
     string displayName
     string avatarUrl
   }
   profiles {
-    ObjectId user "unique"
+    ObjectId _id PK
+    ObjectId user FK "unique"
     string handle "unique"
     string status
     string[] skills
@@ -32,7 +46,8 @@ erDiagram
     object[] education
   }
   posts {
-    ObjectId author
+    ObjectId _id PK
+    ObjectId author FK
     string authorName
     string title
     string tag
@@ -41,7 +56,8 @@ erDiagram
     string coverImageAlt
   }
   projects {
-    ObjectId author
+    ObjectId _id PK
+    ObjectId author FK
     string authorName
     string title
     string[] technologies
@@ -49,33 +65,121 @@ erDiagram
     string coverImageUrl
     string coverImageAlt
   }
+  events {
+    ObjectId _id PK
+    ObjectId author FK
+    string authorName
+    string title
+    date startsAt
+    date endsAt
+    string timeZone "such as Asia/Bangkok"
+    string location
+    string signUpUrl
+    string description
+  }
   images {
-    ObjectId owner
+    ObjectId _id PK
+    ObjectId owner FK
     string contentType
     binary data
   }
+  sessions {
+    string _id PK
+    date expires
+    string session "JSON, holds the user's id"
+  }
 ```
 
-Every record also has `createdAt` and `updatedAt`, which Mongoose fills in. A sixth collection,
-`sessions`, holds who is signed in on which browser. The `connect-mongo` library manages it.
+How to read the lines:
+
+| Sign | Means |
+| --- | --- |
+| `\|\|` | exactly one |
+| `o\|` | none or one |
+| `o{` | none, one or many |
+| Solid line | The record holds the other one's id, in the field marked FK |
+| Dotted line | A loose link: an address or a piece of text that contains the id |
+
+Every record also has `createdAt` and `updatedAt`, which Mongoose fills in. `sessions` is different: the
+`connect-mongo` library manages it, and removes a session when it expires.
 
 An item in `experience` has `title`, `company`, `location`, `startDate`, `endDate` and `description`. An
 item in `education` has `school`, `degree`, `fieldOfStudy`, `startDate`, `endDate` and `description`. An
 empty `endDate` means "until now".
+
+## Every relationship, one by one
+
+| From | Field | To | How many | Required |
+| --- | --- | --- | --- | :-: |
+| `profiles` | `user` | `users._id` | A user has no profile or one. A profile has one user | ✓ |
+| `posts` | `author` | `users._id` | A user writes any number of posts. A post has one author | ✓ |
+| `projects` | `author` | `users._id` | The same | ✓ |
+| `events` | `author` | `users._id` | The same. The author is the host | ✓ |
+| `images` | `owner` | `users._id` | A user uploads any number of pictures. A picture has one owner | ✓ |
+| `posts`, `projects` | `coverImageUrl` | `images._id` | None or one, as the address `/api/images/<id>` | |
+| `posts` | `body` | `images._id` | Any number, as addresses inside the HTML | |
+| `sessions` | `session` | `users._id` | None when nobody is signed in on that browser. A user can be signed in on many | |
+
+Three things that are easy to assume, and not so:
+
+- **Events have no pictures and no list of guests.** An event connects only to its host. `signUpUrl` leads
+  to a page somewhere else.
+- **Posts, projects and events don't connect to each other**, only through the person who published them.
+  That is how a profile page collects someone's work.
+- **`tag`, `technologies` and `skills` are plain text**, not records of their own.
+
+MongoDB doesn't check these links. A relational database would refuse a post whose author doesn't exist,
+while here the server's code makes sure of it: it takes the author from the account that is signed in.
+
+## What happens when something is deleted
+
+| Deleted | Also deleted | Stays |
+| --- | --- | --- |
+| An account | Its profile | Posts, projects and events. `author` then points to nobody, and `authorName` still shows the name. Pictures stay too |
+| A post or project | Its pictures, if its author uploaded them. The server doesn't check whether another post shows the same picture | |
+| An event | Nothing | |
+| A job or school | Nothing. It is part of the profile | |
+
+This is why the diagram shows "none or one" user for posts, projects, events and pictures. A person who
+signs in again after deleting the account gets a new one, and the old posts are not connected to it.
+
+## Reading related records in code
+
+`populate` is Mongoose's word for swapping an id for the record it points to. The API answers with the
+author already filled in:
+
+```js
+Post.findById(id).populate({
+  path: 'author', // users, through posts.author
+  select: 'displayName avatarUrl',
+  populate: { path: 'profile', select: 'handle user' }, // profiles, through profiles.user
+});
+```
+
+`profile` isn't stored on the user. It is a *virtual* field in
+[`User.js`](../server/src/models/User.js), which finds the profile whose `user` is this account.
+
+To go the other way, from a person to their work, search by `author`:
+
+```js
+Event.find({ author: userId });
+```
 
 ## Why it looks like this
 
 - **`author` and `authorName`.** `author` is the user's id. When posts are read, the server swaps it for
   the person's current name, picture and handle. `authorName` is a copy for when the account is deleted,
   because the post stays.
+- **An event has exact moments and a `timeZone`.** The moments put events in order anywhere in the world.
+  The zone is needed to show the time on the clock of the place.
 - **Experience and education are inside the profile**, because they are never shown without it.
 - **A picture is a separate record** with an address of its own, so a list of posts stays small and
   browsers can keep the pictures.
 - **`_id` becomes `id`** in every answer of the API. `_id` is MongoDB's own habit, and the browser
   shouldn't have to know which database is used.
 
-Indexes: `createdAt` and `author` on posts and projects, and unique ones on `googleId`, `user` and
-`handle`.
+Indexes: `author` on posts, projects and events, `createdAt` on posts and projects, and unique ones on
+`googleId`, `user` and `handle`.
 
 ## Converting an old database
 

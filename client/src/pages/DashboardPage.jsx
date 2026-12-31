@@ -21,6 +21,9 @@ export function DashboardPage() {
           <Link className="button" to="/projects/new">
             Add a project
           </Link>
+          <Link className="button" to="/events/new">
+            Add an event
+          </Link>
         </>
       }
     >
@@ -29,7 +32,7 @@ export function DashboardPage() {
       ) : (
         <section>
           <h2>Your profile</h2>
-          <p>You don't have a profile yet. Create one to appear on the People page.</p>
+          <p>You don't have a profile yet. Create one to appear on the Members page.</p>
           <Link className="button button-primary" to="profile">
             Create your profile
           </Link>
@@ -37,7 +40,7 @@ export function DashboardPage() {
       )}
       <section>
         <h2>Account</h2>
-        <p>Deleting your account removes your profile and signs you out. Your posts and projects stay.</p>
+        <p>Deleting your account removes your profile and signs you out. What you published stays.</p>
         <DeleteButton
           action="delete-account"
           label="Delete my account"

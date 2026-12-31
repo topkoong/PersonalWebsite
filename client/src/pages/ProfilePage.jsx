@@ -1,22 +1,26 @@
 import { Link, useLoaderData } from 'react-router';
+import { EventList } from '../components/events/EventList.jsx';
 import { Page } from '../components/layout/Page.jsx';
 import { SectionHeading } from '../components/layout/SectionHeading.jsx';
 import { Avatar } from '../components/people/Avatar.jsx';
 import { GithubRepos } from '../components/people/GithubRepos.jsx';
 import { Timeline } from '../components/people/Timeline.jsx';
 import { StoryGrid } from '../components/stories/StoryGrid.jsx';
+import { splitEvents } from '../utils/events.js';
 import { describeJob } from '../utils/format.js';
 import { SOCIAL_SITES } from '../utils/socialSites.js';
 import { postToStory, projectToStory } from '../utils/stories.js';
 
 /** /profiles/:handle: a person, and everything they published. */
 export function ProfilePage() {
-  const { profile, posts, projects } = useLoaderData();
+  const { profile, posts, projects, events } = useLoaderData();
   const name = profile.user?.displayName ?? profile.handle;
   const links = [
     ['Website', profile.websiteUrl],
     ...Object.entries(SOCIAL_SITES).map(([key, label]) => [label, profile.socialLinks?.[key]]),
   ].filter(([, url]) => /^https?:\/\//.test(url));
+
+  const { upcoming, past } = splitEvents(events);
 
   return (
     <Page
@@ -26,7 +30,12 @@ export function ProfilePage() {
       <div className="person">
         <Avatar user={profile.user} />
         <div>
-          {profile.bio && <p className="preserve-lines bio">{profile.bio}</p>}
+          {profile.bio && (
+            <>
+              <h2>About {name}</h2>
+              <p className="preserve-lines bio">{profile.bio}</p>
+            </>
+          )}
           {links.length > 0 && (
             <p className="inline-links">
               {links.map(([label, url]) => (
@@ -48,6 +57,12 @@ export function ProfilePage() {
         <section>
           <SectionHeading title="Projects" text={`by ${name}`} />
           <StoryGrid stories={projects.map(projectToStory)} headingLevel="h3" />
+        </section>
+      )}
+      {events.length > 0 && (
+        <section>
+          <SectionHeading title="Events" text={`by ${name}`} />
+          <EventList events={[...upcoming, ...past]} />
         </section>
       )}
       {profile.skills.length > 0 && (
@@ -79,7 +94,7 @@ export function ProfilePage() {
         </div>
       )}
       {profile.githubUsername && <GithubRepos username={profile.githubUsername} />}
-      <Link to="/profiles">Back to all people</Link>
+      <Link to="/profiles">Back to all members</Link>
     </Page>
   );
 }

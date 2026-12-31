@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { BubbleMenu } from '@tiptap/react/menus';
 import { Link } from 'lucide-react';
 import { InlineInput } from './InlineInput.jsx';
-import { ToolButton, ToolButtons } from './ToolButton.jsx';
+import { ToolButton } from '../ToolButton.jsx';
+import { ToolButtons } from './ToolButtons.jsx';
 import { INLINE_TOOLS } from './tools.js';
 
 function shouldShow({ editor, element, state }) {

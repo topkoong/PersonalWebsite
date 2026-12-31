@@ -1,0 +1,49 @@
+/* The top of Home: the moving board, and the headline below it. */
+.hero {
+  padding-top: var(--space-6);
+}
+.board {
+  position: relative;
+}
+.board canvas {
+  display: block;
+  width: 100%;
+  height: clamp(9rem, 24vw, 20rem);
+  /* Lets a finger scroll the page as usual. */
+  touch-action: pan-y;
+}
+.board .tool-button {
+  position: absolute;
+  /* Below the board, so it never covers a word. */
+  top: 100%;
+  right: var(--page-gutter);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-background);
+}
+.hero-text {
+  display: grid;
+  gap: var(--space-6);
+  justify-items: start;
+  margin: 0 var(--page-gutter);
+  padding: var(--space-8) 0 var(--space-12);
+  border-bottom: 1px solid var(--color-border);
+}
+.hero h1 {
+  max-width: 14em;
+  font-size: clamp(3rem, 7vw, 6rem);
+}
+.hero .intro {
+  max-width: 38em;
+}
+
+@media (min-width: 64rem) {
+  .hero-text {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    column-gap: 2.5rem;
+    align-items: end;
+  }
+  .hero h1 {
+    grid-row: span 2;
+    align-self: start;
+  }
+}

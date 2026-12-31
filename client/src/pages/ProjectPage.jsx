@@ -37,7 +37,9 @@ export function ProjectPage() {
         <h2>Built with</h2>
         <p className="reading">{project.technologies.join(', ')}</p>
       </section>
-      <Link to="/projects">Back to projects</Link>
+      <Link to="/projects" viewTransition>
+        Back to projects
+      </Link>
     </Page>
   );
 }

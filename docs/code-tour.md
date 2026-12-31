@@ -16,7 +16,8 @@ What every file does, which files use it, and what ends up on the screen. Read
 
 The repository holds two programs. The **client** (`client/`) runs in the browser and draws the
 pages. The **server** (`server/`) runs on a computer, checks what people may do, and talks to the
-database. They only meet at the addresses that start with `/api` and `/auth`.
+database. They meet at the addresses that start with `/api` and `/auth`. The server also reads one file of the
+client, `content.js`, to put the right title and description in each page it sends.
 
 ```mermaid
 flowchart LR
@@ -25,7 +26,8 @@ flowchart LR
     routes --> data["data/<br>loaders, actions"] --> apiClient["api/client.js"]
   end
   subgraph server["server/src"]
-    app["app.js"] --> serverRoutes["routes/"] --> controllers["controllers/"]
+    app["app.js"] --> pageRoutes["routes/pageRoutes.js"] --> seo["seo/"] --> models
+    app --> serverRoutes["routes/"] --> controllers["controllers/"]
     controllers --> validation["validation/"]
     controllers --> services["services/"] --> models["models/"]
     controllers --> models
@@ -94,15 +96,18 @@ name, except where the table says otherwise.
 
 ```
 HomePage
+├─ Hero                           what this place is, and how to join
+│  └─ LedBoard                    the board of lights
 ├─ LeadStory                      the newest post
 ├─ StoryList (columns)            the next four posts
 │  └─ StoryRow
 ├─ SectionHeading, StoryCard      the newest project
 ├─ StoryList → StoryRow           three more projects
-├─ SectionHeading                 who runs the site, from content.js
+├─ SectionHeading, Organizer      the main organizer, from content.js
 └─ on the right
+   ├─ EventList                   the next three events
    ├─ StoryList → StoryRow        older posts
-   └─ PeopleList → Avatar         people
+   └─ PeopleList → Avatar         members
 ```
 
 `LeadStory`, `StoryCard` and `StoryRow` are three looks of the same `Story`, in `Story.jsx`. Each has a
@@ -127,7 +132,25 @@ Page (article)
 └─ the picture and the text
 ```
 
-### An author: `ProfilePage`
+### Events: `EventsPage`, `EventPage`
+
+![The events with a name on every component](images/components/events.jpg)
+
+```
+Page
+├─ SectionHeading, EventList      coming up
+└─ SectionHeading, EventList      past events
+```
+
+![An event as its author sees it, with a name on every component](images/components/event.jpg)
+
+```
+Page (article)
+├─ DeleteButton      only for the author, next to Edit
+└─ the description, the place and the host
+```
+
+### A member: `ProfilePage`
 
 ![A profile with a name on every component](images/components/profile.jpg)
 
@@ -135,11 +158,12 @@ Page (article)
 Page
 ├─ Avatar and bio
 ├─ SectionHeading, StoryGrid      their posts, then their projects
+├─ SectionHeading, EventList      their events
 ├─ Timeline                       experience, then education
 └─ GithubRepos                    only if they gave a GitHub username
 ```
 
-### Forms: `PostFormPage`, `ProjectFormPage`, `ProfileFormPage`, `TimelineFormPage`
+### Forms: `PostFormPage`, `ProjectFormPage`, `EventFormPage`, `ProfileFormPage`, `TimelineFormPage`
 
 ![The post form with a name on every component](images/components/editor.jpg)
 
@@ -170,7 +194,7 @@ Page
 | Page | Renders |
 | --- | --- |
 | `PeoplePage` | `Page` → `PeopleList` → `Avatar` |
-| `AboutPage`, `ResumePage` | `Page`, with words from `content.js` |
+| `AboutPage` | `Page` → `SectionHeading`, `Organizer`, with words and questions from `content.js` |
 | `SignInPage` | `Page`, with a button for each way to sign in |
 | `ErrorPage`, `NotFoundPage` (in `ErrorPage.jsx`) | `Page`, inside the layout, so the menu still works |
 
@@ -184,7 +208,7 @@ All in `client/src`.
 | --- | --- | --- |
 | `main.jsx` | Starts the app: loads fonts and styles, then the router | `index.html` |
 | `routes.jsx` | Every address, with its page, loader and action. **Look here first** to find what is behind an address | `main.jsx`, tests |
-| `content.js` | The site's name, and the words on Home, About and Resume | layout, Home, About, Resume |
+| `content.js` | The community's name, the main organizer, and the words on the main pages, in tabs and in search results | layout, pages, and `seo/` on the server |
 
 ### `data/` and `api/`: getting and sending data
 
@@ -212,20 +236,25 @@ never calls the server itself.
 | `layout/SiteLayout` | The header, menu and footer around every page |
 | `layout/Page` | The frame of a page: browser title, band, heading, buttons |
 | `layout/SectionHeading` | A green line with a heading, and a link or buttons |
+| `home/Hero`, `home/LedBoard` | The top of Home: the headline and buttons, and the board with its pause button |
+| `home/ledBoard.js` | Draws the lights of the board. It knows nothing about React |
+| `events/EventList` | Events below each other, each with a large date |
 | `stories/Story` | One post or project in a list: `LeadStory`, `StoryCard`, `StoryRow` |
 | `stories/StoryList`, `stories/StoryGrid` | Many of them, as rows or as cards |
 | `stories/Byline` | Who published something, and when |
 | `people/PeopleList`, `people/Avatar` | People with their picture and job |
+| `people/Organizer` | The main organizer, on Home and About |
 | `people/Timeline` | Jobs or schools with their dates |
 | `people/GithubRepos` | Someone's newest repositories, fetched from GitHub |
 | `forms/FormPage`, `forms/Field` | A page with a form, and one input with its label and message |
 | `forms/CoverImageField` | Chooses, uploads, describes and removes a picture |
 | `forms/DeleteButton` | Asks "are you sure", then deletes |
+| `ToolButton` | A small button with an icon, in the editor and on the board |
 
 ### `components/editor/`: writing posts
 
 Built on [Tiptap 3](https://tiptap.dev), which handles the typing. These files add the look and choose
-what is allowed.
+what is allowed. The developer guide says [why it is Tiptap](developer-guide.md#why-tiptap).
 
 | File | What it does |
 | --- | --- |
@@ -234,20 +263,23 @@ what is allowed.
 | `tools.js` | The list of formatting buttons. **Add a button here** |
 | `EditorToolbar.jsx` | The buttons above the text |
 | `SelectionMenu.jsx` | The small menu above selected text or a selected picture |
-| `ToolButton.jsx`, `InlineInput.jsx` | One button, and one small input |
+| `ToolButtons.jsx`, `InlineInput.jsx` | One button for each tool, and one small input |
 
 ### `utils/` and `styles/`
 
 | File | What it does |
 | --- | --- |
 | `utils/stories.js` | Gives posts and projects one shape, so the same components can list both |
-| `utils/format.js` | Dates, periods, job descriptions, and the first words of a post |
+| `utils/events.js` | Which events are to come, and which are over |
+| `utils/format.js` | Dates, times of events, periods, job descriptions, and the first words of a post |
 | `utils/socialSites.js` | The social links a profile can have |
 | `styles/tokens.css` | Colors, fonts and spacing. See the [design system](design-system.md) |
 | `styles/base.css` | Plain elements, such as headings and links |
 | `styles/layout.css` | Header, footer, home and page frames |
 | `styles/stories.css` | Posts and projects in lists |
-| `styles/components.css`, `styles/editor.css` | Buttons, forms, people and post text, then the editor |
+| `styles/components.css`, `styles/editor.css` | Buttons, forms, events, people and post text, then the editor |
+| `styles/home.css` | The top of Home |
+| `styles/motion.css` | All movement, except the board |
 
 ## Server files
 
@@ -267,28 +299,40 @@ All in `server/src`.
 | Routes | Controller | Addresses |
 | --- | --- | --- |
 | `routes/sessionRoutes.js` | `sessionController.js` | `/api/session`, `/api/account`, `/auth/…` |
-| `routes/contentRoutes.js` | `contentController.js` | `/api/posts` and `/api/projects`. They behave the same, so they share this code |
+| `routes/contentRoutes.js` | `contentController.js` | `/api/posts`, `/api/projects` and `/api/events`. They behave the same, so they share this code |
 | `routes/profileRoutes.js` | `profileController.js` | `/api/profiles` (everyone's) and `/api/profile` (your own) |
 | `routes/imageRoutes.js` | `imageController.js` | `/api/images` |
+| `routes/pageRoutes.js` | None. It uses `seo/` | Every page, `/sitemap.xml`, `/robots.txt`, and old addresses |
 
 | File | What it does |
 | --- | --- |
 | `middleware/requireSignIn.js` | Stops a request without an account |
 | `middleware/errorHandler.js` | Turns every error into one kind of answer |
 | `validation/fields.js` | Building blocks, such as "required text" and "a web address" |
-| `validation/contentSchemas.js`, `profileSchemas.js` | What a post, project, profile, job or school may contain |
+| `validation/contentSchemas.js`, `eventSchema.js`, `profileSchemas.js` | What a post, project, event, profile, job or school may contain |
 | `services/accountService.js` | Finds or creates an account, and deletes one |
 | `services/imageService.js` | Saves a picture, and deletes pictures nobody uses any more |
 | `services/profileService.js` | Lists profiles, and finds one by handle or by user id |
+
+### `seo/`: what search engines and link previews read
+
+| File | What it does |
+| --- | --- |
+| `describePage.js` | Finds out what an address shows, and describes it: title, description, picture, or "not found". **Look here first** |
+| `structuredData.js` | The same facts in the vocabulary of schema.org, such as when an event starts |
+| `renderPage.js` | Writes the description into `index.html`, safely |
+| `sitemap.js` | Lists every page |
+| `text.js` | Turns the HTML of a post into plain text, shortens it, and makes it safe |
 
 ### Data
 
 | File | What it does |
 | --- | --- |
-| `models/User.js`, `Post.js`, `Project.js`, `Profile.js`, `Image.js` | One file for each collection. See [the database](database.md) |
-| `models/contentFields.js` | The fields posts and projects share |
+| `models/User.js`, `Post.js`, `Project.js`, `Event.js`, `Profile.js`, `Image.js` | One file for each collection. See [the database](database.md) |
+| `models/contentFields.js` | The fields that posts, projects and events share, and the cover picture |
 | `models/schemaOptions.js` | Dates on every record, and `id` instead of `_id` in answers |
-| `database/seed.js`, `sampleData.js`, `samples/` | The sample people, posts, projects and pictures |
+| `database/sampleContent/` | The words of the sample people, posts, projects and events. **Add samples here** |
+| `database/seed.js`, `sampleData.js`, `samples/` | Turns those words into records and saves them, with the pictures in `samples/`. Events are dated from today, so some are always to come |
 | `database/migrate.js` | Converts a database with the 2018 names |
 
 ## Tests and tools
@@ -296,7 +340,7 @@ All in `server/src`.
 | File | What it does |
 | --- | --- |
 | `client/test/`, `server/test/`, `e2e/` | See [testing](testing.md) |
-| `e2e/docs/` | Takes the pictures in these documents |
+| `e2e/docs/` | Takes the pictures in these documents, and `client/public/share.jpg` for shared links |
 | `vitest.config.js`, `playwright.config.js` | Settings of the tests |
 | `eslint.config.js`, `.prettierrc.json` | Finding mistakes, and formatting |
 | `start-local.sh` | Installs, builds and runs the site in one go |

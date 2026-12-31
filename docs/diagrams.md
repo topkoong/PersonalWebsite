@@ -10,7 +10,7 @@ they can be edited here and GitHub draws them.
 - [Sequence: publishing a post](#sequence-publishing-a-post)
 
 There are more in other documents: [how the folders connect](code-tour.md#how-it-fits-together),
-[what renders where](code-tour.md#what-renders-where), and [the database](database.md#collections). The
+[what renders where](code-tour.md#what-renders-where), and [how the database collections relate](database.md#collections). The
 [user journey](user-journey.md) also exists with screenshots.
 
 ## System architecture
@@ -26,15 +26,15 @@ flowchart TB
   subgraph server["Express server (server/)"]
     session["Session<br>who is signed in"]
     auth["Sign-in<br>/auth and /api/session"]
-    api["Posts, projects, profiles,<br>pictures<br>/api"]
+    api["Posts, projects, events,<br>profiles, pictures<br>/api"]
     checks["Checks<br>signed in, author,<br>valid fields"]
-    files["Built front end<br>client/dist"]
+    files["Pages<br>client/dist, with a title and<br>description for each"]
     session --> auth
     session --> api
     api --> checks
   end
 
-  db[("MongoDB<br>users, sessions, profiles,<br>posts, projects, images")]
+  db[("MongoDB<br>users, sessions, profiles,<br>posts, projects, events, images")]
   google["Google sign-in"]
   github["GitHub API"]
 
@@ -44,10 +44,12 @@ flowchart TB
   session <--> db
   auth <--> db
   checks <--> db
+  files -- "looks up the post,<br>event or person" --> db
   pages -- "public repositories<br>on a profile" --> github
 ```
 
 There is one server and one database. The server sends the front end to the browser,
+with a title and description for [search engines](developer-guide.md#search-engines-and-shared-links),
 and the front end then asks the same server for data.
 
 During `npm run dev`, Vite serves the front end on port 3000 instead, and passes
@@ -57,33 +59,37 @@ During `npm run dev`, Vite serves the front end on port 3000 instead, and passes
 
 ```mermaid
 flowchart LR
-  home(["Open the site<br>Home: the latest posts<br>and projects"])
+  home(["Open the site<br>Home: the latest posts,<br>projects and events"])
   home --> about
   home -- "to publish" --> signin["Sign in<br>with Google"] --> dashboard
 
   subgraph visitor["Anyone can read, without an account"]
-    about["About and Resume"]
+    about["About the community"]
     projects["Projects"] --> project["Read a project"]
     blog["Blog"] --> post["Read a post"]
-    people["People"] --> profile["Author's profile<br>and everything they published"]
+    events["Events"] --> event["See when and where"]
+    people["Members"] --> profile["Member's profile<br>and everything they published"]
     project -- "author's name" --> profile
     post -- "author's name" --> profile
+    event -- "host's name" --> profile
   end
   home --> projects
   home --> blog
+  home --> events
   home --> people
 
-  subgraph member["Signed-in people can publish"]
+  subgraph member["Members can publish"]
     dashboard["Dashboard"]
     dashboard --> own["Create or edit<br>your profile"] --> history["Add experience<br>and education"]
     dashboard --> write["Write a post"] --> manage["Edit or delete<br>what you published"]
     dashboard --> add["Add a project"] --> manage
+    dashboard --> addEvent["Add an event"] --> manage
     dashboard --> leave["Sign out, or<br>delete your account"]
   end
 ```
 
-New posts, projects and profiles show up on the pages anyone can read. Reading needs no account. Deleting an
-account removes the profile, while its posts and projects stay on the site.
+New posts, projects, events and profiles show up on the pages anyone can read. Reading needs no account. Deleting an
+account removes the profile, while its posts, projects and events stay on the site.
 
 ## Sequence: signing in
 
@@ -112,7 +118,7 @@ sequenceDiagram
   browser-->>person: Dashboard
 ```
 
-Without Google keys, `DEV_LOGIN=true` replaces the Google steps with a choice of sample people.
+`DEV_LOGIN=true` adds a choice of sample people, which skips the Google steps.
 That works only on your own computer.
 
 ## Sequence: publishing a post
@@ -151,5 +157,5 @@ sequenceDiagram
   end
 ```
 
-Projects and profiles are saved the same way. For edits and deletions, the server also
+Projects, events and profiles are saved the same way. For edits and deletions, the server also
 looks for one with both that id and that author. If there is none, it answers 404.

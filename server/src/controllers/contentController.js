@@ -10,7 +10,7 @@ const withAuthor = query =>
   });
 
 /**
- * Posts and projects behave the same, so both use this. `Model` is where they are
+ * Posts, projects and events behave the same, so all use this. `Model` is where they are
  * stored, and `schema` is what the browser may send.
  */
 export function createContentController(Model, schema) {

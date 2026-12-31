@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '../src/config/environment.js';
 import { Profile } from '../src/models/Profile.js';
+import { sampleUsers } from '../src/database/sampleData.js';
 import { User } from '../src/models/User.js';
 import { createPassport } from '../src/config/passport.js';
 import { findOrCreateGoogleUser } from '../src/services/accountService.js';
@@ -14,7 +15,7 @@ test('signing in and out changes the session', async () => {
   const agent = await signInAs(mali);
   const signedIn = await agent.get('/api/session').expect(200);
   expect(signedIn.body.user).toMatchObject({ id: mali._id, displayName: mali.displayName });
-  expect(signedIn.body.sampleUsers).toHaveLength(4);
+  expect(signedIn.body.sampleUsers).toHaveLength(sampleUsers.length);
 
   await agent.delete('/api/session').expect(204);
   const signedOut = await agent.get('/api/session');
@@ -26,21 +27,36 @@ test('an unknown sample id signs in the first sample person', async () => {
   expect((await agent.get('/api/session')).body.user.id).toBe(mali._id);
 });
 
-test('with Google keys, signing in goes to Google and samples are not offered', async () => {
+test('with Google keys, signing in goes to Google and back to this site', async () => {
   const googleApp = createApp(
-    loadConfig({ GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'secret', DEV_LOGIN: 'true' })
+    loadConfig({ GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'secret', SITE_URL: 'https://example.com/' })
   );
   const { body } = await request(googleApp).get('/api/session').expect(200);
-  expect(body).toEqual({ user: null, signInUrl: '/auth/google', sampleUsers: [] });
+  expect(body).toEqual({ user: null, googleSignInUrl: '/auth/google', sampleUsers: [] });
   const { headers } = await request(googleApp).get('/auth/google').expect(302);
-  expect(headers.location).toMatch(/^https:\/\/accounts\.google\.com\//);
+  const address = new URL(headers.location);
+  expect(address.host).toBe('accounts.google.com');
+  expect(address.searchParams.get('redirect_uri')).toBe('https://example.com/auth/google/callback');
+});
+
+test('on your own computer, sample people are offered next to Google', async () => {
+  const both = { GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'secret', DEV_LOGIN: 'true' };
+  const { body } = await request(createApp(loadConfig(both)))
+    .get('/api/session')
+    .expect(200);
+  expect(body.googleSignInUrl).toBe('/auth/google');
+  expect(body.sampleUsers[0]).toEqual({
+    id: mali._id,
+    displayName: mali.displayName,
+    signInUrl: `/auth/dev/${mali._id}`,
+  });
 });
 
 test('without any way to sign in, there is no address for it', async () => {
   const { body } = await request(createApp(loadConfig({})))
     .get('/api/session')
     .expect(200);
-  expect(body.signInUrl).toBeNull();
+  expect(body).toEqual({ user: null, googleSignInUrl: null, sampleUsers: [] });
 });
 
 test('a Google account is created once, then kept up to date', async () => {
