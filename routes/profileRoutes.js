@@ -29,7 +29,7 @@ module.exports = app => {
 
   app.get("/api/profile/handle/:handle", async (req, res) => {
     const profile = await Profile.findOne({
-      _user: req.user.id
+      handle: req.params.handle
     });
     res.send(profile);
   });
