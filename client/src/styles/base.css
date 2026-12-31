@@ -1,51 +1,78 @@
-/* Colors, type and plain HTML elements. The site is dark at all times. */
-:root {
-  color-scheme: dark;
-
-  --black: #131313;
-  --raised: #242424;
-  --line: #3a3a3a;
-  --field-line: #8a8a8a;
-  --white: #fff;
-  --text: #e9e9e9;
-  --text-soft: #a3a3a3;
-  --mint: #3df5c4;
-  --coral: #dd3f4b; /* the 2018 site's header, a little deeper so white text is readable */
-  --danger: #ff8a8f;
-
-  --display: 'Anton', Impact, sans-serif;        /* large headlines */
-  --sans: 'Hanken Grotesk Variable', system-ui, sans-serif; /* headlines, menus, forms */
-  --serif: 'Newsreader Variable', Georgia, serif; /* reading text */
-  --mono: 'Space Mono', monospace;                /* buttons and small labels */
-
-  /* Space at the sides. It grows on wide screens, so everything shares one left edge. */
-  --edge: max(clamp(1rem, 4vw, 3rem), (100vw - 80rem) / 2);
+/* Plain HTML elements, before any class. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
-
-*, *::before, *::after { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: var(--black);
-  color: var(--text);
-  font: 400 1.0625rem/1.5 var(--sans);
+  background: var(--color-background);
+  color: var(--color-text);
+  font: 400 1.0625rem/1.5 var(--font-sans);
   overflow-wrap: break-word;
 }
 
-h1, h2, h3 { margin: 0; color: var(--white); font-weight: 700; line-height: 1.15; text-wrap: balance; }
-h1 { font: 400 clamp(3rem, 9vw, 6rem)/1 var(--display); }
-h2 { font-size: 1.5rem; }
-h3 { font-size: 1.25rem; }
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--color-heading);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+h1 {
+  font: 400 clamp(3rem, 9vw, 6rem)/1 var(--font-display);
+}
+h2 {
+  font-size: 1.5rem;
+}
+h3 {
+  font-size: 1.25rem;
+}
 
-p { margin: 0; }
-ul { margin: 0; padding: 0; list-style: none; }
-img { display: block; max-width: 100%; }
+p {
+  margin: 0;
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
 
-a { color: var(--white); text-decoration-color: var(--mint); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-a:hover { color: var(--mint); }
+a {
+  color: var(--color-heading);
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  color: var(--color-accent);
+}
 
-:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
 
-button, input, select, textarea { font: inherit; color: inherit; }
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
 
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

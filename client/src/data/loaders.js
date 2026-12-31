@@ -1,0 +1,55 @@
+// Loaders fetch what a page needs before it shows. Pages read it with useLoaderData().
+import { redirect } from 'react-router';
+import { api, ApiError } from '../api/client.js';
+import { fillPath } from './paths.js';
+
+const loadFrom =
+  path =>
+  ({ params }) =>
+    api.get(fillPath(path, params));
+
+export const loadSession = loadFrom('/session');
+export const loadPosts = loadFrom('/posts');
+export const loadPost = loadFrom('/posts/:id');
+export const loadProjects = loadFrom('/projects');
+export const loadProject = loadFrom('/projects/:id');
+export const loadProfiles = loadFrom('/profiles');
+export const loadOwnProfile = loadFrom('/profile');
+
+export async function loadHome() {
+  const [posts, projects, profiles] = await Promise.all([
+    api.get('/posts'),
+    api.get('/projects'),
+    api.get('/profiles'),
+  ]);
+  return { posts, projects, profiles };
+}
+
+/** A profile page shows the person, and everything they published. */
+export async function loadProfile({ params }) {
+  const profile = await api.get(fillPath('/profiles/:handle', params));
+  const userId = profile.user?.id;
+  if (!userId) return { profile, posts: [], projects: [] };
+  const [posts, projects] = await Promise.all([
+    api.get(`/posts?author=${userId}`),
+    api.get(`/projects?author=${userId}`),
+  ]);
+  return { profile, posts, projects };
+}
+
+/** Wraps a loader so that visitors are sent to the sign-in page instead. */
+export const signedInOnly =
+  (loader = () => null) =>
+  async args => {
+    const { user } = await api.get('/session');
+    if (!user) throw redirect('/sign-in');
+    return loader(args, user);
+  };
+
+/** Like signedInOnly, and shows "Page not found" for things someone else published. */
+export const authorOnly = loader =>
+  signedInOnly(async (args, user) => {
+    const item = await loader(args);
+    if (item.author?.id !== user.id) throw new ApiError(404);
+    return item;
+  });

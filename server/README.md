@@ -4,34 +4,35 @@ An [Express](https://expressjs.com) app that stores data in MongoDB through
 [Mongoose](https://mongoosejs.com) and signs people in with
 [Passport](https://www.passportjs.org).
 
-## Files
+## Folders
+
+A request goes through them in this order.
 
 ```
 src/
-  index.js          connects to MongoDB and starts listening
-  app.js            puts the app together, in the order requests pass through it
-  config.js         reads the environment variables
-  auth.js           Google sign-in
-  schemas.js        what each request may contain, checked with Zod
-  models/           how each kind of record is stored
-  routes/
-    auth.js             session, sign in, sign out
-    ownedCollection.js  posts and projects, which work the same way
-    profiles.js         profiles, with their experience and education
-    images.js           pictures: adding, showing, and cleaning up unused ones
-  middleware/       the sign-in check and error answers
-  sampleData.js     made-up people, posts and projects
-  samples/          their pictures
-  seed.js           adds or removes them
-test/api.test.js    tests of the whole API
+  index.js        connects to MongoDB and starts listening
+  app.js          puts the app together
+  config/         settings, and Google sign-in
+  routes/         which address leads to which function
+  middleware/     the sign-in check, and error answers
+  controllers/    answers a request
+  validation/     what a request may contain, checked with Zod
+  services/       work that takes several steps
+  models/         what each record looks like in MongoDB
+  database/       sample data, and converting old databases
+test/             tests of the API. See docs/testing.md
 ```
+
+The [code tour](../docs/code-tour.md#server-files) explains every file, and
+[the database](../docs/database.md) every field.
 
 ## API
 
 | Address | Methods | Who |
 | --- | --- | --- |
 | `/api/session` | GET | anyone |
-| `/api/logout` | POST | anyone |
+| | DELETE | anyone, signs out |
+| `/api/account` | DELETE | signed in, deletes their account and profile |
 | `/api/posts`, `/api/projects` | GET | anyone |
 | | POST | signed in |
 | `/api/posts/:id`, `/api/projects/:id` | GET | anyone |
@@ -40,12 +41,27 @@ test/api.test.js    tests of the whole API
 | `/api/images/:id` | GET | anyone |
 | `/api/profiles`, `/api/profiles/:handle` | GET | anyone |
 | `/api/profile` | GET, PUT | signed in, their own |
-| `/api/profile` | DELETE | signed in, deletes their account and profile |
 | `/api/profile/experience`, `/api/profile/education` | POST | signed in, their own |
 | `/api/profile/experience/:id`, `/api/profile/education/:id` | DELETE | signed in, their own |
 
-`/api/posts?user=<id>` and `/api/projects?user=<id>` give what one person published.
-Posts and projects arrive with their owner's name, picture and profile handle in `_user`.
+`/api/posts?author=<user id>` and `/api/projects?author=<user id>` give what one person published. A post
+looks like this. `author` is `null` when the account was deleted, and `authorName` stays.
+
+```json
+{
+  "id": "66f0…",
+  "title": "The trash cans have learned to drive",
+  "tag": "Robots",
+  "body": "<p>About 2.7 million people…</p>",
+  "coverImageUrl": "/api/images/66f1…",
+  "coverImageAlt": "",
+  "author": { "id": "66e9…", "displayName": "Kenji Sample", "avatarUrl": "", "handle": "kenji" },
+  "authorName": "Kenji Sample",
+  "createdAt": "2026-12-28T09:00:00.000Z",
+  "updatedAt": "2026-12-28T09:00:00.000Z"
+}
+```
+
 `/api/profiles/:handle` also accepts a user's id, for people without a profile.
 
 Errors look like this. `fields` is there only when particular fields need fixing.
@@ -54,27 +70,13 @@ Errors look like this. `fields` is there only when particular fields need fixing
 { "message": "Please check the highlighted fields", "fields": { "title": "Title is required" } }
 ```
 
-## Data
-
-| Collection | Holds | Belongs to |
-| --- | --- | --- |
-| `users` | Google id, name and picture | |
-| `blogposts` | title, author, tag, HTML body, picture address, date | a user, through `_user` |
-| `projects` | title, technology, description, creator, picture address, date | a user, through `_user` |
-| `profiles` | handle, status, skills, links, experience, education | a user, through `_user` |
-| `images` | the picture files | a user, through `_user` |
-| `sessions` | who is signed in on which browser | |
-
-The names are the same as in 2018, so a database from the old site can be used by
-setting `MONGO_URI`.
-
 ## Signing in
 
 1. The browser opens `/auth/google`, and the server sends it on to Google.
 2. Google sends it back to `/auth/google/callback`.
-3. `auth.js` finds the user by Google id, or creates one.
+3. `accountService.js` finds the user by Google id, or creates one.
 4. The server saves a session in MongoDB and gives the browser a cookie with the
    session's id. The cookie lasts 30 days.
 
-Anyone with a Google account can sign in and add their own entries, as on the 2018
-site. They can't change anyone else's.
+Anyone with a Google account can sign in and publish, as on the 2018
+site. They can't change what others published.

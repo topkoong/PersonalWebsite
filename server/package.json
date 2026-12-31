@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=../.env src/index.js",
     "start": "node --env-file-if-exists=../.env src/index.js",
-    "seed": "node --env-file-if-exists=../.env src/seed.js",
-    "test": "node --test test/*.test.js"
+    "seed": "node --env-file-if-exists=../.env src/database/seed.js",
+    "migrate": "node --env-file-if-exists=../.env src/database/migrate.js"
   },
   "dependencies": {
     "connect-mongo": "^6.0.0",

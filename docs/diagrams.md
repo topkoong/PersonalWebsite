@@ -9,6 +9,10 @@ they can be edited here and GitHub draws them.
 - [Sequence: signing in](#sequence-signing-in)
 - [Sequence: publishing a post](#sequence-publishing-a-post)
 
+There are more in other documents: [how the folders connect](code-tour.md#how-it-fits-together),
+[what renders where](code-tour.md#what-renders-where), and [the database](database.md#collections). The
+[user journey](user-journey.md) also exists with screenshots.
+
 ## System architecture
 
 ```mermaid
@@ -23,14 +27,14 @@ flowchart TB
     session["Session<br>who is signed in"]
     auth["Sign-in<br>/auth and /api/session"]
     api["Posts, projects, profiles,<br>pictures<br>/api"]
-    checks["Checks<br>signed in, owner,<br>valid fields"]
+    checks["Checks<br>signed in, author,<br>valid fields"]
     files["Built front end<br>client/dist"]
     session --> auth
     session --> api
     api --> checks
   end
 
-  db[("MongoDB<br>users, sessions, profiles,<br>blogposts, projects, images")]
+  db[("MongoDB<br>users, sessions, profiles,<br>posts, projects, images")]
   google["Google sign-in"]
   github["GitHub API"]
 
@@ -137,7 +141,7 @@ sequenceDiagram
     server-->>browser: 400 with a message for each field
     browser-->>person: Messages beside the fields, text kept
   else Everything is fine
-    server->>db: Save the post with its owner
+    server->>db: Save the post with its author
     server-->>browser: 201 with the new post
     browser->>server: GET /api/posts/:id
     server->>db: Find the post
@@ -148,4 +152,4 @@ sequenceDiagram
 ```
 
 Projects and profiles are saved the same way. For edits and deletions, the server also
-looks for an entry with both that id and that owner. If there is none, it answers 404.
+looks for one with both that id and that author. If there is none, it answers 404.

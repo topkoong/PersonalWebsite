@@ -27,7 +27,8 @@ the About and Resume pages, but publishes like everyone else.
 | **Handle** | The end of a profile's address, such as `mali` in `/profiles/mali`. Unique |
 | **Post** | An article with a title, tag, formatted text and an optional picture |
 | **Project** | Something a user built: title, technologies, description and an optional picture |
-| **Owner** | The user who added a post, project, profile or picture. Stored in `_user` |
+| **Author** | The user who published a post or project |
+| **Story** | A post or project in a list. The front end shows both with the same components |
 
 ## The pages
 
@@ -45,7 +46,7 @@ the About and Resume pages, but publishes like everyone else.
 | `/projects/new`, `/projects/:id/edit` | The project form | ✓ |
 
 A visitor who opens a page that needs an account is sent to `/sign-in`. All addresses
-are in [`client/src/router.jsx`](../client/src/router.jsx).
+are in [`client/src/routes.jsx`](../client/src/routes.jsx).
 
 ## What it is built with
 
@@ -66,13 +67,14 @@ at the top installs both.
 
 ## How it works
 
-The [diagrams](diagrams.md) show this section as pictures.
+The [diagrams](diagrams.md) show this section as pictures, and the [code tour](code-tour.md) follows
+one feature through every file.
 
 ### Opening a page
 
 1. The browser asks the server for an address, such as `/blog`. It isn't an API address
    or a file, so the server sends `index.html`, which starts the React app.
-2. React Router finds the page in `router.jsx` and runs its **loader**. For `/blog`, that
+2. React Router finds the page in `routes.jsx` and runs its **loader**. For `/blog`, that
    is `GET /api/posts`. The outermost route also loads `GET /api/session`, which says
    who is signed in.
 3. The page appears once its data is there. From then on, moving between pages only
@@ -80,12 +82,12 @@ The [diagrams](diagrams.md) show this section as pictures.
 
 ### Sending a form
 
-1. The form goes to the page's **action** in `router.jsx`, which calls the API.
-2. The server checks the sign-in (`requireLogin`), then the fields (`schemas.js`).
+1. The form goes to the page's **action** in `routes.jsx`, which calls the API.
+2. The server checks the sign-in (`requireSignIn`), then the fields (`validation/`).
 3. If a field is wrong, the server answers 400 with a message for each field, and
-   `Field` in `FormPage.jsx` shows it under the right input. The rules live only on
+   `Field` shows it under the right input. The rules live only on
    the server.
-4. Otherwise the entry is saved, and React Router loads the page's data again.
+4. Otherwise it is saved, and React Router loads the page's data again.
 
 ### Signing in
 
@@ -94,12 +96,12 @@ collection. The browser gets a cookie holding only a session id. The session its
 MongoDB, so restarting the server signs nobody out.
 
 On your own computer, `DEV_LOGIN=true` replaces Google with a choice of sample people at
-`/auth/dev/<user id>`. `config.js` turns this off whenever `NODE_ENV` is `production`.
+`/auth/dev/<user id>`. `config/environment.js` turns this off whenever `NODE_ENV` is `production`.
 
 ### Authors
 
-A post stores its owner's id in `_user`. When posts are read, the server adds the
-owner's current name, picture and handle, so a changed name shows everywhere. The name is
+A post stores its author's id. When posts are read, the server adds the
+author's current name, picture and handle, so a changed name shows everywhere. The name is
 also saved on the post itself, because the post stays when an account is deleted.
 
 Every author's name leads to `/profiles/:handle`. Someone who has published but has no
@@ -110,7 +112,7 @@ profile yet still gets a page. It uses their user id in place of a handle.
 1. Choosing a file sends it straight to `POST /api/images`, before the form is saved.
 2. The server stores it in the `images` collection and answers with its address, such
    as `/api/images/66f…`.
-3. The form saves that address in the entry's `image` field, or inside the text of a post.
+3. The form saves that address in `coverImageUrl`, or inside the text of a post.
 4. When a post or project is changed or deleted, `deleteUnusedImages` removes the
    pictures it no longer uses.
 
@@ -118,14 +120,14 @@ profile yet still gets a page. It uses their user id in place of a handle.
 
 These protect the people using the site. The tests cover the first four.
 
-1. **Only the owner changes an entry.** The server looks for an entry with that id *and*
-   that owner. Hiding a button in the browser is not protection.
+1. **Only the author changes a post or project.** The server looks for one with that id *and*
+   that author. Hiding a button in the browser is not protection.
 2. **The author is always the account.** The server fills it in and ignores a name sent
    by the browser.
 3. **Input is checked on the server** with a schema. Links must start with `http://` or
    `https://`.
 4. **The sample sign-in never works in production.**
-5. **Post HTML is cleaned before it is shown.** Keep `DOMPurify.sanitize` in `Post.jsx`.
+5. **Post HTML is cleaned before it is shown.** Keep `DOMPurify.sanitize` in `PostPage.jsx`.
 6. **SVG files are not accepted as pictures**, because they can contain code.
 7. **`.env` is never committed.** It holds secrets.
 
@@ -134,42 +136,36 @@ These protect the people using the site. The tests cover the first four.
 **Change words, the photo or the resume.** Edit `client/src/content.js`. Files go in
 `client/public`.
 
-**Change colors or fonts.** Edit the variables at the top of
-`client/src/styles/base.css`.
+**Change colors or fonts.** Edit `client/src/styles/tokens.css`. The
+[design system](design-system.md) explains each value.
 
 **Add a field, for example a video link on projects.**
 
-1. `server/src/models/project.js`: add `video: String`.
-2. `server/src/schemas.js`: add `video: optionalUrl` to `projectSchema`. Fields missing
-   here are dropped without an error.
-3. `client/src/pages/ProjectForm.jsx`: add
-   `<Field label="Video (optional)" name="video" defaultValue={project?.video} />`.
-4. `client/src/pages/Project.jsx`: show it.
-5. `server/test/api.test.js`: test it.
+1. `server/src/models/Project.js`: add `videoUrl: String`.
+2. `server/src/validation/contentSchemas.js`: add `videoUrl: optionalUrl` to `projectSchema`, and
+   import `optionalUrl`. Fields missing here are dropped without an error.
+3. `client/src/pages/ProjectFormPage.jsx`: add
+   `<Field label="Video (optional)" name="videoUrl" defaultValue={project?.videoUrl} />`.
+4. `client/src/pages/ProjectPage.jsx`: show it.
+5. `server/test/content.test.js`: test it.
 
-**Add a page.** Create it in `client/src/pages`, add it to `router.jsx` with a loader if it
-needs data, and add it to `links` in `components/Layout.jsx` if it belongs in the menu.
+**Add a page.** Create it in `client/src/pages`, add it to `routes.jsx` with a loader if it
+needs data, and add it to `MENU` in `components/layout/SiteLayout.jsx` if it belongs in the menu.
 
-**Add another kind of entry, such as events.** Copy the model and schema of projects, then
-add one line to `server/src/app.js`:
-`app.use('/api/events', ownedCollection(Event, eventSchema, 'creator'))`. Reading,
-publishing, editing and ownership then work the same way.
+**Add another kind of content, such as events.** Copy the model and schema of projects, then
+add one line to `server/src/app.js`: `app.use('/api/events', contentRoutes(Event, eventSchema))`.
+Reading, publishing, editing and the check on the author then work the same way.
+
+**Add a button to the editor.** Add it to `client/src/components/editor/tools.js`. If Tiptap needs an
+extension for it, add that to `extensions.js`.
 
 **Update the libraries.** Run `npm outdated`, then `npm update`. Major versions need
 `npm install <name>@latest -w client` (or `server`). Run the tests and the build after.
 
 ## Testing
 
-```bash
-npm run lint
-npm test
-npm run build
-```
-
-`npm test` sends real requests to the server, using a MongoDB database called
-`personal-website-test` that it empties. It covers sign-in, ownership, validation,
-pictures and profiles. There are no automatic tests of the pages, so look at the ones you
-changed, on a narrow window too.
+Run `npm run lint`, `npm test` and `npm run test:e2e` before you share a change. They cover 95% of the
+lines. [Testing](testing.md) explains what is tested where, and how to add a test.
 
 ## What is missing
 
@@ -193,6 +189,7 @@ Know these before opening the site to strangers:
 | `ECONNREFUSED 127.0.0.1:27017` | MongoDB isn't running. Start it |
 | "The front end is not built yet" | Run `npm run build` |
 | `EADDRINUSE` | Something already uses the port. Stop it, or change `PORT` in `.env` |
+| "This database uses the old field names" | It is from before the rename. See [converting an old database](database.md#converting-an-old-database) |
 | The site is empty | The database is new. Run `npm run seed` |
 | "Sign-in isn't set up on this copy of the site" | Set the Google keys or `DEV_LOGIN=true` in `.env`, then restart |
 | Google says `redirect_uri_mismatch` | Add your address, ending in `/auth/google/callback`, in the Google console |
@@ -209,5 +206,8 @@ Know these before opening the site to strangers:
 | Secrets in a file inside the code | Environment variables |
 | Author name typed by hand | Taken from the account, leading to the author's profile |
 | Pictures inside the text of a post | Uploaded once, with a cover picture for posts and projects |
+| Names such as `_user`, `datePosted`, `fieldofstudy` | `author`, `createdAt`, `fieldOfStudy` |
+| Draft.js editor | Tiptap |
+| No tests | Tests of the server, the pages and the whole site |
 
-The collections have the same names, so a 2018 database still works through `MONGO_URI`.
+A database from 2018 has to be [converted once](database.md#converting-an-old-database).

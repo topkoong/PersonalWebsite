@@ -2,7 +2,7 @@
   "name": "personal-website",
   "version": "2.0.0",
   "private": true,
-  "description": "Theerut Foongkiatcharoen's personal website",
+  "description": "Theeruttop, a small community site for posts and projects",
   "type": "module",
   "engines": {
     "node": ">=26"
@@ -17,14 +17,26 @@
     "start": "npm start -w server",
     "seed": "npm run seed -w server",
     "seed:remove": "npm run seed -w server -- --remove",
-    "lint": "eslint .",
-    "test": "npm test -w server"
+    "migrate": "npm run migrate -w server",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "npm run build && playwright test --project=desktop --project=phone",
+    "docs:screenshots": "npm run build && playwright test --project=docs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "concurrently": "^10.1.0",
     "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^17.15.1"
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "vitest": "^5.1.2"
   }
 }

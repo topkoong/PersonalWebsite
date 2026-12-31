@@ -6,7 +6,7 @@ about Theerut: About, Resume, and a short introduction on the home page.
 
 ## Who can do what
 
-| | Visitor | Signed in | Author of the entry |
+| | Visitor | Signed in | Its author |
 | --- | :-: | :-: | :-: |
 | Read posts and projects | ✓ | ✓ | ✓ |
 | See any author's profile, and everything they published | ✓ | ✓ | ✓ |
@@ -19,15 +19,21 @@ administrator: nobody can change what someone else published, not even Theerut.
 
 ## Documentation
 
+New here? Read them in this order.
+
 | Read this | To learn |
 | --- | --- |
-| [docs/developer-guide.md](docs/developer-guide.md) | How everything works, how to make common changes, what is missing. **Start here** |
-| [docs/diagrams.md](docs/diagrams.md) | System architecture, user journey, and sequence diagrams |
-| [client/README.md](client/README.md) | The files of the front end |
-| [server/README.md](server/README.md) | The files of the server, the API and the database |
+| 1. [User journey](docs/user-journey.md) | What people do on the site, with screenshots |
+| 2. [Developer guide](docs/developer-guide.md) | How it works, the rules, and how to make common changes |
+| 3. [Code tour](docs/code-tour.md) | What every file does, how they connect, and what renders where |
+| [Design system](docs/design-system.md) | Colors, type, spacing and components |
+| [Database](docs/database.md) | Collections and fields, and converting an old database |
+| [Testing](docs/testing.md) | The tests, and how much they cover |
+| [Diagrams](docs/diagrams.md) | Architecture, journey and sequences |
+| [Client](client/README.md), [server](server/README.md) | A short summary of each, and the API |
 
-The first version is from 2018. It is kept on the
-[`original-2018`](../../tree/original-2018) branch.
+The first version is from 2018. It is still in the history, at
+[`b6db555`](../../tree/b6db555457b1f2b5a3b9b7d3a03c5fe6256d423e).
 
 ## Run it
 
@@ -54,7 +60,7 @@ Google for this on your own computer.
 
 ```bash
 npm install
-cp .env.example .env
+[ -f .env ] || cp .env.example .env
 npm run dev
 ```
 
@@ -63,17 +69,22 @@ Open <http://localhost:3000>. The page updates as you edit.
 | To change | Edit |
 | --- | --- |
 | The site's name, the words on Home and About, the photo, the resume | `client/src/content.js` |
-| Colors and fonts | the top of `client/src/styles/base.css` |
-| Which pages exist | `client/src/router.jsx` |
-| What the API accepts | `server/src/schemas.js` |
+| Colors and fonts | `client/src/styles/tokens.css` |
+| Which pages exist | `client/src/routes.jsx` |
+| What the API accepts | `server/src/validation/` |
 
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Runs the server and the front end, and reloads on changes |
 | `npm run build` | Builds the front end into `client/dist` |
 | `npm start` | Runs the server, which also serves the built front end |
-| `npm test` | Tests the API. Needs MongoDB, and uses its own `personal-website-test` database |
-| `npm run lint` | Checks the code for mistakes |
+| `npm test` | Tests the server and the front end. Needs MongoDB, and uses a database of its own |
+| `npm run test:coverage` | The same, and measures coverage: **95%** of lines ([details](docs/testing.md#coverage)) |
+| `npm run test:e2e` | Tests the site in a real browser |
+| `npm run lint` | Checks for mistakes and formatting |
+| `npm run format` | Fixes the formatting |
+| `npm run docs:screenshots` | Takes the pictures in `docs/images` again |
+| `npm run migrate` | Converts a database with the 2018 names. [Back it up first](docs/database.md#converting-an-old-database) |
 
 ## Settings
 

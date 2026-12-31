@@ -1,0 +1,318 @@
+# Code tour
+
+What every file does, which files use it, and what ends up on the screen. Read
+[How it fits together](#how-it-fits-together) and the
+[feature traced from start to end](#one-feature-from-start-to-end) first. Use the rest to look things up.
+
+- [How it fits together](#how-it-fits-together)
+- [One feature, from start to end](#one-feature-from-start-to-end)
+- [What renders where](#what-renders-where)
+- [Front end files](#front-end-files)
+- [Server files](#server-files)
+- [Tests and tools](#tests-and-tools)
+- [Naming](#naming)
+
+## How it fits together
+
+The repository holds two programs. The **client** (`client/`) runs in the browser and draws the
+pages. The **server** (`server/`) runs on a computer, checks what people may do, and talks to the
+database. They only meet at the addresses that start with `/api` and `/auth`.
+
+```mermaid
+flowchart LR
+  subgraph client["client/src, in the browser"]
+    routes["routes.jsx"] --> pages["pages/"] --> components["components/"]
+    routes --> data["data/<br>loaders, actions"] --> apiClient["api/client.js"]
+  end
+  subgraph server["server/src"]
+    app["app.js"] --> serverRoutes["routes/"] --> controllers["controllers/"]
+    controllers --> validation["validation/"]
+    controllers --> services["services/"] --> models["models/"]
+    controllers --> models
+  end
+  apiClient -- "HTTP, JSON" --> app
+  models --> db[("MongoDB")]
+```
+
+Each folder on the server has one job, and a request passes through them in this order:
+
+| Folder | Its one question | Must not |
+| --- | --- | --- |
+| `routes/` | Which address leads to which function, and does it need an account? | Contain logic |
+| `controllers/` | What should the answer to this request be? | Know how records are stored in detail |
+| `validation/` | Is what the browser sent allowed? | Touch the database |
+| `services/` | How is this piece of work done? For work that takes several steps | Know about requests and responses |
+| `models/` | What does a record look like in the database? | Know who is asking |
+
+A controller goes straight to a model when there is only one step. A service that only passes a call
+along would add a file and explain nothing.
+
+## One feature, from start to end
+
+What happens when Mali presses **Publish post**, file by file.
+
+| | File | What happens there |
+| --- | --- | --- |
+| 1 | [`pages/PostFormPage.jsx`](../client/src/pages/PostFormPage.jsx) | Draws the form. Its inputs are named after the API's fields: `title`, `tag`, `body`, `coverImageUrl`, `coverImageAlt` |
+| 2 | [`editor/RichTextEditor.jsx`](../client/src/components/editor/RichTextEditor.jsx) | Keeps the text as HTML in a hidden input called `body`, so it is sent like any other field |
+| 3 | [`routes.jsx`](../client/src/routes.jsx) | The route `blog/new` has the action `submitForm('post', '/posts', toPost)`. React Router runs it instead of reloading the page |
+| 4 | [`data/actions.js`](../client/src/data/actions.js) | `readForm` turns the form into an object, and `submitForm` sends it |
+| 5 | [`api/client.js`](../client/src/api/client.js) | Sends `POST /api/posts` as JSON. The browser adds the session cookie |
+| 6 | [`app.js`](../server/src/app.js) | Reads the JSON and the cookie. Passport loads Mali into `req.user` |
+| 7 | [`routes/contentRoutes.js`](../server/src/routes/contentRoutes.js) | `POST /` goes through `requireSignIn`, then to `content.create` |
+| 8 | [`controllers/contentController.js`](../server/src/controllers/contentController.js) | `create` checks the fields, adds the author from `req.user`, and saves |
+| 9 | [`validation/contentSchemas.js`](../server/src/validation/contentSchemas.js) | `postSchema` says what is allowed. Unknown fields are dropped |
+| 10 | [`models/Post.js`](../server/src/models/Post.js) | Stores the record in the `posts` collection, with `createdAt` and `updatedAt` |
+| 11 | [`data/actions.js`](../client/src/data/actions.js) | Gets the saved post back and moves to `/blog/<id>` |
+| 12 | [`data/loaders.js`](../client/src/data/loaders.js) | `loadPost` fetches the post for the new page |
+| 13 | [`pages/PostPage.jsx`](../client/src/pages/PostPage.jsx) | Cleans the HTML with DOMPurify and shows it |
+
+**If the title is missing,** step 9 throws an error.
+[`middleware/errorHandler.js`](../server/src/middleware/errorHandler.js) turns it into a 400 answer with
+`fields: { title: "Title is required" }`. In step 11 the action returns that instead of moving on, and
+[`forms/Field.jsx`](../client/src/components/forms/Field.jsx) shows the message under the title.
+
+## What renders where
+
+Every page is drawn inside `SiteLayout`, which has the header, the menu and the footer. `<Outlet />`
+marks the spot where the page goes.
+
+```mermaid
+flowchart TD
+  main["main.jsx"] --> router["routes.jsx"] --> layout["SiteLayout<br>header, menu, footer"]
+  layout --> outlet["the page for this address"]
+  outlet --> page["Page<br>title, band, buttons"]
+  page --> parts["StoryGrid, FormPage,<br>Timeline and others"]
+```
+
+The names in these pictures are the names of the components. Each component is in a file of the same
+name, except where the table says otherwise.
+
+### Home: `HomePage`
+
+![The home page with a name on every component](images/components/home.jpg)
+
+```
+HomePage
+├─ LeadStory                      the newest post
+├─ StoryList (columns)            the next four posts
+│  └─ StoryRow
+├─ SectionHeading, StoryCard      the newest project
+├─ StoryList → StoryRow           three more projects
+├─ SectionHeading                 who runs the site, from content.js
+└─ on the right
+   ├─ StoryList → StoryRow        older posts
+   └─ PeopleList → Avatar         people
+```
+
+`LeadStory`, `StoryCard` and `StoryRow` are three looks of the same `Story`, in `Story.jsx`. Each has a
+`Byline`.
+
+### Blog and Projects: `BlogPage`, `ProjectsPage`
+
+![The blog with a name on every component](images/components/blog.jpg)
+
+```
+Page → StoryGrid → StoryCard → Byline
+```
+
+### A post or project: `PostPage`, `ProjectPage`
+
+![A post with a name on every component, as its author sees it](images/components/post.jpg)
+
+```
+Page (article)
+├─ Byline            the name leads to the author's profile
+├─ DeleteButton      only for the author, next to Edit
+└─ the picture and the text
+```
+
+### An author: `ProfilePage`
+
+![A profile with a name on every component](images/components/profile.jpg)
+
+```
+Page
+├─ Avatar and bio
+├─ SectionHeading, StoryGrid      their posts, then their projects
+├─ Timeline                       experience, then education
+└─ GithubRepos                    only if they gave a GitHub username
+```
+
+### Forms: `PostFormPage`, `ProjectFormPage`, `ProfileFormPage`, `TimelineFormPage`
+
+![The post form with a name on every component](images/components/editor.jpg)
+
+```
+FormPage                 the page, the message at the top, Save and Cancel
+├─ Field                 a label, an input, and a hint or error
+├─ CoverImageField       posts and projects
+└─ RichTextEditor        posts
+   ├─ EditorToolbar → ToolButtons → ToolButton
+   └─ SelectionMenu      appears above selected text
+      ├─ ToolButtons
+      └─ InlineInput     for a link's address, or what a picture shows
+```
+
+### Dashboard: `DashboardPage`
+
+![The dashboard with a name on every component](images/components/dashboard.jpg)
+
+```
+Page
+├─ SectionHeading                your profile
+├─ SectionHeading, DeleteButton  experience, then education
+└─ DeleteButton                  your account
+```
+
+### The other pages
+
+| Page | Renders |
+| --- | --- |
+| `PeoplePage` | `Page` → `PeopleList` → `Avatar` |
+| `AboutPage`, `ResumePage` | `Page`, with words from `content.js` |
+| `SignInPage` | `Page`, with a button for each way to sign in |
+| `ErrorPage`, `NotFoundPage` (in `ErrorPage.jsx`) | `Page`, inside the layout, so the menu still works |
+
+## Front end files
+
+All in `client/src`.
+
+### The start
+
+| File | What it does | Used by |
+| --- | --- | --- |
+| `main.jsx` | Starts the app: loads fonts and styles, then the router | `index.html` |
+| `routes.jsx` | Every address, with its page, loader and action. **Look here first** to find what is behind an address | `main.jsx`, tests |
+| `content.js` | The site's name, and the words on Home, About and Resume | layout, Home, About, Resume |
+
+### `data/` and `api/`: getting and sending data
+
+| File | What it does | Used by |
+| --- | --- | --- |
+| `api/client.js` | The only file that calls the server. `api.get`, `post`, `put`, `delete`, `uploadImage`, and `ApiError` for refusals | `data/`, picture fields |
+| `data/loaders.js` | Fetches what a page needs before it shows. `signedInOnly` and `authorOnly` guard pages | `routes.jsx` |
+| `data/actions.js` | Sends a form, deletes something, signs out | `routes.jsx` |
+| `data/paths.js` | Puts values into an address: `/posts/:id` becomes `/posts/7` | loaders, actions |
+| `hooks/useSession.js` | Who is signed in (`useSession`), and whether something is theirs (`useIsAuthor`) | layout, pages |
+
+There is no store such as Redux. A **loader** runs before its page shows, and the page reads the result
+with `useLoaderData()`. After any **action**, React Router runs the loaders again, so the screen always
+shows what the server has.
+
+### `pages/`: one file for each kind of page
+
+Each is named after what it shows and ends in `Page`. A page reads its data and arranges components. It
+never calls the server itself.
+
+### `components/`: pieces of pages
+
+| Folder and file | What it draws |
+| --- | --- |
+| `layout/SiteLayout` | The header, menu and footer around every page |
+| `layout/Page` | The frame of a page: browser title, band, heading, buttons |
+| `layout/SectionHeading` | A green line with a heading, and a link or buttons |
+| `stories/Story` | One post or project in a list: `LeadStory`, `StoryCard`, `StoryRow` |
+| `stories/StoryList`, `stories/StoryGrid` | Many of them, as rows or as cards |
+| `stories/Byline` | Who published something, and when |
+| `people/PeopleList`, `people/Avatar` | People with their picture and job |
+| `people/Timeline` | Jobs or schools with their dates |
+| `people/GithubRepos` | Someone's newest repositories, fetched from GitHub |
+| `forms/FormPage`, `forms/Field` | A page with a form, and one input with its label and message |
+| `forms/CoverImageField` | Chooses, uploads, describes and removes a picture |
+| `forms/DeleteButton` | Asks "are you sure", then deletes |
+
+### `components/editor/`: writing posts
+
+Built on [Tiptap 3](https://tiptap.dev), which handles the typing. These files add the look and choose
+what is allowed.
+
+| File | What it does |
+| --- | --- |
+| `RichTextEditor.jsx` | Puts the parts together, uploads pictures, keeps the HTML for the form |
+| `extensions.js` | What the editor can do: headings, lists, links, pictures, dropping and pasting files |
+| `tools.js` | The list of formatting buttons. **Add a button here** |
+| `EditorToolbar.jsx` | The buttons above the text |
+| `SelectionMenu.jsx` | The small menu above selected text or a selected picture |
+| `ToolButton.jsx`, `InlineInput.jsx` | One button, and one small input |
+
+### `utils/` and `styles/`
+
+| File | What it does |
+| --- | --- |
+| `utils/stories.js` | Gives posts and projects one shape, so the same components can list both |
+| `utils/format.js` | Dates, periods, job descriptions, and the first words of a post |
+| `utils/socialSites.js` | The social links a profile can have |
+| `styles/tokens.css` | Colors, fonts and spacing. See the [design system](design-system.md) |
+| `styles/base.css` | Plain elements, such as headings and links |
+| `styles/layout.css` | Header, footer, home and page frames |
+| `styles/stories.css` | Posts and projects in lists |
+| `styles/components.css`, `styles/editor.css` | Buttons, forms, people and post text, then the editor |
+
+## Server files
+
+All in `server/src`.
+
+### The start
+
+| File | What it does |
+| --- | --- |
+| `index.js` | Connects to MongoDB and starts listening |
+| `app.js` | Puts the app together. The order in this file is the order a request passes through |
+| `config/environment.js` | Reads every setting. No other file reads `process.env` |
+| `config/passport.js` | Google sign-in, and turning a session into `req.user` |
+
+### Handling requests
+
+| Routes | Controller | Addresses |
+| --- | --- | --- |
+| `routes/sessionRoutes.js` | `sessionController.js` | `/api/session`, `/api/account`, `/auth/…` |
+| `routes/contentRoutes.js` | `contentController.js` | `/api/posts` and `/api/projects`. They behave the same, so they share this code |
+| `routes/profileRoutes.js` | `profileController.js` | `/api/profiles` (everyone's) and `/api/profile` (your own) |
+| `routes/imageRoutes.js` | `imageController.js` | `/api/images` |
+
+| File | What it does |
+| --- | --- |
+| `middleware/requireSignIn.js` | Stops a request without an account |
+| `middleware/errorHandler.js` | Turns every error into one kind of answer |
+| `validation/fields.js` | Building blocks, such as "required text" and "a web address" |
+| `validation/contentSchemas.js`, `profileSchemas.js` | What a post, project, profile, job or school may contain |
+| `services/accountService.js` | Finds or creates an account, and deletes one |
+| `services/imageService.js` | Saves a picture, and deletes pictures nobody uses any more |
+| `services/profileService.js` | Lists profiles, and finds one by handle or by user id |
+
+### Data
+
+| File | What it does |
+| --- | --- |
+| `models/User.js`, `Post.js`, `Project.js`, `Profile.js`, `Image.js` | One file for each collection. See [the database](database.md) |
+| `models/contentFields.js` | The fields posts and projects share |
+| `models/schemaOptions.js` | Dates on every record, and `id` instead of `_id` in answers |
+| `database/seed.js`, `sampleData.js`, `samples/` | The sample people, posts, projects and pictures |
+| `database/migrate.js` | Converts a database with the 2018 names |
+
+## Tests and tools
+
+| File | What it does |
+| --- | --- |
+| `client/test/`, `server/test/`, `e2e/` | See [testing](testing.md) |
+| `e2e/docs/` | Takes the pictures in these documents |
+| `vitest.config.js`, `playwright.config.js` | Settings of the tests |
+| `eslint.config.js`, `.prettierrc.json` | Finding mistakes, and formatting |
+| `start-local.sh` | Installs, builds and runs the site in one go |
+| `.github/workflows/ci.yml` | What GitHub checks on every change |
+
+## Naming
+
+| Thing | Rule | Example |
+| --- | --- | --- |
+| Components and models, and their files | A noun, each word capitalized | `StoryCard.jsx`, `Post.js` |
+| Pages | End in `Page` | `ProfilePage` |
+| Other files, functions and variables | camelCase. Functions start with a verb | `loadPost`, `deleteUnusedImages` |
+| True or false | Start with `is` or `has` | `isSaving` |
+| Functions given to components | Start with `on`. The functions that handle them start with `handle` | `onSave`, `handleKeyDown` |
+| Fixed values | Capitals | `THIRTY_DAYS_IN_MS` |
+| Collections | Plural | `posts` |
+| Fields | camelCase, the same in the database, the API and the forms | `coverImageUrl` |
+| Dates and addresses | End in `At` or `Date`, and `Url` | `createdAt`, `startDate`, `avatarUrl` |
+| CSS classes | Lowercase with dashes, named after the component | `.story-card` |

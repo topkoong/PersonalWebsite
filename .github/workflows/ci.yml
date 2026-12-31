@@ -23,8 +23,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
-      - run: npm test
-      - run: npm run build
+      - run: npm run test:coverage
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      # Kept with the run, to look at when something fails.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: reports
+          path: |
+            coverage/
+            playwright-report/
+          if-no-files-found: ignore
 
   # Merges Dependabot's updates once the build job passes.
   dependabot:
