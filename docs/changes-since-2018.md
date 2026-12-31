@@ -76,7 +76,7 @@ below was checked against that code.
 
 Between 2022 and 2024 only library versions changed, mostly by themselves. Some of those updates didn't fit
 the 2018 code, so the 2018 versions were put back to run the old site once more
-([`b6db555`](../../../tree/b6db555457b1f2b5a3b9b7d3a03c5fe6256d423e)) before the rebuild.
+([`88b3046`](../../../tree/88b3046a22a9861ba9b7b0f2f4fc7db41fff5403)) before the rebuild.
 
 ## In the database
 

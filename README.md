@@ -116,4 +116,4 @@ library updates weekly. Small ones are set to merge once the checks pass, and
 major versions wait for you.
 
 The first version of the site is from 2018. It is still in the history, at
-[`b6db555`](../../tree/b6db555457b1f2b5a3b9b7d3a03c5fe6256d423e).
+[`88b3046`](../../tree/88b3046a22a9861ba9b7b0f2f4fc7db41fff5403).
