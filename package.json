@@ -1,30 +1,30 @@
 {
-  "name": "server",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "personal-website",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Theerut Foongkiatcharoen's personal website",
+  "type": "module",
   "engines": {
-    "node": "16.17.0",
-    "npm": "8.15.0"
+    "node": ">=26"
   },
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "scripts": {
-    "start": "node index.js",
-    "server": "nodemon index.js",
-    "client": "npm run start --prefix client",
-    "dev": "concurrently \"npm run server\" \"npm run client\"",
-    "heroku-postbuild": "NPM_CONFIG_PRODUCTION=false npm install --prefix client && npm run build --prefix client"
+    "dev": "concurrently --kill-others --names server,client \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm start -w server",
+    "seed": "npm run seed -w server",
+    "seed:remove": "npm run seed -w server -- --remove",
+    "lint": "eslint .",
+    "test": "npm test -w server"
   },
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "body-parser": "^1.18.2",
-    "concurrently": "^7.4.0",
-    "cookie-session": "^2.0.0-beta.3",
-    "express": "^4.17.1",
-    "mongoose": "^6.6.1",
-    "nodemon": "^2.0.7",
-    "passport": "^0.6.0",
-    "passport-google-oauth20": "^2.0.0",
-    "validator": "^13.7.0"
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1"
   }
 }

@@ -1,0 +1,51 @@
+/* Colors, type and plain HTML elements. */
+:root {
+  color-scheme: light dark;
+
+  --coral: #ee6e73; /* the color of the 2018 site's header */
+  --on-coral: #1d1922;
+  --paper: light-dark(#fdfcfd, #18151c);
+  --raised: light-dark(#f4f1f5, #242029);
+  --ink: light-dark(#1d1922, #f3eff5);
+  --ink-soft: light-dark(#625c69, #b0a9b8);
+  --line: light-dark(#ddd8e0, #3b3543);
+  --accent: light-dark(#b5313d, #f79296); /* coral, adjusted to stay readable as text */
+
+  --display: 'Bodoni Moda Variable', 'Bodoni 72', Didot, serif;
+  --body: 'Hanken Grotesk Variable', system-ui, sans-serif;
+
+  /* Space at the sides. It grows on wide screens, so everything shares one left edge. */
+  --edge: max(clamp(1.25rem, 5vw, 4rem), (100vw - 84rem) / 2);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.65 var(--body);
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 450;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(1.75rem, 9.4vw, 4.25rem); letter-spacing: -0.02em; line-height: 1.04; }
+h2 { font-size: 1.875rem; letter-spacing: -0.01em; }
+h3 { font-size: 1.375rem; }
+
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+img { display: block; max-width: 100%; }
+
+a { color: var(--accent); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
