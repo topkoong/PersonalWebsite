@@ -5,7 +5,9 @@ import { SectionHeading } from '../components/layout/SectionHeading.jsx';
 import { Avatar } from '../components/people/Avatar.jsx';
 import { GithubRepos } from '../components/people/GithubRepos.jsx';
 import { Timeline } from '../components/people/Timeline.jsx';
+import { BlockNotice } from '../components/moderation/BlockNotice.jsx';
 import { StoryGrid } from '../components/stories/StoryGrid.jsx';
+import { useSession } from '../hooks/useSession.js';
 import { splitEvents } from '../utils/events.js';
 import { describeJob } from '../utils/format.js';
 import { SOCIAL_SITES } from '../utils/socialSites.js';
@@ -14,6 +16,9 @@ import { postToStory, projectToStory } from '../utils/stories.js';
 /** /profiles/:handle: a person, and everything they published. */
 export function ProfilePage() {
   const { profile, posts, projects, events } = useLoaderData();
+  const { user } = useSession();
+  const member = profile.user;
+  const canBlock = user?.isOrganizer && member && !member.isOrganizer && !member.block;
   const name = profile.user?.displayName ?? profile.handle;
   const links = [
     ['Website', profile.websiteUrl],
@@ -26,7 +31,15 @@ export function ProfilePage() {
     <Page
       title={name}
       intro={profile.status ? describeJob(profile) : `${name} hasn't filled in a profile yet.`}
+      actions={
+        canBlock && (
+          <Link className="button button-danger" to={`/profiles/${member.id}/block`}>
+            Block member
+          </Link>
+        )
+      }
     >
+      {user?.isOrganizer && <BlockNotice member={member} />}
       <div className="person">
         <Avatar user={profile.user} />
         <div>

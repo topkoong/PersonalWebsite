@@ -112,6 +112,11 @@ export const about = {
         'Only you can edit or delete it, and it always has your name on it. An organizer can take something down that breaks the guidelines, and tells you why.',
     },
     {
+      question: 'What if something breaks the guidelines?',
+      answer:
+        'Sign in, open it and choose Report. The organizers see your report, and the author does not see who sent it. An organizer can take it down, and can block someone who keeps breaking the guidelines.',
+    },
+    {
       question: 'What happens if I leave?',
       answer:
         'You can delete your account from the dashboard, which also removes your profile. Your posts, projects and events stay with your name on them, so delete those first if you want them gone.',

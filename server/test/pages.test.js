@@ -97,6 +97,8 @@ test.each([
   '/dashboard/education/new',
   '/blog/new',
   '/blog/5a5a5a5a5a5a5a5a5a5a0301/take-down',
+  '/events/5a5a5a5a5a5a5a5a5a5a0601/report',
+  '/profiles/5a5a5a5a5a5a5a5a5a5a0101/block',
   '/events/5a5a5a5a5a5a5a5a5a5a0601/edit',
 ])('%s stays out of search results', async path => expect(await open(path)).toContain('content="noindex"'));
 

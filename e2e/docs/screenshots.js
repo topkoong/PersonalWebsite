@@ -89,6 +89,33 @@ test('an organizer takes a post down', async ({ page }) => {
   await page.getByRole('link', { name: 'Take down post' }).waitFor();
 });
 
+test('a member reports a post, and an organizer blocks someone', async ({ page }) => {
+  const takeStep = async name => {
+    await waitForPage(page);
+    await takePicture(page, `journey/${name}`);
+  };
+  await signInAs(page, 'Leo Sample');
+  await page.goto('/blog/5a5a5a5a5a5a5a5a5a5a0302');
+  await page.getByRole('link', { name: 'Report post' }).click();
+  await page.getByLabel('What is wrong with it?').fill('This is about cars, not about something you built.');
+  await takeStep('16-report');
+  await page.getByRole('button', { name: 'Send report' }).click();
+  await page.getByRole('heading', { name: 'Thank you' }).waitFor();
+
+  await page.context().clearCookies();
+  await signInAs(page, 'Ploy Sample');
+  await takeStep('17-reports');
+  await page.getByRole('button', { name: /^Dismiss reports/ }).click();
+  await page.goto('/profiles/kenji');
+  await page.getByRole('link', { name: 'Block member' }).click();
+  await page.getByLabel('Reason').fill('Kept posting advertisements after two reminders.');
+  await page.getByRole('button', { name: 'Block' }).click();
+  await page.getByRole('button', { name: 'Unblock' }).waitFor();
+  await takeStep('18-blocked');
+  await page.getByRole('button', { name: 'Unblock' }).click();
+  await page.getByRole('link', { name: 'Block member' }).waitFor();
+});
+
 // Not for the documentation: what a link to the site shows in a chat or on social media.
 test('picture for shared links', async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 630 });

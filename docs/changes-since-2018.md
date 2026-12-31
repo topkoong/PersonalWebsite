@@ -41,7 +41,9 @@ below was checked against that code.
 | Read | Anyone | Anyone |
 | Publish | Anyone with a Google account | The same |
 | Edit or delete a post or project | **Anyone signed in, also other people's.** Editing one even made you its owner | Only its author |
+| Report something | Not possible | Any member, about other people's work |
 | Take down what others published | No separate role | An organizer, who gives a reason and can put it back |
+| Block a member | Not possible | An organizer, who gives a reason and can unblock them |
 
 ## Safety
 
@@ -66,7 +68,7 @@ below was checked against that code.
 | Checking input | `validator`, used for some forms | Zod, used for all of them |
 | Projects | Two, installed separately | One, with two workspaces and one `npm install` |
 | Settings | A file of keys that each developer had to write | Environment variables, explained in `.env.example` |
-| Tests | None | 144 of the code, and 40 runs in a real browser. [96% of the lines](testing.md#coverage) |
+| Tests | None | 165 of the code, and 41 runs in a real browser. [96% of the lines](testing.md#coverage) |
 | Checks on GitHub | None | Lint, tests and build on every change |
 | Documentation | The standard text of Create React App | Guides for developers, with diagrams and screenshots |
 | Sample data | None | People, posts, projects, events and pictures, with one command |
@@ -77,7 +79,7 @@ the 2018 code, so the 2018 versions were put back to run the old site once more
 
 ## In the database
 
-`events`, `images` and `sessions` are new. Names became consistent, such as `_user` to `author` and `datePosted` to
+`events`, `images`, `reports` and `sessions` are new. Names became consistent, such as `_user` to `author` and `datePosted` to
 `createdAt`. The full list, and the command that converts an old database, is in
 [the database guide](database.md#converting-an-old-database).
 

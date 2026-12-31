@@ -16,17 +16,23 @@ export const loadProject = loadFrom('/projects/:id');
 export const loadEvents = loadFrom('/events');
 export const loadEvent = loadFrom('/events/:id');
 export const loadProfiles = loadFrom('/profiles');
+export const loadMember = loadFrom('/profiles/:id');
 export const loadOwnProfile = loadFrom('/profile');
 
-/** Your profile, and what was taken down: your own things, or everyone's for an organizer. */
-export async function loadDashboard() {
-  const [profile, posts, projects, events] = await Promise.all([
+/**
+ * Your profile, and what was taken down: your own things, or everyone's for an organizer.
+ * Organizers also get the open reports and who is blocked.
+ */
+export async function loadDashboard(args, user) {
+  const [profile, posts, projects, events, reports, blocked] = await Promise.all([
     api.get('/profile'),
     api.get('/posts/removed'),
     api.get('/projects/removed'),
     api.get('/events/removed'),
+    user.isOrganizer ? api.get('/reports') : [],
+    user.isOrganizer ? api.get('/members/blocked') : [],
   ]);
-  return { profile, removed: { posts, projects, events } };
+  return { profile, removed: { posts, projects, events }, reports, blocked };
 }
 
 export async function loadHome() {
@@ -61,9 +67,16 @@ export const signedInOnly =
     return loader(args, user);
   };
 
-/** Like signedInOnly, and shows "Page not found" for things someone else published. */
+/** Like signedInOnly, and sends blocked people to their dashboard, which says why. */
+export const publisherOnly = loader =>
+  signedInOnly((args, user) => {
+    if (user.block) throw redirect('/dashboard');
+    return loader?.(args, user) ?? null;
+  });
+
+/** Like publisherOnly, and shows "Page not found" for things someone else published. */
 export const authorOnly = loader =>
-  signedInOnly(async (args, user) => {
+  publisherOnly(async (args, user) => {
     const item = await loader(args);
     if (item.author?.id !== user.id) throw new ApiError(404);
     return item;

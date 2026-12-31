@@ -168,6 +168,42 @@ test('an organizer takes down a post, its author reads why, and it is put back',
   await visitor.context().close();
 });
 
+test('a member reports a post, and an organizer blocks its author', async ({ page, browser }) => {
+  const member = await (await browser.newContext()).newPage();
+  await signInAs(member, 'Leo Sample');
+  await member.goto('/blog/5a5a5a5a5a5a5a5a5a5a0302');
+  await member.getByRole('link', { name: 'Report post' }).click();
+  await member.getByLabel('What is wrong with it?').fill('Off topic');
+  await member.getByRole('button', { name: 'Send report' }).click();
+  await expect(member.getByRole('heading', { name: 'Thank you' })).toBeVisible();
+  await member.context().close();
+
+  await signInAs(page, 'Ploy Sample');
+  await expect(page.getByText('Leo Sample: Off topic')).toBeVisible();
+  const axe = await new AxeBuilder({ page }).analyze();
+  expect(axe.violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`)).toEqual([]);
+  await page.getByRole('button', { name: /^Dismiss reports/ }).click();
+  await expect(page.getByText('Leo Sample: Off topic')).toHaveCount(0);
+
+  await page.goto('/profiles/kenji');
+  await page.getByRole('link', { name: 'Block member' }).click();
+  await page.getByLabel('Reason').fill('Keeps going off topic');
+  await page.getByRole('button', { name: 'Block' }).click();
+  await expect(page.getByRole('complementary', { name: 'Blocked' })).toContainText('Keeps going off topic');
+
+  const author = await (await browser.newContext()).newPage();
+  await signInAs(author, 'Kenji Sample');
+  await expect(author.getByText('Reason: Keeps going off topic')).toBeVisible();
+  await author.getByRole('link', { name: 'Write a post' }).click();
+  await expect(author).toHaveURL(/dashboard/);
+
+  await page.getByRole('button', { name: 'Unblock' }).click();
+  await expect(page.getByRole('link', { name: 'Block member' })).toBeVisible();
+  await author.goto('/blog/new');
+  await expect(author.getByLabel('Title')).toBeVisible();
+  await author.context().close();
+});
+
 // Last, because it removes the account.
 test('a profile is edited, then the account is deleted', async ({ page }) => {
   await signInAs(page, 'Noah Sample');

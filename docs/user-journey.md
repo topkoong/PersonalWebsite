@@ -7,7 +7,7 @@ automatically from the real site with sample people. `npm run docs:screenshots` 
 | --- | --- |
 | Anyone | [1. Arrive](#1-arrive) · [2. Read](#2-read-a-post) · [3. Meet the author](#3-meet-the-author) · [4. Find an event](#4-find-an-event) |
 | Members | [5. Sign in](#5-sign-in) · [6. Dashboard](#6-the-dashboard) · [7. Write](#7-write-a-post) · [8. Publish](#8-publish) · [9. Add a project](#9-add-a-project) · [10. Add an event](#10-add-an-event) · [11. Fill in a profile](#11-fill-in-a-profile) |
-| Organizers | [12. Take something down](#12-take-something-down) |
+| Everyone together | [12. Take something down](#12-take-something-down) · [13. Report something](#13-report-something) · [14. Block a member](#14-block-a-member) |
 
 ## Reading, without an account
 
@@ -132,7 +132,7 @@ own, opened from the dashboard.
 
 - **Behind it:** `ProfileFormPage` and `TimelineFormPage`.
 
-## Keeping it friendly, as an organizer
+## Keeping it friendly
 
 ### 12. Take something down
 
@@ -148,6 +148,28 @@ with the reason, on the page and on the dashboard. **Put back** makes it public 
 
 - **Behind it:** `TakeDownPage`, `RemovalNotice` and `RemovedList`. `requireOrganizer` on the server is the real
   protection. The developer guide says [how to choose an organizer](developer-guide.md#organizers).
+
+### 13. Report something
+
+![The form that asks what is wrong](images/journey/16-report.jpg)
+
+Members see **Report** on other people's posts, projects and events. The organizers see who sent it, and the author doesn't.
+
+![An organizer's dashboard with a report at the top](images/journey/17-reports.jpg)
+
+An organizer finds reports at the top of the dashboard, opens the item, and takes it down or chooses **Dismiss**.
+
+- **Behind it:** `ReportPage` and `ReportList`, and `reportService.js` on the server.
+
+### 14. Block a member
+
+![A member's profile with the reason they are blocked, and a button to unblock them](images/journey/18-blocked.jpg)
+
+On a member's profile, an organizer sees **Block member**, which asks for a reason. The member can then still read, and
+delete their own work, but not publish, edit or report. They see the reason on their dashboard. Other people don't
+see that someone is blocked. **Unblock** ends it.
+
+- **Behind it:** `BlockPage` and `BlockNotice`. `requireNotBlocked` on the server is the real protection.
 
 ## Leaving
 

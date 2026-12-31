@@ -3,8 +3,9 @@ import { useIsAuthor, useSession } from '../../hooks/useSession.js';
 import { DeleteButton } from '../forms/DeleteButton.jsx';
 
 /**
- * The buttons on a post, project or event. Its author can edit and delete it, and an
- * organizer can take it down. Everyone else sees none. `kind` is "post", for example.
+ * The buttons on a post, project or event. Its author can edit and delete it, an organizer
+ * can take it down, and other members can report it. Visitors see none. `kind` is "post",
+ * for example.
  */
 export function ItemActions({ item, kind }) {
   const isAuthor = useIsAuthor(item);
@@ -12,9 +13,11 @@ export function ItemActions({ item, kind }) {
   if (isAuthor) {
     return (
       <>
-        <Link className="button" to="edit">
-          Edit {kind}
-        </Link>
+        {!user.block && (
+          <Link className="button" to="edit">
+            Edit {kind}
+          </Link>
+        )}
         <DeleteButton
           action="delete"
           label={`Delete ${kind}`}
@@ -23,10 +26,17 @@ export function ItemActions({ item, kind }) {
       </>
     );
   }
-  if (!user?.isOrganizer || item.removal) return null;
+  if (!user || user.block || item.removal) return null;
+  if (user.isOrganizer) {
+    return (
+      <Link className="button button-danger" to="take-down">
+        Take down {kind}
+      </Link>
+    );
+  }
   return (
-    <Link className="button button-danger" to="take-down">
-      Take down {kind}
+    <Link className="button" to="report">
+      Report {kind}
     </Link>
   );
 }

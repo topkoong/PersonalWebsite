@@ -9,6 +9,7 @@ import {
   loadEvent,
   loadEvents,
   loadHome,
+  loadMember,
   loadOwnProfile,
   loadPost,
   loadPosts,
@@ -18,11 +19,13 @@ import {
   loadProjects,
   loadSession,
   organizerOnly,
+  publisherOnly,
   signedInOnly,
 } from './data/loaders.js';
 import { AboutPage } from './pages/AboutPage.jsx';
 import { BlogPage } from './pages/BlogPage.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
+import { BlockPage } from './pages/BlockPage.jsx';
 import { ErrorPage, NotFoundPage } from './pages/ErrorPage.jsx';
 import { EventFormPage } from './pages/EventFormPage.jsx';
 import { EventPage } from './pages/EventPage.jsx';
@@ -35,6 +38,7 @@ import { ProfilePage } from './pages/ProfilePage.jsx';
 import { ProjectFormPage } from './pages/ProjectFormPage.jsx';
 import { ProjectPage } from './pages/ProjectPage.jsx';
 import { ProjectsPage } from './pages/ProjectsPage.jsx';
+import { ReportedPage, ReportPage } from './pages/ReportPage.jsx';
 import { SignInPage } from './pages/SignInPage.jsx';
 import { TakeDownPage } from './pages/TakeDownPage.jsx';
 import { TimelineFormPage } from './pages/TimelineFormPage.jsx';
@@ -65,7 +69,7 @@ const publishingRoutes = [
   {
     path: 'blog/new',
     lazy: lazyPostForm,
-    loader: signedInOnly(),
+    loader: publisherOnly(),
     action: submitForm('post', '/posts', toPost),
   },
   {
@@ -78,7 +82,7 @@ const publishingRoutes = [
   {
     path: 'projects/new',
     Component: ProjectFormPage,
-    loader: signedInOnly(),
+    loader: publisherOnly(),
     action: submitForm('post', '/projects', toProject),
   },
   {
@@ -91,7 +95,7 @@ const publishingRoutes = [
   {
     path: 'events/new',
     Component: EventFormPage,
-    loader: signedInOnly(),
+    loader: publisherOnly(),
     action: submitForm('post', '/events', toEvent),
   },
   {
@@ -103,27 +107,46 @@ const publishingRoutes = [
   { path: 'events/:id/delete', action: deleteAt('/events/:id', '/events') },
 ];
 
-// For organizers: taking down what someone else published, and putting it back.
-const organizerRoutes = [
-  ['blog', '/posts', loadPost, toPost],
-  ['projects', '/projects', loadProject, toProject],
-  ['events', '/events', loadEvent, toEvent],
-].flatMap(([address, api, loader, toItem]) => [
+// Reporting something, and for organizers: taking it down, and putting it back.
+const moderationRoutes = [
+  ['blog', '/posts', loadPost],
+  ['projects', '/projects', loadProject],
+  ['events', '/events', loadEvent],
+].flatMap(([address, api, loader]) => [
+  {
+    path: `${address}/:id/report`,
+    Component: ReportPage,
+    loader: publisherOnly(loader),
+    action: submitForm('post', `${api}/:id/reports`, `/${address}/:id/reported`),
+  },
+  { path: `${address}/:id/reported`, Component: ReportedPage },
+  { path: `${address}/:id/dismiss-reports`, action: deleteAt(`${api}/:id/reports`, '/dashboard') },
   {
     path: `${address}/:id/take-down`,
     Component: TakeDownPage,
     loader: organizerOnly(loader),
-    action: submitForm('put', `${api}/:id/removal`, toItem),
+    action: submitForm('put', `${api}/:id/removal`, `/${address}/:id`),
   },
   { path: `${address}/:id/put-back`, action: deleteAt(`${api}/:id/removal`, `/${address}/:id`) },
 ]);
+
+// For organizers. Here, :id is the id of the user, because not everyone has a handle.
+const memberRoutes = [
+  {
+    path: 'profiles/:id/block',
+    Component: BlockPage,
+    loader: organizerOnly(loadMember),
+    action: submitForm('put', '/members/:id/block', '/profiles/:id'),
+  },
+  { path: 'profiles/:id/unblock', action: deleteAt('/members/:id/block', '/profiles/:id') },
+];
 
 const dashboardRoutes = [
   { index: true, Component: DashboardPage, loader: signedInOnly(loadDashboard) },
   {
     path: 'profile',
     Component: ProfileFormPage,
-    loader: signedInOnly(loadOwnProfile),
+    loader: publisherOnly(loadOwnProfile),
     action: submitForm('put', '/profile', '/dashboard'),
   },
   { path: 'delete-account', action: deleteAt('/account', '/') },
@@ -131,7 +154,7 @@ const dashboardRoutes = [
     {
       path: `${list}/new`,
       element: <TimelineFormPage list={list} />,
-      loader: signedInOnly(),
+      loader: publisherOnly(),
       action: submitForm('post', `/profile/${list}`, '/dashboard'),
     },
     { path: `${list}/:id/delete`, action: deleteAt(`/profile/${list}/:id`, '/dashboard') },
@@ -152,7 +175,8 @@ export const routes = [
         children: [
           ...publicRoutes,
           ...publishingRoutes,
-          ...organizerRoutes,
+          ...moderationRoutes,
+          ...memberRoutes,
           { path: 'dashboard', children: dashboardRoutes },
           { path: '*', Component: NotFoundPage },
         ],

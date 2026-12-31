@@ -128,7 +128,7 @@ Page → StoryGrid → StoryCard → Byline
 ```
 Page (article)
 ├─ Byline            the name leads to the author's profile
-├─ ItemActions       Edit and DeleteButton for the author, Take down for an organizer
+├─ ItemActions       Edit and DeleteButton for the author, Take down for an organizer, Report for others
 ├─ RemovalNotice     only when it was taken down
 └─ the picture and the text
 ```
@@ -158,6 +158,7 @@ Page (article)
 
 ```
 Page
+├─ BlockNotice                    only for organizers, when this person is blocked
 ├─ Avatar and bio
 ├─ SectionHeading, StoryGrid      their posts, then their projects
 ├─ SectionHeading, EventList      their events
@@ -186,9 +187,12 @@ FormPage                 the page, the message at the top, Save and Cancel
 
 ```
 Page
+├─ BlockNotice                   only for someone who is blocked
+├─ ReportList                    only for organizers, when there are reports
 ├─ SectionHeading                your profile
 ├─ SectionHeading, DeleteButton  experience, then education
 ├─ RemovedList                   only when something was taken down
+├─ BlockedList                   only for organizers, when someone is blocked
 └─ DeleteButton                  your account
 ```
 
@@ -198,7 +202,8 @@ Page
 | --- | --- |
 | `PeoplePage` | `Page` → `PeopleList` → `Avatar` |
 | `AboutPage` | `Page` → `SectionHeading`, `Organizer`, with words and questions from `content.js` |
-| `TakeDownPage` | `FormPage` → `Field`, for the reason |
+| `TakeDownPage`, `ReportPage`, `BlockPage` | `FormPage` → `Field`, for the reason |
+| `ReportedPage` (in `ReportPage.jsx`) | `Page`, to say thank you |
 | `SignInPage` | `Page`, with a button for each way to sign in |
 | `ErrorPage`, `NotFoundPage` (in `ErrorPage.jsx`) | `Page`, inside the layout, so the menu still works |
 
@@ -219,7 +224,7 @@ All in `client/src`.
 | File | What it does | Used by |
 | --- | --- | --- |
 | `api/client.js` | The only file that calls the server. `api.get`, `post`, `put`, `delete`, `uploadImage`, and `ApiError` for refusals | `data/`, picture fields |
-| `data/loaders.js` | Fetches what a page needs before it shows. `signedInOnly`, `authorOnly` and `organizerOnly` guard pages | `routes.jsx` |
+| `data/loaders.js` | Fetches what a page needs before it shows. `signedInOnly`, `publisherOnly`, `authorOnly` and `organizerOnly` guard pages | `routes.jsx` |
 | `data/actions.js` | Sends a form, deletes something, signs out | `routes.jsx` |
 | `data/paths.js` | Puts values into an address: `/posts/:id` becomes `/posts/7` | loaders, actions |
 | `hooks/useSession.js` | Who is signed in (`useSession`), and whether something is theirs (`useIsAuthor`) | layout, pages |
@@ -253,8 +258,10 @@ never calls the server itself.
 | `forms/FormPage`, `forms/Field` | A page with a form, and one input with its label and message |
 | `forms/CoverImageField` | Chooses, uploads, describes and removes a picture |
 | `forms/DeleteButton` | Asks "are you sure", then deletes |
-| `moderation/ItemActions` | The buttons on a post, project or event, for its author or an organizer |
+| `moderation/ItemActions` | The buttons on a post, project or event, for its author, an organizer or another member |
 | `moderation/RemovalNotice` | Why something was taken down, with **Put back** for organizers |
+| `moderation/ReportList`, `moderation/BlockedList` | What members reported and who is blocked, on an organizer's dashboard |
+| `moderation/BlockNotice` | Why someone is blocked, with **Unblock** for organizers |
 | `moderation/RemovedList` | What was taken down, on the dashboard |
 | `ToolButton` | A small button with an icon, in the editor and on the board |
 
@@ -308,6 +315,7 @@ All in `server/src`.
 | `routes/sessionRoutes.js` | `sessionController.js` | `/api/session`, `/api/account`, `/auth/…` |
 | `routes/contentRoutes.js` | `contentController.js` | `/api/posts`, `/api/projects` and `/api/events`. They behave the same, so they share this code |
 | `routes/profileRoutes.js` | `profileController.js` | `/api/profiles` (everyone's) and `/api/profile` (your own) |
+| `routes/organizerRoutes.js` | `organizerController.js` | `/api/reports` and `/api/members` |
 | `routes/imageRoutes.js` | `imageController.js` | `/api/images` |
 | `routes/pageRoutes.js` | None. It uses `seo/` | Every page, `/sitemap.xml`, `/robots.txt`, and old addresses |
 
@@ -315,12 +323,14 @@ All in `server/src`.
 | --- | --- |
 | `middleware/requireSignIn.js` | Stops a request without an account |
 | `middleware/requireOrganizer.js` | Stops a request from someone who is not an organizer |
+| `middleware/requireNotBlocked.js` | Stops a request from someone who is blocked |
 | `middleware/errorHandler.js` | Turns every error into one kind of answer |
 | `validation/fields.js` | Building blocks, such as "required text" and "a web address" |
 | `validation/contentSchemas.js`, `eventSchema.js`, `profileSchemas.js` | What a post, project, event, profile, job or school may contain |
-| `validation/removalSchema.js` | The reason for taking something down |
+| `validation/reasonSchema.js` | The reason for taking something down, blocking someone or reporting something |
 | `services/accountService.js` | Finds or creates an account, and deletes one |
 | `services/imageService.js` | Saves a picture, deletes pictures a post no longer uses, and hides those of a post that is taken down |
+| `services/reportService.js` | Saves, lists and closes reports |
 | `services/profileService.js` | Lists profiles, and finds one by handle or by user id |
 
 ### `seo/`: what search engines and link previews read
@@ -337,7 +347,7 @@ All in `server/src`.
 
 | File | What it does |
 | --- | --- |
-| `models/User.js`, `Post.js`, `Project.js`, `Event.js`, `Profile.js`, `Image.js` | One file for each collection. See [the database](database.md) |
+| `models/User.js`, `Post.js`, `Project.js`, `Event.js`, `Profile.js`, `Image.js`, `Report.js` | One file for each collection. See [the database](database.md) |
 | `models/contentFields.js` | The fields that posts, projects and events share, the cover picture, and `removal` for what is taken down |
 | `models/schemaOptions.js` | Dates on every record, and `id` instead of `_id` in answers |
 | `database/sampleContent/` | The words of the sample people, posts, projects and events. **Add samples here** |

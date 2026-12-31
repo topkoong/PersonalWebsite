@@ -17,7 +17,7 @@ import {
 const NOT_FOUND = { status: 404, title: tabTitle('Page not found'), isPrivate: true };
 // Real pages that are of no use in search results: forms, and your own dashboard.
 const PRIVATE_PAGES =
-  /^\/(sign-in|dashboard(\/profile|\/(experience|education)\/new)?|(blog|projects|events)\/(new|[^/]+\/(edit|take-down)))$/;
+  /^\/(sign-in|dashboard(\/profile|\/(experience|education)\/new)?|(blog|projects|events)\/(new|[^/]+\/(edit|take-down|report|reported))|profiles\/[^/]+\/block)$/;
 
 /** The main pages, by address. The words are in content.js. */
 export const MAIN_PAGES = {

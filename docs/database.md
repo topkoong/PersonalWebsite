@@ -22,6 +22,10 @@ erDiagram
   users |o--o{ projects : "builds"
   users |o--o{ events : "hosts"
   users |o--o{ images : "uploads"
+  users |o--o{ reports : "sends"
+  posts |o--o{ reports : "is reported in"
+  projects |o--o{ reports : "is reported in"
+  events |o--o{ reports : "is reported in"
   users |o..o{ sessions : "is signed in with"
   images |o..o{ posts : "is shown in"
   images |o..o{ projects : "is shown in"
@@ -31,6 +35,7 @@ erDiagram
     string displayName
     string avatarUrl
     boolean isOrganizer "set only by a command"
+    object block "only while blocked"
   }
   profiles {
     ObjectId _id PK
@@ -82,6 +87,15 @@ erDiagram
     string description
     object removal "only while taken down"
   }
+  reports {
+    ObjectId _id PK
+    string kind "Post, Project or Event"
+    ObjectId item FK "in the collection that kind names"
+    ObjectId reporter FK
+    string reporterName
+    string reason
+    date closedAt "empty while open"
+  }
   images {
     ObjectId _id PK
     ObjectId owner FK
@@ -110,7 +124,8 @@ Every record also has `createdAt` and `updatedAt`, which Mongoose fills in. `ses
 `connect-mongo` library manages it, and removes a session when it expires.
 
 Posts, projects and events can also have a `removal`, with `removedAt`, `removedBy` and `reason`. It is there only
-while an organizer has [taken the item down](#what-happens-when-something-is-taken-down).
+while an organizer has [taken the item down](#what-happens-when-something-is-taken-down). In the same way, a user can have a `block`, with
+`blockedAt`, `blockedBy` and `reason`.
 
 An item in `experience` has `title`, `company`, `location`, `startDate`, `endDate` and `description`. An
 item in `education` has `school`, `degree`, `fieldOfStudy`, `startDate`, `endDate` and `description`. An
@@ -125,6 +140,9 @@ empty `endDate` means "until now".
 | `projects` | `author` | `users._id` | The same | ✓ |
 | `events` | `author` | `users._id` | The same. The author is the host | ✓ |
 | `posts`, `projects`, `events` | `removal.removedBy` | `users._id` | None, or the organizer who took it down | |
+| `reports` | `item` | `posts._id`, `projects._id` or `events._id` | An item has any number of reports. A report is about one item, and `kind` says in which collection it is | ✓ |
+| `reports` | `reporter` | `users._id` | A member sends any number of reports, but only one open report about each item | ✓ |
+| `users` | `block.blockedBy` | `users._id` | None, or the organizer who blocked them | |
 | `images` | `owner` | `users._id` | A user uploads any number of pictures. A picture has one owner | ✓ |
 | `posts`, `projects` | `coverImageUrl` | `images._id` | None or one, as the address `/api/images/<id>` | |
 | `posts` | `body` | `images._id` | Any number, as addresses inside the HTML | |
@@ -145,9 +163,10 @@ while here the server's code makes sure of it: it takes the author from the acco
 
 | Deleted | Also deleted | Stays |
 | --- | --- | --- |
-| An account | Its profile | Posts, projects and events. `author` then points to nobody, and `authorName` still shows the name. Pictures stay too |
+| An account | Its profile | Posts, projects and events. `author` then points to nobody, and `authorName` still shows the name. Pictures and reports stay too |
 | A post or project | Its pictures, if its author uploaded them. The server doesn't check whether another post shows the same picture | |
 | An event | Nothing | |
+| A post, project or event that was reported | Nothing | Its reports are closed, and stay |
 | A job or school | Nothing. It is part of the profile | |
 
 This is why the diagram shows "none or one" user for posts, projects, events and pictures. A person who
@@ -158,6 +177,9 @@ signs in again after deleting the account gets a new one, and the old posts are 
 Nothing is deleted. The record gets a `removal`, and its pictures get `isHidden`. Lists, profiles, the sitemap and the
 page itself then leave it out for everyone but its author and organizers. Putting it back takes both marks
 away, and the rest of the record is as it was. A picture is hidden only if the author of the item uploaded it.
+
+Taking something down also closes its reports. Blocking a member changes only their user record: what they published
+stays until it is taken down.
 
 ## Reading related records in code
 

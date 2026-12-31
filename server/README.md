@@ -51,12 +51,19 @@ The [code tour](../docs/code-tour.md#server-files) explains every file, and
 | | PUT, DELETE | the person who added it |
 | `/api/posts/:id/removal`, and the same for projects and events | PUT, DELETE | an organizer. PUT takes it down and needs a `reason`, DELETE puts it back |
 | `/api/posts/removed`, and the same for projects and events | GET | signed in. Their own, or everyone's for an organizer |
+| `/api/posts/:id/reports`, and the same for projects and events | POST | signed in, about someone else's work. Needs a `reason` |
+| | DELETE | an organizer, who found nothing wrong. Closes the reports |
+| `/api/reports` | GET | an organizer. The open ones |
+| `/api/members/blocked` | GET | an organizer |
+| `/api/members/:id/block` | PUT, DELETE | an organizer. PUT blocks and needs a `reason`, DELETE unblocks. `:id` is the user's id |
 | `/api/images` | POST | signed in. The body is the picture file, up to 3 MB |
 | `/api/images/:id` | GET | anyone. While its post is taken down, only its owner and organizers |
 | `/api/profiles`, `/api/profiles/:handle` | GET | anyone |
 | `/api/profile` | GET, PUT | signed in, their own |
 | `/api/profile/experience`, `/api/profile/education` | POST | signed in, their own |
 | `/api/profile/experience/:id`, `/api/profile/education/:id` | DELETE | signed in, their own |
+
+Someone who is blocked gets 403 when they publish, edit, upload, report or delete their account.
 
 What was taken down is missing from every list, and answers 404 to everyone but its author and organizers.
 

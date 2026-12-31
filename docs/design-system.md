@@ -92,7 +92,7 @@ press.
 | --- | --- | --- |
 | `.button-primary` | | The one main thing to do on a page |
 | `.button` | | Everything else you can do |
-| `.button-danger` | `DeleteButton`, `ItemActions` | Deleting or taking down. It always asks first |
+| `.button-danger` | `DeleteButton`, `ItemActions`, `ProfilePage` | Deleting, taking down or blocking. It always asks first |
 | `.tool`, `.tool-primary` | `SiteLayout` | The small row at the top of the site |
 | `.section-heading` | `SectionHeading` | The start of a part of a page |
 | `.byline` | `Byline` | Who and when |
@@ -101,7 +101,7 @@ press.
 | `.event`, `.event-date` | `EventList` | An event in a list. The date is the largest part |
 | `.board` | `LedBoard` | Only once, at the top of Home |
 | `.form-problem` | `FormPage` | A message about the whole form |
-| `.notice` | `RemovalNotice` | Something was taken down, and why |
+| `.notice` | `RemovalNotice`, `BlockNotice` | Something was taken down or someone is blocked, and why |
 | `.story-lead`, `.story-card`, `.story-row` | `LeadStory`, `StoryCard`, `StoryRow` | A post or project: the most important one, one with a large picture, or one of many |
 
 To see them in place, look at the [marked pictures of each page](code-tour.md#what-renders-where).

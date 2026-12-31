@@ -82,6 +82,8 @@ const defaults = {
   'GET /posts/removed': [],
   'GET /projects/removed': [],
   'GET /events/removed': [],
+  'GET /reports': [],
+  'GET /members/blocked': [],
 };
 
 const json = (status, body) =>

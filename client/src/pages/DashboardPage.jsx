@@ -2,35 +2,46 @@ import { Link, useLoaderData } from 'react-router';
 import { DeleteButton } from '../components/forms/DeleteButton.jsx';
 import { Page } from '../components/layout/Page.jsx';
 import { SectionHeading } from '../components/layout/SectionHeading.jsx';
+import { BlockedList } from '../components/moderation/BlockedList.jsx';
+import { BlockNotice } from '../components/moderation/BlockNotice.jsx';
 import { RemovedList } from '../components/moderation/RemovedList.jsx';
+import { ReportList } from '../components/moderation/ReportList.jsx';
 import { useSession } from '../hooks/useSession.js';
 import { formatPeriod } from '../utils/format.js';
 
-/** /dashboard: your profile, what was taken down, and deleting your account. */
+/**
+ * /dashboard: your profile, what was taken down, and deleting your account. Organizers also
+ * see reports and who is blocked.
+ */
 export function DashboardPage() {
-  const { profile, removed } = useLoaderData();
+  const { profile, removed, reports, blocked } = useLoaderData();
   const { user } = useSession();
+  const isBlocked = Boolean(user?.block);
   return (
     <Page
       title="Dashboard"
       intro={user && `Signed in as ${user.displayName}`}
       actions={
-        <>
-          <Link className="button" to="/blog/new">
-            Write a post
-          </Link>
-          <Link className="button" to="/projects/new">
-            Add a project
-          </Link>
-          <Link className="button" to="/events/new">
-            Add an event
-          </Link>
-        </>
+        !isBlocked && (
+          <>
+            <Link className="button" to="/blog/new">
+              Write a post
+            </Link>
+            <Link className="button" to="/projects/new">
+              Add a project
+            </Link>
+            <Link className="button" to="/events/new">
+              Add an event
+            </Link>
+          </>
+        )
       }
     >
+      <BlockNotice member={user} />
+      <ReportList reports={reports} />
       {profile ? (
-        <OwnProfile profile={profile} />
-      ) : (
+        <OwnProfile profile={profile} isBlocked={isBlocked} />
+      ) : isBlocked ? null : (
         <section>
           <h2>Your profile</h2>
           <p>You don't have a profile yet. Create one to appear on the Members page.</p>
@@ -40,20 +51,27 @@ export function DashboardPage() {
         </section>
       )}
       <RemovedList removed={removed} />
+      <BlockedList members={blocked} />
       <section>
         <h2>Account</h2>
-        <p>Deleting your account removes your profile and signs you out. What you published stays.</p>
-        <DeleteButton
-          action="delete-account"
-          label="Delete my account"
-          question="Delete your account and profile? This can't be undone."
-        />
+        {isBlocked ? (
+          <p>To delete a blocked account, ask an organizer.</p>
+        ) : (
+          <>
+            <p>Deleting your account removes your profile and signs you out. What you published stays.</p>
+            <DeleteButton
+              action="delete-account"
+              label="Delete my account"
+              question="Delete your account and profile? This can't be undone."
+            />
+          </>
+        )}
       </section>
     </Page>
   );
 }
 
-const OwnProfile = ({ profile }) => (
+const OwnProfile = ({ profile, isBlocked }) => (
   <>
     <section>
       <SectionHeading title="Your profile">
@@ -61,9 +79,11 @@ const OwnProfile = ({ profile }) => (
           <Link className="button" to={`/profiles/${encodeURIComponent(profile.handle)}`}>
             View profile
           </Link>
-          <Link className="button" to="profile">
-            Edit profile
-          </Link>
+          {!isBlocked && (
+            <Link className="button" to="profile">
+              Edit profile
+            </Link>
+          )}
         </div>
       </SectionHeading>
       <p>
@@ -73,24 +93,28 @@ const OwnProfile = ({ profile }) => (
     <OwnTimeline
       title="Experience"
       list="experience"
+      isBlocked={isBlocked}
       items={profile.experience}
       name={job => `${job.title}, ${job.company}`}
     />
     <OwnTimeline
       title="Education"
       list="education"
+      isBlocked={isBlocked}
       items={profile.education}
       name={study => `${study.degree}, ${study.school}`}
     />
   </>
 );
 
-const OwnTimeline = ({ title, list, items, name }) => (
+const OwnTimeline = ({ title, list, isBlocked, items, name }) => (
   <section>
     <SectionHeading title={title}>
-      <Link className="button" to={`${list}/new`}>
-        Add {list}
-      </Link>
+      {!isBlocked && (
+        <Link className="button" to={`${list}/new`}>
+          Add {list}
+        </Link>
+      )}
     </SectionHeading>
     {items.length === 0 && <p className="empty">Nothing added yet.</p>}
     <ul className="records">

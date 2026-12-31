@@ -17,11 +17,14 @@ organizer.
 | See any author's profile, and everything they published | ✓ | ✓ | ✓ | ✓ |
 | Publish posts and projects, with pictures, and add events | | ✓ | ✓ | ✓ |
 | Create and edit their own profile | | ✓ | ✓ | ✓ |
+| Report a post, project or event to the organizers | | ✓ | | |
 | Edit or delete a post, project or event | | | ✓ | |
 | Take down a post, project or event, and put it back | | | | ✓ |
+| Read reports, and block or unblock a member | | | | ✓ |
 
 Reading never needs an account. Signing in, with Google, is for publishing. An organizer can hide what
-breaks the guidelines, but never edits or deletes someone else's work. [Organizers](docs/developer-guide.md#organizers)
+breaks the guidelines and block someone, but never edits or deletes someone else's work. Someone who is blocked
+can still read, and delete their own work. [Organizers](docs/developer-guide.md#organizers)
 explains how, and how to become one.
 
 ## Documentation

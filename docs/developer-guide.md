@@ -35,6 +35,8 @@ to rename it everywhere on the site.
 | **Author** | The user who published a post, project or event. An event's page calls them the host |
 | **Organizer** | A user who may take down what others published. Set with a command, never on the site |
 | **Taken down** | Hidden by an organizer, not deleted. Only its author and organizers still see it |
+| **Report** | A member telling the organizers what is wrong with something. Open until an organizer handles it |
+| **Blocked** | Someone an organizer stopped from publishing. They can still read, and delete their own work |
 | **Story** | A post or project in a list. The front end shows both with the same components |
 
 ## The pages
@@ -48,12 +50,14 @@ to rename it everywhere on the site.
 | `/profiles`, `/profiles/:handle` | All members, one member and everything they published | |
 | `/about` | What the community is for, how people treat each other, and the main organizer | |
 | `/sign-in` | Sign in with Google, or as a sample person on your own computer | |
-| `/dashboard` | Your profile, what was taken down, and deleting your account | ✓ |
+| `/dashboard` | Your profile, what was taken down, and deleting your account. For organizers also reports and blocked members | ✓ |
 | `/dashboard/profile`, `/dashboard/experience/new`, `/dashboard/education/new` | Forms for your profile | ✓ |
 | `/blog/new`, `/blog/:id/edit` | The post form | ✓ |
 | `/projects/new`, `/projects/:id/edit` | The project form | ✓ |
 | `/events/new`, `/events/:id/edit` | The event form | ✓ |
 | `/blog/:id/take-down`, and the same for projects and events | Why it is taken down | organizers |
+| `/blog/:id/report`, and the same for projects and events | What is wrong with it | ✓ |
+| `/profiles/:id/block` | Why a member is blocked. `:id` is the user's id | organizers |
 
 A visitor who opens a page that needs an account is sent to `/sign-in`. All addresses
 are in [`client/src/routes.jsx`](../client/src/routes.jsx).
@@ -142,6 +146,15 @@ An organizer sees **Take down** on other people's posts, projects and events, an
 for everyone else. Its author still sees it, with the reason, but can't put it back. An organizer can, at any time.
 The dashboard lists everything that was taken down. Nothing is deleted.
 
+**Reports.** Members see **Report** on other people's work. Organizers find the reports on their dashboard, one entry for
+each item. They can take the item down or choose **Dismiss**. Both close the reports. Only organizers see who reported
+something.
+
+**Blocking.** On a member's profile, an organizer sees **Block member**. Someone who is blocked can't publish, edit, upload
+or report, and reads why on their dashboard. It works at once, also where they are already signed in. They can't delete
+their account, because signing in again would give them a new one that isn't blocked. If they ask for it, unblock them
+first. Their work stays until it is taken down. Another organizer can't be blocked.
+
 To choose an organizer, let them sign in once, then run this on the computer that can reach the database:
 
 ```bash
@@ -156,6 +169,8 @@ There is no page for this on purpose: nobody can make themselves an organizer th
 2. `takeDown` in `contentController.js` adds a `removal` to the record, and `setImagesHidden` hides its pictures.
 3. Everything the public can read looks for records where `removal` is empty: the lists, the page's HTML and the
    sitemap. **A new list must do the same.**
+4. `requireNotBlocked` stops blocked people. **Every new route that saves something needs it.**
+5. `reportService.js` saves, lists and closes reports, and `organizerController.js` blocks and unblocks.
 
 ### Times of events
 
@@ -199,21 +214,22 @@ a page on port 5050 and choose "View source".
 
 ## Rules that must stay true
 
-These protect the people using the site. The tests cover the first seven.
+These protect the people using the site. The tests cover the first eight.
 
 1. **Only the author changes a post, project or event.** The server looks for one with that id *and*
    that author. Hiding a button in the browser is not protection.
 2. **What is taken down stays hidden**, with its pictures, until an organizer puts it back. Editing it doesn't
    bring it back.
-3. **The author is always the account.** The server fills it in and ignores a name sent
+3. **Someone who is blocked can't publish**, whatever the browser shows.
+4. **The author is always the account.** The server fills it in and ignores a name sent
    by the browser.
-4. **Input is checked on the server** with a schema. Links must start with `http://` or
+5. **Input is checked on the server** with a schema. Links must start with `http://` or
    `https://`.
-5. **The sample sign-in never works in production.**
-6. **Post HTML is cleaned before it is shown.** Keep `DOMPurify.sanitize` in `PostPage.jsx`.
-7. **Text from people is escaped in `seo/renderPage.js`**, because it becomes part of the page's HTML.
-8. **SVG files are not accepted as pictures**, because they can contain code.
-9. **`.env` is never committed.** It holds secrets.
+6. **The sample sign-in never works in production.**
+7. **Post HTML is cleaned before it is shown.** Keep `DOMPurify.sanitize` in `PostPage.jsx`.
+8. **Text from people is escaped in `seo/renderPage.js`**, because it becomes part of the page's HTML.
+9. **SVG files are not accepted as pictures**, because they can contain code.
+10. **`.env` is never committed.** It holds secrets.
 
 ## How to make common changes
 
@@ -264,9 +280,9 @@ lines. [Testing](testing.md) explains what is tested where, and how to add a tes
 
 Know these before opening the site to strangers:
 
-- **No reporting and no blocking.** An organizer can take things down, but has to find them, and can't stop someone
-  from publishing again. Profiles can't be taken down either.
-- **No messages.** An author learns that something was taken down only by looking at the dashboard.
+- **No messages.** Organizers see new reports, and authors see what was taken down, only when they open the dashboard.
+- **A block is for one account.** Someone can come back with another Google account.
+- **Profiles can't be reported or taken down.** Blocking someone leaves their profile as it is.
 - **No sign-up for events.** An event can link to a sign-up page somewhere else.
 - **No limits.** Someone signed in can publish or upload as much as they like.
 - **No pages of results.** Lists load every post, project and event at once. This is fine for

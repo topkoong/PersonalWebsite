@@ -1,6 +1,16 @@
 import mongoose, { Schema } from 'mongoose';
 import { publicJson, schemaOptions } from './schemaOptions.js';
 
+/** Set when an organizer blocks someone. They can still read, and delete what is theirs. */
+const blockSchema = new Schema(
+  {
+    blockedAt: { type: Date, required: true },
+    blockedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    reason: { type: String, required: true }, // the blocked person sees this
+  },
+  { _id: false }
+);
+
 /** An account, created the first time someone signs in. */
 const userSchema = new Schema(
   {
@@ -9,6 +19,7 @@ const userSchema = new Schema(
     displayName: { type: String, required: true },
     avatarUrl: { type: String, default: '' },
     isOrganizer: { type: Boolean, default: false }, // may take down what others published
+    block: blockSchema, // missing for everyone who is not blocked
   },
   {
     ...schemaOptions,

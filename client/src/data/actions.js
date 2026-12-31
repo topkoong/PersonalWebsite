@@ -14,7 +14,7 @@ export const submitForm =
     const values = readForm(await request.formData());
     try {
       const saved = await api[method](fillPath(path, params), values);
-      return redirect(typeof goTo === 'function' ? goTo(saved) : goTo);
+      return redirect(typeof goTo === 'function' ? goTo(saved) : fillPath(goTo, params));
     } catch (error) {
       if (error instanceof ApiError) return { message: error.message, fields: error.fields ?? {} };
       throw error;

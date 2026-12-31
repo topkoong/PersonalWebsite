@@ -1,6 +1,7 @@
 import { notFound } from '../middleware/errorHandler.js';
 import { deleteUnusedImages, setImagesHidden } from '../services/imageService.js';
-import { removalSchema } from '../validation/removalSchema.js';
+import { closeReports, saveReport } from '../services/reportService.js';
+import { removalSchema, reportSchema } from '../validation/reasonSchema.js';
 
 /** Swaps the author's id for their name, picture and profile handle. */
 const withAuthor = query =>
@@ -73,17 +74,36 @@ export function createContentController(Model, schema) {
       const item = await Model.findOneAndDelete(ownedBy(req));
       if (!item) return notFound(req, res);
       await deleteUnusedImages(item);
+      await closeReports(item._id);
       res.status(204).end();
     },
 
     async takeDown(req, res) {
       const { reason } = removalSchema.parse(req.body);
       const removal = { reason, removedBy: req.user._id, removedAt: new Date() };
+      await closeReports(req.params.id);
       await changeRemoval(req, res, { $set: { removal } });
     },
 
     async putBack(req, res) {
       await changeRemoval(req, res, { $unset: { removal: 1 } });
+    },
+
+    async report(req, res) {
+      const { reason } = reportSchema.parse(req.body);
+      const item = await withAuthor(Model.findById(req.params.id));
+      if (!item || !canSee(req.user, item)) return notFound(req, res);
+      if (item.author?._id.equals(req.user._id)) {
+        return res.status(409).json({ message: "You can't report your own work" });
+      }
+      await saveReport(item, req.user, reason);
+      res.status(204).end();
+    },
+
+    /** For an organizer who looked at it and found nothing wrong. */
+    async dismissReports(req, res) {
+      await closeReports(req.params.id);
+      res.status(204).end();
     },
   };
 }

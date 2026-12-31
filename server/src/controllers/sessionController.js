@@ -31,6 +31,10 @@ export function createSessionController({ google, allowDevLogin }) {
     },
 
     async removeAccount(req, res, next) {
+      // Otherwise signing in again would give them a new account that isn't blocked.
+      if (req.user.block) {
+        return res.status(403).json({ message: 'Ask an organizer to delete a blocked account' });
+      }
       await deleteAccount(req.user._id);
       req.logout(error => (error ? next(error) : res.status(204).end()));
     },

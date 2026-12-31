@@ -8,7 +8,7 @@ export async function listPublicProfiles(req, res) {
 }
 
 export async function showPublicProfile(req, res) {
-  const profile = await findPublicProfile(req.params.handle);
+  const profile = await findPublicProfile(req.params.handle, req.user?.isOrganizer);
   if (!profile) return notFound(req, res);
   res.json(profile);
 }

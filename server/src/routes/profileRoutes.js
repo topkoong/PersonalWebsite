@@ -6,6 +6,7 @@ import {
   showOwnProfile,
   showPublicProfile,
 } from '../controllers/profileController.js';
+import { requireNotBlocked } from '../middleware/requireNotBlocked.js';
 import { requireSignIn } from '../middleware/requireSignIn.js';
 import { educationSchema, experienceSchema } from '../validation/profileSchemas.js';
 
@@ -18,12 +19,12 @@ export function profileRoutes() {
 
   router.use('/profile', requireSignIn);
   router.get('/profile', showOwnProfile);
-  router.put('/profile', saveOwnProfile);
+  router.put('/profile', requireNotBlocked, saveOwnProfile);
 
   const timelines = { experience: experienceSchema, education: educationSchema };
   for (const [list, schema] of Object.entries(timelines)) {
     const timeline = createTimelineController(list, schema);
-    router.post(`/profile/${list}`, timeline.add);
+    router.post(`/profile/${list}`, requireNotBlocked, timeline.add);
     router.delete(`/profile/${list}/:itemId`, timeline.remove);
   }
   return router;

@@ -10,6 +10,7 @@ import { Project } from './models/Project.js';
 import { contentRoutes } from './routes/contentRoutes.js';
 import { imageRoutes } from './routes/imageRoutes.js';
 import { profileRoutes } from './routes/profileRoutes.js';
+import { organizerRoutes } from './routes/organizerRoutes.js';
 import { pageRoutes } from './routes/pageRoutes.js';
 import { sessionRoutes } from './routes/sessionRoutes.js';
 import { postSchema, projectSchema } from './validation/contentSchemas.js';
@@ -76,6 +77,7 @@ export function createApp(config, { sessionStore } = {}) {
   app.use('/api/projects', contentRoutes(Project, projectSchema));
   app.use('/api/events', contentRoutes(Event, eventSchema));
   app.use('/api/images', imageRoutes());
+  app.use('/api', organizerRoutes());
   app.use('/api', profileRoutes());
   app.use('/api', notFound);
 
