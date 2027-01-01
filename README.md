@@ -22,6 +22,7 @@ organizer.
 | **Show the site to someone** | `./start-demo.sh` runs a practice copy at <http://localhost:5070>, with [an organizer ready](docs/admin-setup.md#the-quick-way-the-demo) |
 | **Look after the community** | [Organizer's guide](docs/organizer-guide.md): reports, taking down, blocking, the data and backups |
 | **Know what is allowed, and why** | [Business rules](docs/business-rules.md): every rule, and the code that enforces it |
+| **Understand the architecture** | [Solution design](docs/solution-design.md): needs, decisions, security and limits. [C4 model](docs/c4-model.md): from the big picture to the code. [All diagrams](docs/diagrams.md), with the sequence diagrams |
 | **Change the code** | The five steps below |
 
 **For developers**, in this order:

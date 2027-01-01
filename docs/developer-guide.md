@@ -103,7 +103,7 @@ smallest step from here.
 
 ## How it works
 
-The [diagrams](diagrams.md) show this section as pictures, [the code, explained](code-explained.md) shows the real lines, and the
+The [diagrams](diagrams.md) show this section as pictures, the [solution design](solution-design.md) gives the reasons, [the code, explained](code-explained.md) shows the real lines, and the
 [code tour](code-tour.md) follows one feature through every file.
 
 ### Opening a page
