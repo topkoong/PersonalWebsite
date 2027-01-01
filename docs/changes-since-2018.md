@@ -114,7 +114,7 @@ All of these were found in the 2018 code. The last column is where it is done ri
 | Checking input | `validator`, used for some forms | Zod, used for all of them |
 | Projects | Two, installed separately | One, with two workspaces and one `npm install` |
 | Settings | A file of keys that each developer had to write | Environment variables, explained in `.env.example` |
-| Tests | None | 186 of the code, and 42 runs in a real browser. [96% of the lines](testing.md#coverage) |
+| Tests | None | 187 of the code, and 42 runs in a real browser. [96% of the lines](testing.md#coverage) |
 | Checks on GitHub | None | Lint, tests and build on every change |
 | Documentation | The standard text of Create React App | Guides for developers, organizers and whoever puts it online, with diagrams, screenshots, videos and explained code |
 | Sample data | None | People, posts, projects, events and pictures, with one command |

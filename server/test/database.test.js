@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { beforeEach, expect, test } from 'vitest';
+import { prepareDemo } from '../src/database/demo.js';
 import { migrate, needsMigration } from '../src/database/migrate.js';
 import { samplePosts, sampleUsers } from '../src/database/sampleData.js';
 import { addSamples, removeSamples } from '../src/database/seed.js';
@@ -98,4 +99,16 @@ test('samples can be added, reset and removed without touching other records', a
   expect(await User.countDocuments()).toBe(sampleUsers.length);
   await removeSamples();
   expect((await Post.find()).map(({ title }) => title)).toEqual(['Mine']);
+});
+
+test('the demo starts with the samples and one organizer, and stays as it is until it is reset', async () => {
+  expect(await prepareDemo()).toBe(true);
+  expect(await User.find({ isOrganizer: true })).toMatchObject([{ displayName: 'Ploy Sample' }]);
+
+  await Post.deleteMany();
+  expect(await prepareDemo()).toBe(false);
+  expect(await Post.countDocuments()).toBe(0);
+
+  expect(await prepareDemo({ startAgain: true })).toBe(true);
+  expect(await Post.countDocuments()).toBe(samplePosts.length);
 });

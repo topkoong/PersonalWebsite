@@ -370,6 +370,7 @@ All in `server/src`.
 | `database/sampleContent/` | The words of the sample people, posts, projects and events. **Add samples here** |
 | `database/seed.js`, `sampleData.js`, `samples/` | Turns those words into records and saves them, with the pictures in `samples/`. Events are dated from today, so some are always to come |
 | `database/organizer.js` | Lists accounts, and makes someone an organizer |
+| `database/demo.js` | Fills the demo's own database, and makes Ploy Sample its organizer |
 | `database/migrate.js` | Converts a database with the 2018 names |
 
 ## Tests and tools
@@ -385,6 +386,7 @@ All in `server/src`.
 | `vitest.config.js`, `playwright.config.js` | Settings of the tests |
 | `eslint.config.js`, `.prettierrc.json` | Finding mistakes, and formatting |
 | `start-local.sh` | Installs, builds and runs the site in one go |
+| `start-demo.sh` | Runs a practice copy with a database of its own, to show to others |
 | `.github/workflows/ci.yml` | What GitHub checks on every change |
 
 ## Naming

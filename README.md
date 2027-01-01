@@ -18,6 +18,8 @@ organizer.
 | **Find the code of something you see** | [Component map](docs/component-map.md): every page with the name and file of each component on it, also [as a video](docs/videos/component-tour.mp4) |
 | **See what the site does** | [User journey](docs/user-journey.md): every step, with screenshots |
 | **Set it up for the first time**, or put it online | [Runbook](docs/runbook.md): from an empty computer to a running site, then any host, with examples for a server of your own, AWS, Azure and Vercel |
+| **Make someone the admin** | [Set up the admin](docs/admin-setup.md): from a fresh copy to an organizer account that works |
+| **Show the site to someone** | `./start-demo.sh` runs a practice copy at <http://localhost:5070>, with [an organizer ready](docs/admin-setup.md#the-quick-way-the-demo) |
 | **Look after the community** | [Organizer's guide](docs/organizer-guide.md): reports, taking down, blocking, the data and backups |
 | **Know what is allowed, and why** | [Business rules](docs/business-rules.md): every rule, and the code that enforces it |
 | **Change the code** | The five steps below |

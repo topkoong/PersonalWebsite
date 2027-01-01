@@ -45,7 +45,7 @@ The largest gaps:
 | Not covered | Why |
 | --- | --- |
 | `editor/SelectionMenu.jsx` | Selecting text needs a real browser, so `e2e/journey.spec.js` tests it instead |
-| The command part of `seed.js`, `migrate.js` and `organizer.js` | The tests call the functions, not the commands |
+| The command part of `seed.js`, `demo.js`, `migrate.js` and `organizer.js` | The tests call the functions, not the commands |
 | `index.js` and `main.jsx` | Left out of the numbers. They only start the programs |
 | `home/ledBoard.js` | Left out of the numbers. It draws on a canvas, which needs a real browser, so `e2e/motion.spec.js` tests it |
 

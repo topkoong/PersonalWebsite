@@ -108,7 +108,7 @@ npm run organizer            # lists the accounts with their ids
 npm run organizer -- <id>    # makes that person an organizer
 ```
 
-**Check:** reload the site. The menu now has **Organizer**. The [organizer's guide](organizer-guide.md) explains that page.
+**Check:** reload the site. The menu now has **Organizer**. If not, see [Set up the admin](admin-setup.md#when-it-doesnt-work). The [organizer's guide](organizer-guide.md) explains that page.
 
 ### 7. Sign in with Google (optional here, required online)
 

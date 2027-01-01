@@ -144,7 +144,7 @@ read -rs MONGO_URI && export MONGO_URI
 
 ## Choose another organizer
 
-They sign in on the site once. Then:
+[Set up the admin](admin-setup.md) has every step, and how to check that it worked. In short: they sign in on the site once. Then:
 
 ```bash
 npm run organizer                  # lists the accounts with their ids
